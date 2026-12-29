@@ -60,7 +60,8 @@ function triggerSiteRebuild() {
 function installTriggers() {
   const ss = SpreadsheetApp.getActive();
   ScriptApp.getProjectTriggers().forEach((t) => {
-    if (t.getHandlerFunction() === 'handleInstallableEdit') {
+    const fn = t.getHandlerFunction();
+    if (fn === 'handleInstallableEdit' || fn === 'autoPublishIfConfigured') {
       ScriptApp.deleteTrigger(t);
     }
   });
@@ -68,7 +69,18 @@ function installTriggers() {
     .forSpreadsheet(ss)
     .onEdit()
     .create();
-  SpreadsheetApp.getUi().alert('Auto-triggers enabled! Maps, Drive photo archive, and Email will now run automatically.');
+  ScriptApp.newTrigger('autoPublishIfConfigured')
+    .timeBased()
+    .everyHours(6)
+    .create();
+  SpreadsheetApp.getUi().alert('Auto-triggers enabled! Maps, Drive photo archive, Email, and 6-hour auto-publish are active.');
+}
+
+function autoPublishIfConfigured() {
+  const hookUrl = PropertiesService.getScriptProperties().getProperty('CF_DEPLOY_HOOK');
+  if (hookUrl) {
+    UrlFetchApp.fetch(hookUrl, { method: 'post' });
+  }
 }
 
 function handleInstallableEdit(e) {
