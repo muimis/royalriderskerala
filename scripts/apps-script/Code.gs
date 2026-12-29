@@ -21,10 +21,31 @@ const TABS = {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('RRK Automation')
+    .addItem('Add Admin Columns to Submissions', 'ensureAdminColumnsOnSubmissions')
     .addItem('Initialize Master_Routes & Submissions', 'setupMasterAndSubmissions')
     .addItem('Approve Selected Riders & Send IDs', 'processAllApprovals')
     .addItem('Recalculate Selected Route KM', 'recalculateSelectedRoute')
     .addToUi();
+}
+
+/**
+ * Safely appends Admin-only columns (`Status`, `Rider ID`, `edit_token`)
+ * to the right of Tally's columns in `Submissions` without disturbing Tally's headers.
+ */
+function ensureAdminColumnsOnSubmissions() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(TABS.SUBMISSIONS);
+  if (!sheet) return;
+  const cols = getHeaderMap(sheet);
+  const needed = ['Status', 'Rider ID', 'edit_token'];
+  needed.forEach((name) => {
+    const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if (!cols[key]) {
+      const nextCol = sheet.getLastColumn() + 1;
+      sheet.getRange(1, nextCol).setValue(name).setFontWeight('bold');
+    }
+  });
+  SpreadsheetApp.getUi().alert('Admin columns (Status, Rider ID, edit_token) are ready on Submissions!');
 }
 
 function onEdit(e) {

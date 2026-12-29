@@ -185,9 +185,14 @@ function normalizeSubmission(s) {
     ...splitList(s.rides_attended),
     ...splitList(s.other_not_listed),
   ];
+  const consentVal =
+    s.public_display_consent ??
+    s.public_display_consent_i_consent_to_my_details_being_displayed_publicly;
+
   return {
     rider_id: s.rider_id || '',
     status: 'Approved',
+    consent_ok: consentVal === undefined ? true : isTrue(consentVal),
     name: s.full_name_road_alias || s.name || 'Rider',
     district: s.city_starting_chapter || s.district || 'Kerala',
     member_since: s.first_ride_year || s.member_since || '2012',
@@ -225,12 +230,9 @@ async function main() {
         .map((r, i) => normalizeRoute(r, i, config));
 
       riders = rawSubs
-        .filter((s) => {
-          const okStatus = String(s.status || '').toLowerCase() === 'approved';
-          const okConsent = s.public_display_consent === undefined || isTrue(s.public_display_consent);
-          return okStatus && okConsent;
-        })
-        .map((s) => normalizeSubmission(s));
+        .filter((s) => String(s.status || '').toLowerCase() === 'approved')
+        .map((s) => normalizeSubmission(s))
+        .filter((s) => s.consent_ok);
 
       partners = rawPartners.filter(
         (p) => String(p.status || 'approved').toLowerCase() === 'approved'
@@ -257,15 +259,18 @@ async function main() {
     usedSeed = true;
   }
 
-  // Link Riders <-> Master_Routes (by ride_id or ride name match)
+  // Link Riders <-> Master_Routes (matches "14", "RIDE-014", or ride name/destination)
   const rideAttendees = new Map(rides.map((r) => [r.ride_id, new Set()]));
   for (const rider of riders) {
     const matchedIds = new Set();
     for (const token of rider.attended_raw) {
       const lower = token.toLowerCase();
+      const numMatch = lower.match(/^(\d+)$/);
+      const paddedId = numMatch ? `ride-${numMatch[1].padStart(3, '0')}` : '';
       for (const ride of rides) {
         if (
           ride.ride_id.toLowerCase() === lower ||
+          (paddedId && ride.ride_id.toLowerCase() === paddedId) ||
           ride.title.toLowerCase().includes(lower) ||
           ride.destination.toLowerCase() === lower
         ) {
