@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RouteFinderAndReadiness from '../components/RouteFinderAndReadiness.astro';
+import clubData from '../data/club-data.json';
+---
+
+<BaseLayout title={`First Ride & Readiness — ${clubData.config.name}`}>
+  <section class="mx-auto max-w-6xl px-5 pt-28 pb-4 sm:px-8">
+    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+      New Rider Orientation
+    </span>
+    <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight mt-2 text-ivory">
+      First Ride Readiness
+    </h1>
+    <p class="mt-3 max-w-2xl text-base text-ash leading-relaxed">
+      We ride together, never race. Run through our four mandatory safety standards and pick a beginner-friendly route before your first roll-out.
+    </p>
+  </section>
+
+  <RouteFinderAndReadiness />
+</BaseLayout>

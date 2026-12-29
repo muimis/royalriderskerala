@@ -21,11 +21,43 @@ const TABS = {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('RRK Automation')
-    .addItem('Add Admin Columns to Submissions', 'ensureAdminColumnsOnSubmissions')
-    .addItem('Initialize Master_Routes & Submissions', 'setupMasterAndSubmissions')
+    .addItem('1. Add Admin Columns to Submissions', 'ensureAdminColumnsOnSubmissions')
+    .addItem('2. Enable Auto-Triggers (Email & Maps)', 'installTriggers')
+    .addSeparator()
     .addItem('Approve Selected Riders & Send IDs', 'processAllApprovals')
     .addItem('Recalculate Selected Route KM', 'recalculateSelectedRoute')
     .addToUi();
+}
+
+/**
+ * Installs an authorized onEdit trigger so Maps, DriveApp, and MailApp
+ * run automatically whenever a row is edited.
+ */
+function installTriggers() {
+  const ss = SpreadsheetApp.getActive();
+  ScriptApp.getProjectTriggers().forEach((t) => {
+    if (t.getHandlerFunction() === 'handleInstallableEdit') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('handleInstallableEdit')
+    .forSpreadsheet(ss)
+    .onEdit()
+    .create();
+  SpreadsheetApp.getUi().alert('Auto-triggers enabled! Maps, Drive photo archive, and Email will now run automatically.');
+}
+
+function handleInstallableEdit(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  const row = e.range.getRow();
+  if (row <= 1) return;
+
+  if (sheet.getName() === TABS.ROUTES) {
+    calculateRouteRow(sheet, row);
+  } else if (sheet.getName() === TABS.SUBMISSIONS) {
+    handleSubmissionApproval(sheet, row, true);
+  }
 }
 
 /**
@@ -54,10 +86,10 @@ function onEdit(e) {
   const row = e.range.getRow();
   if (row <= 1) return;
 
-  if (sheet.getName() === TABS.ROUTES) {
-    calculateRouteRow(sheet, row);
-  } else if (sheet.getName() === TABS.SUBMISSIONS) {
-    handleSubmissionApproval(sheet, row);
+  // Simple onEdit only runs permission-free ID assignment;
+  // installable trigger (handleInstallableEdit) handles Maps, DriveApp & MailApp.
+  if (sheet.getName() === TABS.SUBMISSIONS) {
+    handleSubmissionApproval(sheet, row, false);
   }
 }
 
@@ -168,7 +200,7 @@ function getNextRiderId(sheet, cols) {
  * Assigns permanent RRK-XXXX ID + single-use edit_token (no expiry) on approval,
  * deduplicates by email, and emails the rider their ID + edit link.
  */
-function handleSubmissionApproval(sheet, row) {
+function handleSubmissionApproval(sheet, row, allowExternalServices) {
   const cols = getHeaderMap(sheet);
   if (!cols.status || !cols.rider_id) return;
 
@@ -198,8 +230,7 @@ function handleSubmissionApproval(sheet, row) {
   }
   sheet.getRange(row, cols.rider_id).setValue(riderId);
 
-  // Archive Tally-hosted photo to Google Drive so Tally submissions can be safely deleted
-  if (cols.best_1_photo) {
+  if (allowExternalServices && cols.best_1_photo) {
     const photoUrl = String(sheet.getRange(row, cols.best_1_photo).getValue() || '').trim();
     if (photoUrl && photoUrl.indexOf('tally.so') !== -1) {
       const driveUrl = archivePhotoToDrive(photoUrl, riderId);
@@ -212,7 +243,7 @@ function handleSubmissionApproval(sheet, row) {
     token = generateToken();
     sheet.getRange(row, cols.edit_token).setValue(token);
 
-    if (email) {
+    if (allowExternalServices && email) {
       const name = cols.full_name_road_alias ? sheet.getRange(row, cols.full_name_road_alias).getValue() : 'Rider';
       const editUrl = `https://tally.so/r/0VLxEA?rider_id=${encodeURIComponent(riderId)}&edit_token=${encodeURIComponent(token)}`;
       MailApp.sendEmail({
@@ -235,7 +266,7 @@ function processAllApprovals() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS.SUBMISSIONS);
   if (!sheet) return;
   for (let r = 2; r <= sheet.getLastRow(); r++) {
-    handleSubmissionApproval(sheet, r);
+    handleSubmissionApproval(sheet, r, true);
   }
 }
 
