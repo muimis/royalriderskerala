@@ -1,36 +1,39 @@
-name: Sync Google Sheets & Deploy
+name: Automatic Sheet Sync & Cloudflare Redeploy
 
 on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
-  build-and-deploy:
+  trigger-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Trigger Cloudflare Pages Deploy Hook
+        if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK != '' }}
+        run: curl -fsSL -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
+
+      - name: Fallback Wrangler Deploy (if API token is configured)
+        if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         uses: actions/checkout@v4
 
       - name: Setup Node.js
+        if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.4'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Sync Google Sheets & Build Astro
+      - name: Build & Deploy via Wrangler
+        if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         env:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
-        run: npm run build
+        run: npm ci && npm run build
 
-      - name: Deploy to Cloudflare Pages / Workers Static Assets
+      - name: Deploy to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+          command: pages deploy dist --project-name=royalriderskerala

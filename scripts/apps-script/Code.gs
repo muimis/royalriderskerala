@@ -26,7 +26,31 @@ function onOpen() {
     .addSeparator()
     .addItem('Approve Selected Riders & Send IDs', 'processAllApprovals')
     .addItem('Recalculate Selected Route KM', 'recalculateSelectedRoute')
+    .addItem('Publish Website Now', 'triggerSiteRebuild')
     .addToUi();
+}
+
+/**
+ * Triggers an immediate Cloudflare Pages rebuild from Google Sheets.
+ * Prompts once for your Cloudflare Deploy Hook URL and saves it in Script Properties.
+ */
+function triggerSiteRebuild() {
+  const props = PropertiesService.getScriptProperties();
+  let hookUrl = props.getProperty('CF_DEPLOY_HOOK');
+  if (!hookUrl) {
+    const ui = SpreadsheetApp.getUi();
+    const res = ui.prompt(
+      'Cloudflare Deploy Hook',
+      'Paste your Cloudflare Pages Deploy Hook URL (saved once for future 1-click publishes):',
+      ui.ButtonSet.OK_CANCEL
+    );
+    if (res.getSelectedButton() !== ui.Button.OK) return;
+    hookUrl = res.getResponseText().trim();
+    if (!hookUrl) return;
+    props.setProperty('CF_DEPLOY_HOOK', hookUrl);
+  }
+  UrlFetchApp.fetch(hookUrl, { method: 'post' });
+  SpreadsheetApp.getUi().alert('Rebuild triggered! Your live site will update in ~30 seconds.');
 }
 
 /**
