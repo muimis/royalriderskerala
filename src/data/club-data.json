@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T11:12:29.038Z",
+  "generatedAt": "2026-12-29T11:21:49.728Z",
   "config": {
     "name": "Royal Riders Kerala",
     "shortName": "RRK",
@@ -35,11 +35,11 @@
       "exactLabel": "14y 0m",
       "sinceYear": 2012
     },
-    "totalClubKm": 2956,
-    "totalRides": 6,
+    "totalClubKm": 118,
+    "totalRides": 1,
     "upcomingRidesCount": 1,
-    "uniquePlaces": 23,
-    "approvedRidersCount": 10
+    "uniquePlaces": 3,
+    "approvedRidersCount": 4
   },
   "rides": [
     {
@@ -65,7 +65,7 @@
       "season_best": "Dec – Feb",
       "difficulty": "Moderate",
       "ride_lead": "Manu Anna Ramachandran",
-      "summary": "The inaugural official ride of Royal Riders Kerala following the December 12 Shanghumukham structuring meeting. 22 hairpins through morning mist to the Ponmudi ridge.",
+      "summary": "The inaugural official ride of Royal Riders Kerala following the Dec 12 Shanghumukham meeting.",
       "album_url": "https://photos.google.com/",
       "highlight_photos": [],
       "attendees": [
@@ -76,184 +76,6 @@
         "RRK-0005"
       ],
       "rider_count": 5
-    },
-    {
-      "ride_id": "RIDE-014",
-      "status": "Approved",
-      "title": "Anamudi Mist & Gap Road Run",
-      "date": "2016-08-14",
-      "origin": "Kochi",
-      "destination": "Munnar",
-      "waypoints": [
-        "Neriamangalam",
-        "Adimali"
-      ],
-      "round_trip": true,
-      "distance_km": 264,
-      "duration_text": "7h 10m",
-      "elevation_max_m": 1600,
-      "start_lat": 9.9312,
-      "start_lng": 76.2673,
-      "end_lat": 10.0889,
-      "end_lng": 77.0595,
-      "terrain": "Ghats",
-      "season_best": "Post-Monsoon",
-      "difficulty": "Moderate",
-      "ride_lead": "Kiran S. Vijay",
-      "summary": "Monsoon-washed tarmac up the Neriamangalam forest corridor into Munnar's high-range tea ridges.",
-      "album_url": "https://photos.google.com/",
-      "highlight_photos": [],
-      "attendees": [
-        "RRK-0003",
-        "RRK-0004",
-        "RRK-0006",
-        "RRK-0007"
-      ],
-      "rider_count": 4
-    },
-    {
-      "ride_id": "RIDE-029",
-      "status": "Approved",
-      "title": "Sholayar Canopy — Athirappilly to Valparai",
-      "date": "2019-11-17",
-      "origin": "Thrissur",
-      "destination": "Valparai",
-      "waypoints": [
-        "Athirappilly",
-        "Vazhachal",
-        "Malakkappara"
-      ],
-      "round_trip": true,
-      "distance_km": 212,
-      "duration_text": "6h 15m",
-      "elevation_max_m": 1150,
-      "start_lat": 10.5276,
-      "start_lng": 76.2144,
-      "end_lat": 10.327,
-      "end_lng": 76.9554,
-      "terrain": "Forest",
-      "season_best": "Oct – Feb",
-      "difficulty": "Technical",
-      "ride_lead": "Jino Jossy",
-      "summary": "40 hairpins through dense Sholayar rainforest canopy, strict zero-honking wildlife corridor, and misty reservoir bends.",
-      "album_url": "https://photos.google.com/",
-      "highlight_photos": [],
-      "attendees": [
-        "RRK-0004",
-        "RRK-0005",
-        "RRK-0008",
-        "RRK-0009",
-        "RRK-0006"
-      ],
-      "rider_count": 5
-    },
-    {
-      "ride_id": "RIDE-042",
-      "status": "Approved",
-      "title": "Vagamon Pine Ridge & Meadows",
-      "date": "2022-01-23",
-      "origin": "Kottayam",
-      "destination": "Vagamon",
-      "waypoints": [
-        "Pala",
-        "Erattupetta",
-        "Teekoy"
-      ],
-      "round_trip": true,
-      "distance_km": 134,
-      "duration_text": "3h 50m",
-      "elevation_max_m": 1100,
-      "start_lat": 9.5916,
-      "start_lng": 76.5222,
-      "end_lat": 9.6862,
-      "end_lng": 76.9052,
-      "terrain": "Ghats",
-      "season_best": "All Year",
-      "difficulty": "Beginner-Friendly",
-      "ride_lead": "Binu Mohan",
-      "summary": "Crisp winter morning climb out of Erattupetta with sweeping valley overlooks and tight formation discipline.",
-      "album_url": "https://photos.google.com/",
-      "highlight_photos": [],
-      "attendees": [
-        "RRK-0001",
-        "RRK-0002",
-        "RRK-0006",
-        "RRK-0010"
-      ],
-      "rider_count": 4
-    },
-    {
-      "ride_id": "RIDE-058",
-      "status": "Approved",
-      "title": "Himalayan Odyssey — Ladakh & Umling La",
-      "date": "2024-07-12",
-      "origin": "Manali",
-      "destination": "Umling La",
-      "waypoints": [
-        "Keylong",
-        "Leh",
-        "Hanle"
-      ],
-      "round_trip": true,
-      "distance_km": 1840,
-      "duration_text": "14 Days",
-      "elevation_max_m": 5798,
-      "start_lat": 32.2432,
-      "start_lng": 77.1892,
-      "end_lat": 32.6964,
-      "end_lng": 79.2845,
-      "terrain": "Himalayas",
-      "season_best": "Jun – Sep",
-      "difficulty": "Expedition",
-      "ride_lead": "Manu Anna Ramachandran",
-      "summary": "High-altitude RRK expedition across Baralacha La, Leh, Zanskar, and Umling La at 19,024 ft—documenting endurance, altitude discipline, and brotherhood.",
-      "album_url": "https://www.youtube.com/@royalriderskerala",
-      "highlight_photos": [],
-      "attendees": [
-        "RRK-0003",
-        "RRK-0004",
-        "RRK-0005",
-        "RRK-0007",
-        "RRK-0009",
-        "RRK-0001"
-      ],
-      "rider_count": 6
-    },
-    {
-      "ride_id": "RIDE-064",
-      "status": "Approved",
-      "title": "Coastal Salt & Laterite — Varkala to Kappad",
-      "date": "2025-11-09",
-      "origin": "Thiruvananthapuram",
-      "destination": "Kozhikode",
-      "waypoints": [
-        "Varkala",
-        "Alappuzha",
-        "Fort Kochi",
-        "Chavakkad"
-      ],
-      "round_trip": false,
-      "distance_km": 388,
-      "duration_text": "9h 20m",
-      "elevation_max_m": 45,
-      "start_lat": 8.5112,
-      "start_lng": 76.9535,
-      "end_lat": 11.2588,
-      "end_lng": 75.7804,
-      "terrain": "Coast",
-      "season_best": "Nov – Feb",
-      "difficulty": "Moderate",
-      "ride_lead": "Suresh Kumar",
-      "summary": "Sea-level coastal tarmac tracing Kerala's Arabian Sea shoreline from Manaveeyam Road up to Kozhikode.",
-      "album_url": "https://photos.google.com/",
-      "highlight_photos": [],
-      "attendees": [
-        "RRK-0002",
-        "RRK-0006",
-        "RRK-0008",
-        "RRK-0010"
-      ],
-      "rider_count": 4
     },
     {
       "ride_id": "RIDE-065",
@@ -278,14 +100,13 @@
       "season_best": "Dec – Feb",
       "difficulty": "Beginner-Friendly",
       "ride_lead": "Kiran Raphel",
-      "summary": "Early-morning roll-out up the 9 hairpins of Thamarassery Churam. Full-face helmets, crash guards, and valid docs mandatory.",
+      "summary": "Early-morning roll-out up the 9 hairpins of Thamarassery Churam. Full-face helmets & crash guards mandatory.",
       "album_url": "",
       "highlight_photos": [],
       "attendees": [
-        "RRK-0006",
-        "RRK-0008"
+        "RRK-0006"
       ],
-      "rider_count": 2
+      "rider_count": 1
     }
   ],
   "riders": [
@@ -298,14 +119,13 @@
       "bike_model": "Royal Enfield Classic 500",
       "member_since": "2012",
       "role": "Co-Founder",
-      "story": "Co-conceived Royal Riders Kerala in November 2012 to bring together riders who value the journey over the speedometer.",
+      "story": "Co-conceived Royal Riders Kerala in November 2012.",
+      "photo_url": "",
       "attended_ride_ids": [
-        "RIDE-001",
-        "RIDE-042",
-        "RIDE-058"
+        "RIDE-001"
       ],
-      "rides_attended": 3,
-      "total_km": 2092
+      "rides_attended": 1,
+      "total_km": 118
     },
     {
       "rider_id": "RRK-0002",
@@ -316,14 +136,13 @@
       "bike_model": "Royal Enfield Standard 350",
       "member_since": "2012",
       "role": "Co-Founder",
-      "story": "Part of the original trio from the Shanghumukham meeting—still swearing by the iron-barrel thump on coastal mornings.",
+      "story": "Original Shanghumukham trio member.",
+      "photo_url": "",
       "attended_ride_ids": [
-        "RIDE-001",
-        "RIDE-042",
-        "RIDE-064"
+        "RIDE-001"
       ],
-      "rides_attended": 3,
-      "total_km": 640
+      "rides_attended": 1,
+      "total_km": 118
     },
     {
       "rider_id": "RRK-0003",
@@ -334,14 +153,13 @@
       "bike_model": "Royal Enfield Himalayan 450",
       "member_since": "2012",
       "role": "Co-Founder",
-      "story": "Co-founder and high-range navigator. From Ponmudi 2012 to Umling La, the rule remains unchanged: ride together, never race.",
+      "story": "Co-founder and high-range navigator.",
+      "photo_url": "",
       "attended_ride_ids": [
-        "RIDE-001",
-        "RIDE-014",
-        "RIDE-058"
+        "RIDE-001"
       ],
-      "rides_attended": 3,
-      "total_km": 2222
+      "rides_attended": 1,
+      "total_km": 118
     },
     {
       "rider_id": "RRK-0004",
@@ -352,122 +170,13 @@
       "bike_model": "Royal Enfield Interceptor 650",
       "member_since": "2012",
       "role": "Road Captain",
-      "story": "Core driving force behind RRK's monthly ride calendar and cross-country Himalayan expeditions.",
+      "story": "Core driving force behind RRK monthly rides and Himalayan expeditions.",
+      "photo_url": "",
       "attended_ride_ids": [
-        "RIDE-001",
-        "RIDE-014",
-        "RIDE-029",
-        "RIDE-058"
+        "RIDE-001"
       ],
-      "rides_attended": 4,
-      "total_km": 2434
-    },
-    {
-      "rider_id": "RRK-0005",
-      "status": "Approved",
-      "name": "Jino Jossy",
-      "nickname": "Jino",
-      "district": "Ernakulam",
-      "bike_model": "Royal Enfield Thunderbird 500",
-      "member_since": "2014",
-      "role": "Sweep & Tech",
-      "story": "Maintained the club's early digital logbook and sweeps the pack through Western Ghats switchbacks.",
-      "attended_ride_ids": [
-        "RIDE-001",
-        "RIDE-029",
-        "RIDE-058"
-      ],
-      "rides_attended": 3,
-      "total_km": 2170
-    },
-    {
-      "rider_id": "RRK-0006",
-      "status": "Approved",
-      "name": "Kiran Raphel",
-      "nickname": "Kiran R.",
-      "district": "Thrissur",
-      "bike_model": "Royal Enfield Meteor 350",
-      "member_since": "2016",
-      "role": "Road Captain",
-      "story": "Leads central Kerala formations through Athirappilly, Nelliyampathy, and Wayanad.",
-      "attended_ride_ids": [
-        "RIDE-014",
-        "RIDE-042",
-        "RIDE-064",
-        "RIDE-065",
-        "RIDE-029"
-      ],
-      "rides_attended": 5,
-      "total_km": 998
-    },
-    {
-      "rider_id": "RRK-0007",
-      "status": "Approved",
-      "name": "Gokul C",
-      "nickname": "Gokul",
-      "district": "Kottayam",
-      "bike_model": "Royal Enfield Himalayan 411",
-      "member_since": "2018",
-      "role": "Rider",
-      "story": "Chasing monsoon mist in Idukki and high-altitude passes up north.",
-      "attended_ride_ids": [
-        "RIDE-014",
-        "RIDE-058"
-      ],
-      "rides_attended": 2,
-      "total_km": 2104
-    },
-    {
-      "rider_id": "RRK-0008",
-      "status": "Approved",
-      "name": "Bijin VS",
-      "nickname": "Bijin",
-      "district": "Kozhikode",
-      "bike_model": "Royal Enfield Classic 350",
-      "member_since": "2017",
-      "role": "Rider",
-      "story": "Malabar tarmac, early-morning chai stops, and zero-ego group riding.",
-      "attended_ride_ids": [
-        "RIDE-029",
-        "RIDE-064",
-        "RIDE-065"
-      ],
-      "rides_attended": 3,
-      "total_km": 600
-    },
-    {
-      "rider_id": "RRK-0009",
-      "status": "Approved",
-      "name": "Vinod P",
-      "nickname": "Vinod",
-      "district": "Palakkad",
-      "bike_model": "Royal Enfield Scram 411",
-      "member_since": "2019",
-      "role": "Rider",
-      "story": "Always ready for the Silent Valley fringes and long highway runs.",
-      "attended_ride_ids": [
-        "RIDE-029",
-        "RIDE-058"
-      ],
-      "rides_attended": 2,
-      "total_km": 2052
-    },
-    {
-      "rider_id": "RRK-0010",
-      "status": "Approved",
-      "name": "Navin George",
-      "nickname": "Navin",
-      "district": "Alappuzha",
-      "bike_model": "Royal Enfield Bullet 350",
-      "member_since": "2020",
-      "role": "Rider",
-      "story": "Coastal breeze at 5 AM and strict staggered-formation discipline.",
-      "attended_ride_ids": [
-        "RIDE-042",
-        "RIDE-064"
-      ],
-      "rides_attended": 2,
-      "total_km": 522
+      "rides_attended": 1,
+      "total_km": 118
     }
   ],
   "media": [
@@ -478,27 +187,12 @@
       "url": "https://www.youtube.com/@royalriderskerala",
       "youtube_id": "",
       "title_or_caption": "Royal Riders Kerala — Ladakh, Spiti & Umling La Expeditions",
+      "cover_image_url": "",
+      "ride_id": "RIDE-058",
       "date": "2024-08-01"
-    },
-    {
-      "id": "MED-002",
-      "status": "Approved",
-      "type": "instagram",
-      "url": "https://www.instagram.com/royalriderskerala/",
-      "title_or_caption": "14+ years of riding together across Kerala's Western Ghats & beyond. People > Machine.",
-      "date": "2025-12-12"
-    },
-    {
-      "id": "MED-003",
-      "status": "Approved",
-      "type": "facebook",
-      "url": "https://www.facebook.com/royalriderskerala/",
-      "title_or_caption": "Monthly ride briefings, safety checks, and full photo archives on Facebook.",
-      "date": "2025-11-15"
     }
   ],
   "settings": {
-    "featured_ride_id": "RIDE-058",
-    "announcement": "Next Chapter Ride: Wayanad Mist & Thamarassery Churam — Jan 17"
+    "featured_ride_id": "RIDE-001"
   }
 }
