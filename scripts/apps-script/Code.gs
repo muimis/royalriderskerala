@@ -36,19 +36,25 @@ function onOpen() {
  */
 function triggerSiteRebuild() {
   const props = PropertiesService.getScriptProperties();
-  let hookUrl = props.getProperty('CF_DEPLOY_HOOK');
-  if (!hookUrl) {
+  let hookUrl = props.getProperty('CF_DEPLOY_HOOK') || '';
+
+  if (!hookUrl.startsWith('https://api.cloudflare.com/')) {
+    props.deleteProperty('CF_DEPLOY_HOOK');
     const ui = SpreadsheetApp.getUi();
     const res = ui.prompt(
       'Cloudflare Deploy Hook',
-      'Paste your Cloudflare Pages Deploy Hook URL (saved once for future 1-click publishes):',
+      'Paste the full URL from Cloudflare (starts with https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...):',
       ui.ButtonSet.OK_CANCEL
     );
     if (res.getSelectedButton() !== ui.Button.OK) return;
     hookUrl = res.getResponseText().trim();
-    if (!hookUrl) return;
+    if (!hookUrl.startsWith('https://api.cloudflare.com/')) {
+      ui.alert('Invalid URL. Copy the full https://api.cloudflare.com/... Deploy Hook URL from Cloudflare Pages → Settings → Builds & deployments → Deploy hooks.');
+      return;
+    }
     props.setProperty('CF_DEPLOY_HOOK', hookUrl);
   }
+
   UrlFetchApp.fetch(hookUrl, { method: 'post' });
   SpreadsheetApp.getUi().alert('Rebuild triggered! Your live site will update in ~30 seconds.');
 }
