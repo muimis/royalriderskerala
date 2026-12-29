@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import clubData from '../../data/club-data.json';
+
+export function getStaticPaths() {
+  return clubData.riders.map((rider) => ({
+    params: { id: rider.rider_id },
+    props: { rider },
+  }));
+}
+
+const { rider } = Astro.props;
+const rideMap = new Map(clubData.rides.map((r) => [r.ride_id, r]));
+const riderRides = (rider.attended_ride_ids || [])
+  .map((id: string) => rideMap.get(id))
+  .filter(Boolean);
+---
+
+<BaseLayout title={`${rider.name} (${rider.rider_id}) — ${clubData.config.name}`}>
+  <article class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <a href="/#paddock" class="font-mono text-xs uppercase tracking-widest text-fog hover:text-signal">
+      ← Back to Paddock
+    </a>
+
+    <div class="mt-6 instrument-panel rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-sm font-bold text-signal">{rider.rider_id}</span>
+        <span class="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-amber">
+          {rider.role} · Since {rider.member_since}
+        </span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold mt-3 text-mist">{rider.name}</h1>
+      <div class="font-mono text-sm text-fog mt-1">
+        {rider.bike_model} · {rider.district}
+      </div>
+
+      {rider.story && (
+        <p class="mt-4 text-base text-mist/90 leading-relaxed">{rider.story}</p>
+      )}
+
+      <div class="grid grid-cols-2 gap-4 mt-6">
+        <div class="rounded-lg bg-asphalt/70 p-4 border border-white/5">
+          <div class="telemetry-label">CLUB RIDES ATTENDED</div>
+          <div class="font-mono text-2xl font-bold text-mist mt-1">{rider.rides_attended}</div>
+        </div>
+        <div class="rounded-lg bg-asphalt/70 p-4 border border-white/5">
+          <div class="telemetry-label">LOGGED CLUB KM</div>
+          <div class="font-mono text-2xl font-bold text-amber mt-1">{rider.total_km} km</div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button
+          id="download-pass-btn"
+          type="button"
+          data-id={rider.rider_id}
+          data-name={rider.name}
+          data-bike={rider.bike_model}
+          data-district={rider.district}
+          data-since={rider.member_since}
+          data-km={rider.total_km}
+          data-rides={rider.rides_attended}
+          class="rounded-lg bg-amber px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-asphalt hover:bg-amber/90 transition-colors cursor-pointer"
+        >
+          Save Rider Pass (PNG) ↓
+        </button>
+        <a
+          href={`${clubData.config.forms.editRequestTallyUrl}?rider_id=${rider.rider_id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg border border-white/15 px-4 py-2 font-mono text-xs uppercase tracking-wider text-mist hover:border-amber/60 transition-colors"
+        >
+          Request Single-Use Edit Link ↗
+        </a>
+        <a
+          href={`${clubData.config.forms.rideLogTallyUrl}?rider_id=${rider.rider_id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
+        >
+          Log Ride Participation ↗
+        </a>
+      </div>
+    </div>
+
+    <script>
+      function initRiderPass() {
+        const btn = document.getElementById('download-pass-btn') as HTMLButtonElement | null;
+        if (!btn || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        btn.addEventListener('click', () => {
+          const d = btn.dataset;
+          const canvas = document.createElement('canvas');
+          canvas.width = 900;
+          canvas.height = 500;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Anodized dark asphalt card
+          ctx.fillStyle = '#0b0d10';
+          ctx.fillRect(0, 0, 900, 500);
+          ctx.strokeStyle = '#e61919';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(20, 20, 860, 460);
+
+          ctx.fillStyle = '#e61919';
+          ctx.font = 'bold 22px monospace';
+          ctx.fillText('ROYAL RIDERS KERALA · OFFICIAL RIDER PASS', 54, 78);
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = 'bold 34px monospace';
+          ctx.fillText(d.id || 'RRK-XXXX', 54, 140);
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = 'bold 48px sans-serif';
+          ctx.fillText(d.name || '', 54, 215);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '24px monospace';
+          ctx.fillText(`${d.bike}  ·  ${d.district}`, 54, 265);
+
+          ctx.fillStyle = '#1c222b';
+          ctx.fillRect(54, 320, 792, 115);
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = 'bold 28px monospace';
+          ctx.fillText(`SINCE ${d.since}   |   ${d.rides} RIDES   |   ${d.km} KM`, 82, 388);
+
+          const a = document.createElement('a');
+          a.download = `${d.id || 'rrk-pass'}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        });
+      }
+
+      initRiderPass();
+      document.addEventListener('astro:after-swap', initRiderPass);
+    </script>
+
+    <section class="mt-10">
+      <h2 class="font-display text-2xl font-bold text-mist mb-4">
+        Logged Club Rides ({riderRides.length})
+      </h2>
+      <div class="space-y-3">
+        {riderRides.map((ride: any) => (
+          <a
+            href={`/rides/${ride.ride_id}`}
+            class="instrument-panel rounded-xl p-4 hover:border-signal/60 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="font-mono text-xs text-signal font-bold">{ride.ride_id} · {ride.date}</div>
+              <div class="font-display text-lg font-bold text-mist">{ride.origin} → {ride.destination}</div>
+            </div>
+            <span class="font-mono text-sm text-amber">{ride.distance_km} km →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

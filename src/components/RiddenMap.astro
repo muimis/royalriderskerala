@@ -1,0 +1,288 @@
+---
+import clubData from '../data/club-data.json';
+
+const rides = clubData.rides;
+
+/**
+ * Simple equirectangular projection tuned for Kerala (lat 8.0–12.9, lng 74.8–77.8).
+ * Rides outside Kerala (e.g., Himalayas) are plotted on the Northern Expedition inset.
+ */
+function isKeralaCoord(lat: number, lng: number) {
+  return lat >= 7.8 && lat <= 13.2 && lng >= 74.5 && lng <= 78.2;
+}
+
+function projectKerala(lat: number, lng: number) {
+  const x = ((lng - 74.7) / (77.8 - 74.7)) * 300 + 50;
+  const y = ((12.9 - lat) / (12.9 - 8.0)) * 460 + 30;
+  return {
+    x: Math.max(30, Math.min(370, Math.round(x))),
+    y: Math.max(20, Math.min(500, Math.round(y))),
+  };
+}
+
+const keralaRides = rides.filter((r) => isKeralaCoord(r.end_lat, r.end_lng));
+const expeditionRides = rides.filter((r) => !isKeralaCoord(r.end_lat, r.end_lng));
+const defaultRide = keralaRides[0] || rides[0];
+---
+
+<section id="map" class="py-20 mx-auto max-w-7xl px-4 sm:px-6">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div>
+      <span class="telemetry-label text-signal">ZERO-API TOPOGRAPHIC LOG</span>
+      <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mt-2">
+        Ridden Places &amp; Routes
+      </h2>
+    </div>
+    <p class="max-w-md text-sm text-fog">
+      Every approved club ride from Google Sheets—plotted from Start to Destination with road distance and elevation. Tap any node to inspect telemetry.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Interactive SVG Map Panel -->
+    <div class="lg:col-span-7 instrument-panel rounded-2xl p-4 sm:p-6 relative">
+      <div class="flex items-center justify-between mb-3">
+        <span class="telemetry-label">WESTERN GHATS &amp; KERALA CORRIDOR</span>
+        <span class="font-mono text-[11px] text-fog">{keralaRides.length} Kerala · {expeditionRides.length} Expedition</span>
+      </div>
+
+      <svg
+        id="kerala-svg-map"
+        viewBox="0 0 400 520"
+        class="w-full max-h-[540px] select-none"
+        role="img"
+        aria-label="Interactive map of Royal Riders Kerala routes"
+      >
+        <!-- Subtle coordinate grid -->
+        <defs>
+          <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="400" height="520" fill="url(#mapGrid)" rx="12" />
+
+        <!-- Stylized Kerala + Western Ghats Ridge Silhouette -->
+        <path
+          d="M 88 32 L 136 28 L 165 56 L 154 98 L 182 142 L 210 185 L 258 212 L 265 268 L 288 312 L 280 375 L 298 425 L 282 478 L 254 494 L 228 462 L 204 405 L 182 340 L 168 272 L 146 205 L 118 145 L 92 85 Z"
+          fill="rgba(28, 34, 43, 0.72)"
+          stroke="rgba(255, 255, 255, 0.16)"
+          stroke-width="1.5"
+        />
+
+        <!-- Western Ghats Elevation Spine -->
+        <path
+          d="M 145 45 Q 195 140 245 225 T 275 390 T 268 475"
+          fill="none"
+          stroke="rgba(245, 158, 11, 0.25)"
+          stroke-width="2"
+          stroke-dasharray="4 4"
+        />
+
+        <!-- Route Arcs & Interactive Nodes -->
+        {keralaRides.map((ride) => {
+          const s = projectKerala(ride.start_lat, ride.start_lng);
+          const e = projectKerala(ride.end_lat, ride.end_lng);
+          const cx = Math.round((s.x + e.x) / 2 + 28);
+          const cy = Math.round((s.y + e.y) / 2 - 16);
+          const isUpcoming = ride.status.toLowerCase() === 'upcoming';
+          return (
+            <g class="map-ride-group cursor-pointer" data-ride-id={ride.ride_id}>
+              <path
+                d={`M ${s.x} ${s.y} Q ${cx} ${cy} ${e.x} ${e.y}`}
+                fill="none"
+                stroke={isUpcoming ? '#f59e0b' : '#e61919'}
+                stroke-width="2.2"
+                stroke-opacity="0.72"
+                stroke-dasharray={isUpcoming ? '5 4' : 'none'}
+                class="map-route-line transition-all"
+              />
+              <circle cx={s.x} cy={s.y} r="3.5" fill="#94a3b8" />
+              <circle
+                cx={e.x}
+                cy={e.y}
+                r="7"
+                fill={isUpcoming ? '#f59e0b' : '#e61919'}
+                fill-opacity="0.25"
+              />
+              <circle
+                cx={e.x}
+                cy={e.y}
+                r="4"
+                fill={isUpcoming ? '#f59e0b' : '#e61919'}
+                stroke="#0b0d10"
+                stroke-width="1.5"
+              />
+              <text
+                x={e.x + 10}
+                y={e.y + 4}
+                fill="#f1f5f9"
+                font-size="10"
+                font-family="JetBrains Mono, monospace"
+                class="pointer-events-none"
+              >
+                {ride.destination}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      <!-- Expedition Strip for Himalayan / Out-of-State Rides -->
+      {expeditionRides.length > 0 && (
+        <div class="mt-4 pt-4 border-t border-white/10">
+          <div class="telemetry-label mb-2">HIGH-ALTITUDE EXPEDITIONS (OUTSIDE KERALA)</div>
+          <div class="flex flex-wrap gap-2">
+            {expeditionRides.map((ride) => (
+              <button
+                type="button"
+                class="map-ride-group rounded-lg border border-amber/35 bg-amber/10 px-3 py-1.5 font-mono text-xs text-amber hover:bg-amber/20 transition-colors cursor-pointer"
+                data-ride-id={ride.ride_id}
+              >
+                {ride.origin} → {ride.destination} ({ride.elevation_max_m}m)
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- Live Ride Telemetry Inspector -->
+    <div class="lg:col-span-5 space-y-4">
+      <div id="map-inspector" class="instrument-panel rounded-2xl p-6">
+        <div class="flex items-center justify-between gap-2">
+          <span id="insp-id" class="font-mono text-xs text-signal font-bold">{defaultRide?.ride_id}</span>
+          <span id="insp-status" class="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-mist">
+            {defaultRide?.status}
+          </span>
+        </div>
+
+        <h3 id="insp-title" class="font-display text-2xl font-bold mt-3 text-mist">
+          {defaultRide?.title}
+        </h3>
+        <p id="insp-summary" class="text-sm text-fog mt-2 leading-relaxed">
+          {defaultRide?.summary}
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+            <div class="telemetry-label">DISTANCE</div>
+            <div id="insp-km" class="font-mono text-lg font-bold text-mist mt-0.5">
+              {defaultRide?.distance_km} km
+            </div>
+          </div>
+          <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+            <div class="telemetry-label">DURATION</div>
+            <div id="insp-duration" class="font-mono text-lg font-bold text-mist mt-0.5">
+              {defaultRide?.duration_text}
+            </div>
+          </div>
+          <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+            <div class="telemetry-label">MAX ELEVATION</div>
+            <div id="insp-elev" class="font-mono text-lg font-bold text-amber mt-0.5">
+              {defaultRide?.elevation_max_m} m
+            </div>
+          </div>
+          <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+            <div class="telemetry-label">PACK SIZE</div>
+            <div id="insp-riders" class="font-mono text-lg font-bold text-signal mt-0.5">
+              {defaultRide?.rider_count} Riders
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 text-xs font-mono text-fog">
+          WAYPOINTS: <span id="insp-waypoints" class="text-mist">{defaultRide?.waypoints?.join(' · ') || 'Direct'}</span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            id="insp-detail-link"
+            href={`/rides/${defaultRide?.ride_id}`}
+            class="rounded-lg bg-signal px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
+          >
+            Open Ride Dossier →
+          </a>
+          <a
+            id="insp-album-link"
+            href={defaultRide?.album_url || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border border-white/15 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-mist hover:border-amber/60 transition-colors"
+          >
+            External Album ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Ride Selector List -->
+      <div class="instrument-panel rounded-2xl p-4 max-h-60 overflow-y-auto space-y-1.5">
+        <div class="telemetry-label px-2 pb-1">ALL LOGGED ROUTES</div>
+        {rides.map((ride) => (
+          <button
+            type="button"
+            data-ride-id={ride.ride_id}
+            class="map-ride-group w-full flex items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <div>
+              <div class="text-sm font-medium text-mist">{ride.origin} → {ride.destination}</div>
+              <div class="font-mono text-[11px] text-fog">{ride.date} · {ride.terrain}</div>
+            </div>
+            <span class="font-mono text-xs text-amber">{ride.distance_km} km</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <script id="rides-json" type="application/json" set:html={JSON.stringify(rides)} />
+  <script>
+    function initRiddenMap() {
+      const dataEl = document.getElementById('rides-json');
+      if (!dataEl) return;
+      const rides = JSON.parse(dataEl.textContent || '[]');
+      const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
+
+      const triggers = document.querySelectorAll('.map-ride-group');
+      triggers.forEach((el) => {
+        if ((el as HTMLElement).dataset.bound === '1') return;
+        (el as HTMLElement).dataset.bound = '1';
+        el.addEventListener('click', () => {
+          const id = (el as HTMLElement).dataset.rideId;
+          const ride: any = byId.get(id);
+          if (!ride) return;
+
+          const setText = (sel: string, val: string) => {
+            const node = document.getElementById(sel);
+            if (node) node.textContent = val;
+          };
+
+          setText('insp-id', ride.ride_id);
+          setText('insp-status', ride.status);
+          setText('insp-title', ride.title);
+          setText('insp-summary', ride.summary || '');
+          setText('insp-km', `${ride.distance_km} km`);
+          setText('insp-duration', ride.duration_text || '—');
+          setText('insp-elev', `${ride.elevation_max_m || 0} m`);
+          setText('insp-riders', `${ride.rider_count || 0} Riders`);
+          setText('insp-waypoints', (ride.waypoints || []).join(' · ') || 'Direct');
+
+          const detailLink = document.getElementById('insp-detail-link') as HTMLAnchorElement | null;
+          if (detailLink) detailLink.href = `/rides/${ride.ride_id}`;
+
+          const albumLink = document.getElementById('insp-album-link') as HTMLAnchorElement | null;
+          if (albumLink) {
+            if (ride.album_url) {
+              albumLink.href = ride.album_url;
+              albumLink.classList.remove('hidden');
+            } else {
+              albumLink.classList.add('hidden');
+            }
+          }
+        });
+      });
+    }
+
+    initRiddenMap();
+    document.addEventListener('astro:after-swap', initRiddenMap);
+  </script>
+</section>

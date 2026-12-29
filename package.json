@@ -1,0 +1,23 @@
+{
+  "name": "royal-riders-kerala",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/sync-sheets.mjs && astro build",
+    "build:local": "astro build",
+    "sync": "node scripts/sync-sheets.mjs",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^7.5.4",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.2"
+  }
+}

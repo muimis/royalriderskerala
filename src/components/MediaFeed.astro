@@ -1,0 +1,98 @@
+---
+import clubData from '../data/club-data.json';
+
+const media = clubData.media;
+---
+
+<section id="media" class="py-20 border-t border-white/10 bg-basalt/30">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="telemetry-label text-amber">ZERO-BLOAT LITE EMBEDS</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mt-2">
+          On Throttle &amp; Social Feed
+        </h2>
+      </div>
+      <p class="text-sm text-fog max-w-md">
+        No heavy iframe trackers or slow social scripts. YouTube players load only on tap; Instagram &amp; Facebook reels render as clean native cards.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {media.map((item) => (
+        <article class="instrument-panel rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-signal font-bold">
+                {item.type}
+              </span>
+              <span class="font-mono text-[11px] text-fog">{item.date}</span>
+            </div>
+
+            {item.type === 'youtube' && item.youtube_id ? (
+              <button
+                type="button"
+                data-yt-id={item.youtube_id}
+                class="yt-lite group relative w-full aspect-video rounded-xl overflow-hidden bg-asphalt border border-white/10 cursor-pointer"
+                aria-label={`Play ${item.title_or_caption}`}
+              >
+                <img
+                  src={`https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`}
+                  alt={item.title_or_caption}
+                  loading="lazy"
+                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+                />
+                <span class="absolute inset-0 flex items-center justify-center">
+                  <span class="h-12 w-12 rounded-full bg-signal text-white flex items-center justify-center font-mono text-sm shadow-lg group-hover:scale-110 transition-transform">
+                    ▶
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <div class="rounded-xl bg-asphalt/80 border border-white/10 p-4 min-h-[120px] flex items-center">
+                <p class="text-sm text-mist leading-relaxed">{item.title_or_caption}</p>
+              </div>
+            )}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="font-mono text-xs text-fog truncate pr-2">
+              {item.type === 'youtube' && !item.youtube_id ? item.title_or_caption : `@royalriderskerala`}
+            </span>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-xs font-bold uppercase tracking-wider text-amber hover:underline shrink-0"
+            >
+              Open ↗
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    function initLiteEmbeds() {
+      document.querySelectorAll('.yt-lite').forEach((btn) => {
+        if ((btn as HTMLElement).dataset.bound === '1') return;
+        (btn as HTMLElement).dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const ytId = (btn as HTMLElement).dataset.ytId;
+          if (!ytId) return;
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1`;
+          iframe.title = 'Royal Riders Kerala Video';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'w-full h-full';
+          btn.replaceWith(iframe);
+        });
+      });
+    }
+
+    initLiteEmbeds();
+    document.addEventListener('astro:after-swap', initLiteEmbeds);
+  </script>
+</section>

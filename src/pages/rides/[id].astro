@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import clubData from '../../data/club-data.json';
+
+export function getStaticPaths() {
+  return clubData.rides.map((ride) => ({
+    params: { id: ride.ride_id },
+    props: { ride },
+  }));
+}
+
+const { ride } = Astro.props;
+const riderMap = new Map(clubData.riders.map((r) => [r.rider_id, r]));
+const attendedRiders = (ride.attendees || [])
+  .map((id: string) => riderMap.get(id))
+  .filter(Boolean);
+---
+
+<BaseLayout title={`${ride.title} — ${clubData.config.name}`}>
+  <article class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <a href="/#map" class="font-mono text-xs uppercase tracking-widest text-fog hover:text-signal">
+      ← Back to Route Map
+    </a>
+
+    <div class="mt-6 instrument-panel rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-bold text-signal">{ride.ride_id}</span>
+        <span class="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-amber">
+          {ride.status} · {ride.date}
+        </span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold mt-3 text-mist">{ride.title}</h1>
+      <p class="mt-3 text-base text-fog leading-relaxed">{ride.summary}</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+        <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+          <div class="telemetry-label">DISTANCE</div>
+          <div class="font-mono text-xl font-bold text-mist mt-1">{ride.distance_km} km</div>
+        </div>
+        <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+          <div class="telemetry-label">DURATION</div>
+          <div class="font-mono text-xl font-bold text-mist mt-1">{ride.duration_text}</div>
+        </div>
+        <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+          <div class="telemetry-label">MAX ELEVATION</div>
+          <div class="font-mono text-xl font-bold text-amber mt-1">{ride.elevation_max_m} m</div>
+        </div>
+        <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
+          <div class="telemetry-label">TERRAIN</div>
+          <div class="font-mono text-xl font-bold text-signal mt-1">{ride.terrain}</div>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-2 font-mono text-xs text-fog">
+        <div>ORIGIN: <span class="text-mist">{ride.origin}</span></div>
+        <div>DESTINATION: <span class="text-mist">{ride.destination}</span></div>
+        <div>WAYPOINTS: <span class="text-mist">{ride.waypoints?.join(' · ') || 'Direct'}</span></div>
+        <div>RIDE LEAD: <span class="text-mist">{ride.ride_lead || 'Club Captain'}</span></div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        {ride.album_url && (
+          <a
+            href={ride.album_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg bg-signal px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
+          >
+            Open Full Ride Album ↗
+          </a>
+        )}
+        <button
+          id="copy-wa-btn"
+          type="button"
+          data-title={ride.title}
+          data-date={ride.date}
+          data-route={`${ride.origin} → ${ride.destination}`}
+          data-km={ride.distance_km}
+          data-lead={ride.ride_lead || 'Club Captain'}
+          class="rounded-lg border border-white/15 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-mist hover:border-amber/60 transition-colors cursor-pointer"
+        >
+          Copy WhatsApp Briefing
+        </button>
+        <button
+          id="download-ics-btn"
+          type="button"
+          data-id={ride.ride_id}
+          data-title={ride.title}
+          data-date={ride.date}
+          data-origin={ride.origin}
+          data-dest={ride.destination}
+          class="rounded-lg bg-amber px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-asphalt hover:bg-amber/90 transition-colors cursor-pointer"
+        >
+          Add to Calendar (.ics) ↓
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function initRideTakeaways() {
+        const waBtn = document.getElementById('copy-wa-btn') as HTMLButtonElement | null;
+        if (waBtn && waBtn.dataset.bound !== '1') {
+          waBtn.dataset.bound = '1';
+          waBtn.addEventListener('click', async () => {
+            const d = waBtn.dataset;
+            const msg = `*ROYAL RIDERS KERALA — RIDE BRIEFING*\n*${d.title}*\nDate: ${d.date}\nRoute: ${d.route} (${d.km} km)\nLead: ${d.lead}\nMandatory: Full-face helmet, crash guard, valid docs.`;
+            await navigator.clipboard.writeText(msg);
+            const orig = waBtn.textContent;
+            waBtn.textContent = 'Copied to Clipboard ✓';
+            setTimeout(() => { waBtn.textContent = orig; }, 2000);
+          });
+        }
+
+        const icsBtn = document.getElementById('download-ics-btn') as HTMLButtonElement | null;
+        if (icsBtn && icsBtn.dataset.bound !== '1') {
+          icsBtn.dataset.bound = '1';
+          icsBtn.addEventListener('click', () => {
+            const d = icsBtn.dataset;
+            const dt = (d.date || '2027-01-17').replace(/-/g, '');
+            const ics = [
+              'BEGIN:VCALENDAR',
+              'VERSION:2.0',
+              'BEGIN:VEVENT',
+              `SUMMARY:RRK Ride: ${d.title}`,
+              `DTSTART;VALUE=DATE:${dt}`,
+              `LOCATION:${d.origin} to ${d.dest}`,
+              'DESCRIPTION:Royal Riders Kerala — Full-face helmet, crash guard, and valid docs mandatory.',
+              'END:VEVENT',
+              'END:VCALENDAR',
+            ].join('\r\n');
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${d.id || 'rrk-ride'}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+      }
+
+      initRideTakeaways();
+      document.addEventListener('astro:after-swap', initRideTakeaways);
+    </script>
+
+    <section class="mt-10">
+      <h2 class="font-display text-2xl font-bold text-mist mb-4">
+        Riders in This Pack ({attendedRiders.length})
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {attendedRiders.map((rider: any) => (
+          <a
+            href={`/riders/${rider.rider_id}`}
+            class="instrument-panel rounded-xl p-4 hover:border-signal/60 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="font-mono text-xs text-signal font-bold">{rider.rider_id}</div>
+              <div class="font-display text-lg font-bold text-mist">{rider.name}</div>
+              <div class="font-mono text-xs text-fog">{rider.bike_model}</div>
+            </div>
+            <span class="font-mono text-xs text-amber">Profile →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

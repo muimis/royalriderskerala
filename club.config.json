@@ -1,0 +1,25 @@
+{
+  "name": "Royal Riders Kerala",
+  "shortName": "RRK",
+  "domain": "royalriderskerala.com",
+  "foundingDate": "2012-12-12",
+  "inauguralRideDate": "2012-12-23",
+  "motto": "To ride for fun.",
+  "ethos": "People are more important than the machine.",
+  "description": "An apolitical, secular community of Royal Enfield enthusiasts and nature explorers riding across Kerala, the Western Ghats, and the Himalayas since December 2012.",
+  "originHub": {
+    "name": "Manaveeyam Road, Thiruvananthapuram",
+    "lat": 8.5112,
+    "lng": 76.9535
+  },
+  "forms": {
+    "joinTallyUrl": "https://tally.so/r/rrk-join-placeholder",
+    "editRequestTallyUrl": "https://tally.so/r/rrk-edit-placeholder",
+    "rideLogTallyUrl": "https://tally.so/r/rrk-ride-log-placeholder"
+  },
+  "socials": {
+    "youtube": "https://www.youtube.com/@royalriderskerala",
+    "instagram": "https://www.instagram.com/royalriderskerala/",
+    "facebook": "https://www.facebook.com/royalriderskerala/"
+  }
+}

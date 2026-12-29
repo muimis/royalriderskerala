@@ -1,0 +1,213 @@
+---
+import clubData from '../data/club-data.json';
+
+const rides = clubData.rides;
+const terrains = ['All', ...new Set(rides.map((r) => r.terrain).filter(Boolean))];
+const difficulties = ['All', ...new Set(rides.map((r) => r.difficulty).filter(Boolean))];
+
+const checklist = [
+  { id: 'helmet', label: 'Full-Face Helmet (Compulsory)', detail: 'ISI / DOT / ECE certified. Recommended for pillions too.' },
+  { id: 'guard', label: 'Crash Guard Installed', detail: 'Mandatory frame/leg protection on all participating bikes.' },
+  { id: 'docs', label: 'Valid DL, RC, Insurance & PUC', detail: 'Up-to-date physical or DigiLocker documents.' },
+  { id: 'ethos', label: 'Zero-Ego & Zero-Intoxicant Pledge', detail: 'We ride (not race) together. Alcohol/narcotics strictly prohibited.' },
+];
+---
+
+<section id="finder" class="py-20 border-t border-white/10 bg-basalt/35">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <!-- Left: Client-Side Route Finder -->
+    <div class="lg:col-span-7 space-y-6">
+      <div>
+        <span class="telemetry-label text-amber">VISITOR TOUCHPOINT 01</span>
+        <h2 class="font-display text-3xl font-bold tracking-tight mt-1">
+          Club-Tested Route Finder
+        </h2>
+        <p class="text-sm text-fog mt-1">
+          Filter RRK's logged routes by terrain and difficulty before you roll out.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="terrain-filters">
+        {terrains.map((t, idx) => (
+          <button
+            type="button"
+            data-terrain={t}
+            class={`rf-terrain-btn rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider border transition-colors cursor-pointer ${
+              idx === 0
+                ? 'bg-signal border-signal text-white'
+                : 'bg-basalt border-white/15 text-fog hover:text-mist'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" id="difficulty-filters">
+        <span class="telemetry-label mr-1">DIFFICULTY:</span>
+        {difficulties.map((d, idx) => (
+          <button
+            type="button"
+            data-difficulty={d}
+            class={`rf-diff-btn rounded-md px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider border transition-colors cursor-pointer ${
+              idx === 0
+                ? 'border-amber text-amber bg-amber/10'
+                : 'border-white/10 text-fog hover:text-mist'
+            }`}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+
+      <div id="route-finder-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {rides.map((ride) => (
+          <a
+            href={`/rides/${ride.ride_id}`}
+            data-terrain={ride.terrain}
+            data-difficulty={ride.difficulty}
+            class="rf-card instrument-panel rounded-xl p-4 hover:border-signal/60 transition-colors block"
+          >
+            <div class="flex items-center justify-between font-mono text-[11px] text-fog">
+              <span class="text-signal font-bold">{ride.ride_id}</span>
+              <span>{ride.terrain} · {ride.difficulty}</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-mist mt-2">
+              {ride.origin} → {ride.destination}
+            </h3>
+            <div class="mt-3 flex items-center justify-between font-mono text-xs text-fog">
+              <span>{ride.distance_km} km · {ride.duration_text}</span>
+              <span class="text-amber">{ride.season_best}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Right: First Ride Readiness Check -->
+    <div id="readiness" class="lg:col-span-5">
+      <div class="instrument-panel rounded-2xl p-6 sticky top-20">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="telemetry-label text-signal">VISITOR TOUCHPOINT 02</span>
+            <h2 class="font-display text-2xl font-bold mt-1">First Ride Readiness</h2>
+          </div>
+          <div class="text-right">
+            <div id="readiness-pct" class="font-mono text-3xl font-bold text-amber tabular-nums">0%</div>
+            <div class="telemetry-label">PRE-FLIGHT</div>
+          </div>
+        </div>
+
+        <!-- Mechanical Progress Bar -->
+        <div class="mt-4 h-2.5 w-full rounded-full bg-asphalt overflow-hidden border border-white/10">
+          <div
+            id="readiness-bar"
+            class="h-full w-0 bg-gradient-to-r from-amber to-signal transition-all duration-300"
+          ></div>
+        </div>
+
+        <div class="mt-5 space-y-3">
+          {checklist.map((item) => (
+            <label class="flex items-start gap-3 rounded-xl border border-white/10 bg-asphalt/60 p-3.5 cursor-pointer hover:border-white/25 transition-colors">
+              <input
+                type="checkbox"
+                class="readiness-check mt-1 h-4 w-4 accent-[#e61919] cursor-pointer"
+              />
+              <div>
+                <div class="text-sm font-semibold text-mist">{item.label}</div>
+                <div class="text-xs text-fog mt-0.5">{item.detail}</div>
+              </div>
+            </label>
+          ))}
+        </div>
+
+        <div id="readiness-status" class="mt-5 rounded-xl border border-white/10 bg-asphalt/80 p-3.5 font-mono text-xs text-fog">
+          Check all 4 mandatory RRK safety items before joining your first pack roll-out.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function initFinderAndReadiness() {
+      let activeTerrain = 'All';
+      let activeDiff = 'All';
+
+      const cards = document.querySelectorAll('.rf-card');
+      function applyFilters() {
+        cards.forEach((c) => {
+          const el = c as HTMLElement;
+          const matchT = activeTerrain === 'All' || el.dataset.terrain === activeTerrain;
+          const matchD = activeDiff === 'All' || el.dataset.difficulty === activeDiff;
+          el.classList.toggle('hidden', !(matchT && matchD));
+        });
+      }
+
+      document.querySelectorAll('.rf-terrain-btn').forEach((btn) => {
+        if ((btn as HTMLElement).dataset.bound === '1') return;
+        (btn as HTMLElement).dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          activeTerrain = (btn as HTMLElement).dataset.terrain || 'All';
+          document.querySelectorAll('.rf-terrain-btn').forEach((b) => {
+            const active = (b as HTMLElement).dataset.terrain === activeTerrain;
+            b.classList.toggle('bg-signal', active);
+            b.classList.toggle('border-signal', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-basalt', !active);
+            b.classList.toggle('border-white/15', !active);
+            b.classList.toggle('text-fog', !active);
+          });
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('.rf-diff-btn').forEach((btn) => {
+        if ((btn as HTMLElement).dataset.bound === '1') return;
+        (btn as HTMLElement).dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          activeDiff = (btn as HTMLElement).dataset.difficulty || 'All';
+          document.querySelectorAll('.rf-diff-btn').forEach((b) => {
+            const active = (b as HTMLElement).dataset.difficulty === activeDiff;
+            b.classList.toggle('border-amber', active);
+            b.classList.toggle('text-amber', active);
+            b.classList.toggle('bg-amber/10', active);
+            b.classList.toggle('border-white/10', !active);
+            b.classList.toggle('text-fog', !active);
+          });
+          applyFilters();
+        });
+      });
+
+      const checks = document.querySelectorAll('.readiness-check');
+      const pctEl = document.getElementById('readiness-pct');
+      const barEl = document.getElementById('readiness-bar');
+      const statusEl = document.getElementById('readiness-status');
+
+      function updateReadiness() {
+        const total = checks.length;
+        const checked = Array.from(checks).filter((c) => (c as HTMLInputElement).checked).length;
+        const pct = total ? Math.round((checked / total) * 100) : 0;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (statusEl) {
+          if (pct === 100) {
+            statusEl.textContent = 'CLEARED FOR ROLL-OUT: You meet all mandatory RRK pack standards.';
+            statusEl.classList.add('text-amber', 'border-amber/40');
+          } else {
+            statusEl.textContent = `${total - checked} item(s) remaining before pack roll-out.`;
+            statusEl.classList.remove('text-amber', 'border-amber/40');
+          }
+        }
+      }
+
+      checks.forEach((c) => {
+        if ((c as HTMLElement).dataset.bound === '1') return;
+        (c as HTMLElement).dataset.bound = '1';
+        c.addEventListener('change', updateReadiness);
+      });
+    }
+
+    initFinderAndReadiness();
+    document.addEventListener('astro:after-swap', initFinderAndReadiness);
+  </script>
+</section>
