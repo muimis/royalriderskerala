@@ -2,18 +2,21 @@
 import clubData from '../data/club-data.json';
 
 const riders = clubData.riders;
-const roles = ['All', ...new Set(riders.map((r) => r.role).filter(Boolean))];
+const adminRoles = new Set(['co-founder', 'founder', 'road captain', 'admin', 'sweep & tech']);
+
+const adminTeam = riders.filter((r) => adminRoles.has(String(r.role || '').toLowerCase()));
+const clubRiders = riders.filter((r) => !adminRoles.has(String(r.role || '').toLowerCase()));
 ---
 
-<section id="paddock" class="py-20 mx-auto max-w-7xl px-4 sm:px-6">
-  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+<section id="paddock" class="py-20 mx-auto max-w-6xl px-4 sm:px-6 border-t border-white/10">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
     <div>
-      <span class="telemetry-label text-signal">PERMANENT RIDER IDS · 2-WAY SYNCED</span>
+      <span class="telemetry-label text-signal">THE PEOPLE · PERMANENT RRK IDS</span>
       <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mt-2">
-        The Paddock
+        Admin Team &amp; Riders
       </h2>
       <p class="text-sm text-fog mt-2 max-w-xl">
-        Every approved rider carries a permanent <code class="font-mono text-mist">RRK-XXXX</code> ID. Rides logged by Ride Leads or riders sync automatically across both profiles and club totals.
+        Every approved member receives a permanent <code class="font-mono text-mist">RRK-XXXX</code> ID. Rides and distance update automatically in both directions.
       </p>
     </div>
 
@@ -22,7 +25,7 @@ const roles = ['All', ...new Set(riders.map((r) => r.role).filter(Boolean))];
         href={clubData.config.forms.joinTallyUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="rounded-lg bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
+        class="rounded-full bg-signal px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
       >
         Register Rider
       </a>
@@ -30,65 +33,76 @@ const roles = ['All', ...new Set(riders.map((r) => r.role).filter(Boolean))];
         href={clubData.config.forms.editRequestTallyUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="rounded-lg border border-white/15 bg-basalt px-4 py-2 font-mono text-xs uppercase tracking-wider text-mist hover:border-amber/60 transition-colors"
+        class="rounded-full border border-white/15 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-mist hover:border-amber/60 transition-colors"
       >
-        Single-Use Edit
+        Edit Profile
       </a>
     </div>
   </div>
 
-  <!-- Role Filter Pills (GSAP Flip target) -->
-  <div class="flex flex-wrap gap-2 mb-6">
-    {roles.map((role, idx) => (
-      <button
-        type="button"
-        data-role={role}
-        class={`paddock-filter-btn rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider border transition-colors cursor-pointer ${
-          idx === 0
-            ? 'bg-mist text-asphalt border-mist font-bold'
-            : 'bg-basalt text-fog border-white/15 hover:text-mist'
-        }`}
-      >
-        {role}
-      </button>
-    ))}
+  <!-- 1. Admin Team -->
+  <div class="mb-14">
+    <div class="flex items-center gap-3 mb-5">
+      <span class="font-mono text-xs font-bold uppercase tracking-widest text-amber">01 / ADMIN TEAM &amp; ROAD CAPTAINS</span>
+      <span class="h-px flex-1 bg-white/10"></span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {adminTeam.map((rider) => (
+        <a
+          href={`/riders/${rider.rider_id}`}
+          class="surface-glass rounded-xl p-5 hover:border-amber/50 transition-colors flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-amber">{rider.rider_id}</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-fog">{rider.role}</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-mist mt-2">{rider.name}</h3>
+            <div class="font-mono text-xs text-fog mt-0.5">{rider.bike_model} · {rider.district}</div>
+            {rider.story && (
+              <p class="text-sm text-fog/90 mt-3 line-clamp-2 leading-relaxed">{rider.story}</p>
+            )}
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs text-fog">
+            <span>Since {rider.member_since}</span>
+            <span class="text-mist font-bold">{rider.rides_attended} Rides · {rider.total_km} km</span>
+          </div>
+        </a>
+      ))}
+    </div>
   </div>
 
-  <!-- Rider Cards Grid -->
-  <div id="paddock-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {riders.map((rider) => (
-      <a
-        href={`/riders/${rider.rider_id}`}
-        data-role={rider.role}
-        class="paddock-card instrument-panel rounded-xl p-5 hover:border-signal/60 transition-colors flex flex-col justify-between"
-      >
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs font-bold text-signal">{rider.rider_id}</span>
-            <span class="rounded bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber">
-              {rider.role}
-            </span>
+  <!-- 2. Club Riders -->
+  <div>
+    <div class="flex items-center gap-3 mb-5">
+      <span class="font-mono text-xs font-bold uppercase tracking-widest text-signal">02 / RIDERS</span>
+      <span class="h-px flex-1 bg-white/10"></span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {clubRiders.map((rider) => (
+        <a
+          href={`/riders/${rider.rider_id}`}
+          class="surface-glass rounded-xl p-5 hover:border-signal/50 transition-colors flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-signal">{rider.rider_id}</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-fog">{rider.district}</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-mist mt-2">{rider.name}</h3>
+            <div class="font-mono text-xs text-fog mt-0.5">{rider.bike_model}</div>
+            {rider.story && (
+              <p class="text-sm text-fog/90 mt-3 line-clamp-2 leading-relaxed">{rider.story}</p>
+            )}
           </div>
-
-          <h3 class="font-display text-xl font-bold text-mist mt-3">{rider.name}</h3>
-          <div class="font-mono text-xs text-fog mt-0.5">
-            {rider.bike_model} · {rider.district}
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs text-fog">
+            <span>Since {rider.member_since}</span>
+            <span class="text-mist font-bold">{rider.rides_attended} Rides · {rider.total_km} km</span>
           </div>
-
-          {rider.story && (
-            <p class="text-sm text-fog/90 mt-3 line-clamp-2 leading-relaxed">
-              {rider.story}
-            </p>
-          )}
-        </div>
-
-        <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-          <span class="text-fog">SINCE {rider.member_since}</span>
-          <span class="text-mist font-bold">
-            {rider.rides_attended} Rides · {rider.total_km} km
-          </span>
-        </div>
-      </a>
-    ))}
+        </a>
+      ))}
+    </div>
   </div>
 </section>

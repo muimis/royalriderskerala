@@ -3,55 +3,59 @@ import { Image } from 'astro:assets';
 import logoImg from '../assets/rrk-logo.png';
 import clubData from '../data/club-data.json';
 
-const { stats, config, rides } = clubData;
-const upcomingRide = rides.find((r) => r.status.toLowerCase() === 'upcoming');
+const { stats, config, rides, settings } = clubData;
+const upcomingRides = rides.filter((r) => r.status.toLowerCase() === 'upcoming');
+const nextRide = upcomingRides[0];
+const announcement = settings?.announcement;
 ---
 
-<section
-  id="ignition"
-  class="relative min-h-[92vh] flex flex-col justify-between overflow-hidden hud-grid border-b border-white/10"
->
-  <!-- Atmospheric ambient glow -->
-  <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-asphalt/40 to-asphalt"></div>
-
-  <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:pt-16">
-    <!-- Top Status Strip -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
-      <div class="inline-flex items-center gap-2 rounded-full border border-signal/35 bg-signal/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest text-red-300">
-        <span class="h-2 w-2 rounded-full bg-signal animate-ping"></span>
-        <span>EST. {stats.clubAge.sinceYear} · {stats.clubAge.exactLabel} ON TARMAC</span>
+<section id="ignition" class="relative min-h-[88vh] flex flex-col justify-between overflow-hidden border-b border-white/10">
+  <div class="mx-auto w-full max-w-6xl px-4 pt-14 pb-10 sm:px-6 lg:pt-20 flex-1 flex flex-col justify-center">
+    <!-- Dynamic Announcement / Next Ride Strip -->
+    {(announcement || nextRide) && (
+      <div class="mb-8 flex flex-wrap items-center gap-3">
+        {nextRide && (
+          <a
+            href={`/rides/${nextRide.ride_id}`}
+            class="inline-flex items-center gap-2.5 rounded-full border border-amber/35 bg-amber/10 px-4 py-1.5 font-mono text-xs text-amber hover:bg-amber/20 transition-colors"
+          >
+            <span class="h-2 w-2 rounded-full bg-amber animate-pulse"></span>
+            <span class="uppercase tracking-wider">Upcoming:</span>
+            <strong class="text-mist">{nextRide.title}</strong>
+            <span class="text-fog">({nextRide.date}) →</span>
+          </a>
+        )}
+        {announcement && !nextRide && (
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-basalt px-4 py-1.5 font-mono text-xs text-mist">
+            {announcement}
+          </div>
+        )}
       </div>
+    )}
 
-      {upcomingRide && (
-        <a
-          href={`/rides/${upcomingRide.ride_id}`}
-          class="inline-flex items-center gap-2 rounded-full border border-amber/40 bg-amber/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber hover:bg-amber/20 transition-colors"
-        >
-          <span>NEXT ROLL-OUT:</span>
-          <span class="font-bold text-mist">{upcomingRide.destination}</span>
-          <span>({upcomingRide.date}) →</span>
-        </a>
-      )}
-    </div>
-
-    <!-- Main Spatial Split -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-block rounded-xl bg-white/95 p-3 shadow-xl border border-white/20">
-          <Image
-            src={logoImg}
-            alt="Royal Riders Kerala Winged Emblem"
-            width={220}
-            height={100}
-            format="webp"
-            class="h-14 sm:h-16 w-auto object-contain"
-          />
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="inline-flex items-center gap-4">
+          <div class="rounded-xl bg-white/95 p-2.5 shadow-lg">
+            <Image
+              src={logoImg}
+              alt="Royal Riders Kerala"
+              width={180}
+              height={82}
+              format="webp"
+              class="h-12 sm:h-14 w-auto object-contain"
+            />
+          </div>
+          <div class="font-mono text-xs uppercase tracking-widest text-fog">
+            Est. {stats.clubAge.sinceYear} · {stats.clubAge.label}<br />
+            <span class="text-mist">Origin: Trivandrum, Kerala</span>
+          </div>
         </div>
 
         <h1 class="hero-split font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[0.98] text-mist">
-          WET TARMAC.<br />
-          GHATS MIST.<br />
-          <span class="text-signal">ZERO EGO.</span>
+          TRIVANDRUM TO<br />
+          THE CLOUDS.<br />
+          <span class="text-signal">TO RIDE FOR FUN.</span>
         </h1>
 
         <p class="max-w-xl text-base sm:text-lg text-fog leading-relaxed">
@@ -61,100 +65,61 @@ const upcomingRide = rides.find((r) => r.status.toLowerCase() === 'upcoming');
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <a
             href="#map"
-            class="inline-flex items-center gap-2 rounded-lg bg-signal px-5 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-red-500 transition-colors"
+            class="rounded-full bg-signal px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-red-500 transition-colors"
           >
-            Explore Ridden Map ↓
+            Explore Rides ↓
           </a>
           <a
-            href="#readiness"
-            class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-basalt px-5 py-3 font-mono text-xs uppercase tracking-widest text-mist hover:border-amber/60 transition-colors"
+            href={config.forms.joinTallyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-white/20 px-6 py-3 font-mono text-xs uppercase tracking-widest text-mist hover:border-amber/60 transition-colors"
           >
-            First Ride Check
+            Join as Rider ↗
+          </a>
+          <a
+            href={config.socials.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-5 py-3 font-mono text-xs uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+          >
+            WhatsApp Updates ↗
           </a>
         </div>
       </div>
 
-      <!-- Tactile Mechanical Instrument Cluster -->
-      <div class="lg:col-span-5">
-        <div class="instrument-panel rounded-2xl p-6 relative overflow-hidden">
-          <div class="flex items-center justify-between mb-4">
-            <span class="telemetry-label">CLUB TELEMETRY CLUSTER</span>
-            <span class="font-mono text-[11px] text-amber">LIVE SYNC</span>
+      <!-- Clean Vertical Club Pulse (No cluttered gauges) -->
+      <div class="lg:col-span-4 border-l border-white/10 pl-0 lg:pl-8 space-y-6">
+        <div>
+          <div class="telemetry-label">LOGGED CLUB DISTANCE</div>
+          <div class="counter font-display text-5xl font-bold tabular-nums text-mist mt-1" data-target={stats.totalClubKm}>
+            {stats.totalClubKm.toLocaleString()} <span class="text-xl text-signal font-mono">KM</span>
           </div>
+        </div>
 
-          <!-- SVG Tachometer / Elevation Arc -->
-          <div class="relative flex items-center justify-center py-4">
-            <svg viewBox="0 0 260 155" class="w-full max-w-[280px] overflow-visible" aria-hidden="true">
-              <!-- Track arc -->
-              <path
-                d="M 25 135 A 105 105 0 0 1 235 135"
-                fill="none"
-                stroke="rgba(255,255,255,0.09)"
-                stroke-width="14"
-                stroke-linecap="round"
-              />
-              <!-- Active scrubbed/animated arc -->
-              <path
-                id="hero-tach-arc"
-                d="M 25 135 A 105 105 0 0 1 235 135"
-                fill="none"
-                stroke="url(#tachGrad)"
-                stroke-width="14"
-                stroke-linecap="round"
-                stroke-dasharray="330"
-                stroke-dashoffset="330"
-              />
-              <!-- Elevation Morph Path (scrubbed on scroll) -->
-              <path
-                id="elevation-morph"
-                d="M 35 135 Q 95 130 130 118 T 225 135"
-                fill="none"
-                stroke="rgba(245,158,11,0.45)"
-                stroke-width="2"
-              />
-              <defs>
-                <linearGradient id="tachGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#f59e0b" />
-                  <stop offset="65%" stop-color="#e61919" />
-                  <stop offset="100%" stop-color="#ffffff" />
-                </linearGradient>
-              </defs>
-            </svg>
-
-            <div class="absolute bottom-4 text-center">
-              <div
-                class="counter font-display text-4xl sm:text-5xl font-bold tabular-nums text-mist"
-                data-target={stats.totalClubKm}
-              >
-                {stats.totalClubKm.toLocaleString()}
-              </div>
-              <div class="telemetry-label mt-1">LOGGED CLUB KM</div>
+        <div class="grid grid-cols-2 gap-6 pt-4 border-t border-white/10">
+          <div>
+            <div class="telemetry-label">CLUB RIDES</div>
+            <div class="counter font-mono text-2xl font-bold text-mist mt-1 tabular-nums" data-target={stats.totalRides}>
+              {stats.totalRides}
             </div>
           </div>
-
-          <!-- 4 Dynamic Telemetry Readouts -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
-            <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
-              <div class="telemetry-label">CLUB AGE</div>
-              <div class="font-mono text-xl font-bold text-mist mt-0.5">{stats.clubAge.label}</div>
+          <div>
+            <div class="telemetry-label">PLACES RIDDEN</div>
+            <div class="counter font-mono text-2xl font-bold text-amber mt-1 tabular-nums" data-target={stats.uniquePlaces}>
+              {stats.uniquePlaces}
             </div>
-            <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
-              <div class="telemetry-label">CLUB RIDES</div>
-              <div class="counter font-mono text-xl font-bold text-mist mt-0.5 tabular-nums" data-target={stats.totalRides}>
-                {stats.totalRides}
-              </div>
+          </div>
+          <div>
+            <div class="telemetry-label">ACTIVE RIDERS</div>
+            <div class="counter font-mono text-2xl font-bold text-mist mt-1 tabular-nums" data-target={stats.approvedRidersCount}>
+              {stats.approvedRidersCount}
             </div>
-            <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
-              <div class="telemetry-label">UNIQUE PLACES</div>
-              <div class="counter font-mono text-xl font-bold text-amber mt-0.5 tabular-nums" data-target={stats.uniquePlaces}>
-                {stats.uniquePlaces}
-              </div>
-            </div>
-            <div class="rounded-lg bg-asphalt/70 p-3 border border-white/5">
-              <div class="telemetry-label">ACTIVE RIDERS</div>
-              <div class="counter font-mono text-xl font-bold text-signal mt-0.5 tabular-nums" data-target={stats.approvedRidersCount}>
-                {stats.approvedRidersCount}
-              </div>
+          </div>
+          <div>
+            <div class="telemetry-label">UPCOMING</div>
+            <div class="font-mono text-2xl font-bold text-signal mt-1 tabular-nums">
+              {stats.upcomingRidesCount}
             </div>
           </div>
         </div>
@@ -162,12 +127,11 @@ const upcomingRide = rides.find((r) => r.status.toLowerCase() === 'upcoming');
     </div>
   </div>
 
-  <!-- Bottom Ethos Ticker -->
-  <div class="relative z-10 border-t border-white/10 bg-basalt/80 py-3">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-fog">
-      <span>ORIGIN HUB: <strong class="text-mist">{config.originHub.name}</strong></span>
-      <span>INAUGURAL RIDE: <strong class="text-mist">23 DEC 2012 · TECHNOPARK → PONMUDI</strong></span>
-      <span class="text-amber">"{config.ethos}"</span>
+  <!-- Minimal Ethos Strip -->
+  <div class="border-t border-white/10 bg-basalt/60 py-3.5">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-fog">
+      <span>"{config.ethos}"</span>
+      <span>Trivandrum · Western Ghats · Himalayas</span>
     </div>
   </div>
 </section>

@@ -2,145 +2,63 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TelemetryHero from '../components/TelemetryHero.astro';
 import RiddenMap from '../components/RiddenMap.astro';
-import RouteFinderAndReadiness from '../components/RouteFinderAndReadiness.astro';
-import PackFormationSim from '../components/PackFormationSim.astro';
 import PaddockRiders from '../components/PaddockRiders.astro';
+import RouteFinderAndReadiness from '../components/RouteFinderAndReadiness.astro';
 import MediaFeed from '../components/MediaFeed.astro';
 ---
 
 <BaseLayout>
   <TelemetryHero />
   <RiddenMap />
-  <RouteFinderAndReadiness />
-  <PackFormationSim />
   <PaddockRiders />
+  <RouteFinderAndReadiness />
   <MediaFeed />
 
   <script>
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
     import { SplitText } from 'gsap/SplitText';
-    import { Flip } from 'gsap/Flip';
-    import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 
-    gsap.registerPlugin(ScrollTrigger, SplitText, Flip, MorphSVGPlugin);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
 
-    function initTelemetryMotion() {
+    function initClubMotion() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
 
-      // Always wire Paddock Flip filtering (works cleanly even with reduced motion)
-      const filterBtns = document.querySelectorAll('.paddock-filter-btn');
-      const cards = document.querySelectorAll('.paddock-card');
-
-      filterBtns.forEach((btn) => {
-        if ((btn as HTMLElement).dataset.bound === '1') return;
-        (btn as HTMLElement).dataset.bound = '1';
-        btn.addEventListener('click', () => {
-          const role = (btn as HTMLElement).dataset.role || 'All';
-
-          filterBtns.forEach((b) => {
-            const active = (b as HTMLElement).dataset.role === role;
-            b.classList.toggle('bg-mist', active);
-            b.classList.toggle('text-asphalt', active);
-            b.classList.toggle('border-mist', active);
-            b.classList.toggle('font-bold', active);
-            b.classList.toggle('bg-basalt', !active);
-            b.classList.toggle('text-fog', !active);
-            b.classList.toggle('border-white/15', !active);
-          });
-
-          const state = reduced ? null : Flip.getState(cards);
-          cards.forEach((c) => {
-            const el = c as HTMLElement;
-            const show = role === 'All' || el.dataset.role === role;
-            el.classList.toggle('hidden', !show);
-          });
-
-          if (state && !reduced) {
-            Flip.from(state, {
-              duration: 0.4,
-              ease: 'power2.out',
-              stagger: 0.03,
-              absolute: false,
-            });
-          }
-        });
-      });
-
-      if (reduced) {
-        const arc = document.getElementById('hero-tach-arc');
-        if (arc) arc.style.strokeDashoffset = '60';
-        return;
-      }
-
-      // 1. Kinetic SplitText Hero Headline
       const heroTitle = document.querySelector('.hero-split');
       if (heroTitle && !(heroTitle as HTMLElement).dataset.splitDone) {
         (heroTitle as HTMLElement).dataset.splitDone = '1';
         const split = new SplitText(heroTitle, { type: 'lines,words' });
         gsap.from(split.words, {
-          y: 28,
+          y: 24,
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.045,
+          duration: 0.65,
+          stagger: 0.04,
           ease: 'power3.out',
         });
       }
 
-      // 2. Tachometer Arc & Telemetry Counters
-      gsap.to('#hero-tach-arc', {
-        strokeDashoffset: 55,
-        duration: 1.4,
-        ease: 'power2.out',
-      });
-
       document.querySelectorAll('.counter').forEach((el) => {
         const target = Number((el as HTMLElement).dataset.target || 0);
+        const isKm = el.innerHTML.includes('KM');
         const obj = { val: 0 };
         gsap.to(obj, {
           val: target,
-          duration: 1.3,
+          duration: 1.2,
           ease: 'power2.out',
           onUpdate: () => {
-            el.textContent = Math.round(obj.val).toLocaleString();
+            const num = Math.round(obj.val).toLocaleString();
+            if (isKm) {
+              el.innerHTML = `${num} <span class="text-xl text-signal font-mono">KM</span>`;
+            } else {
+              el.textContent = num;
+            }
           },
         });
-      });
-
-      // 3. Scroll-Scrubbed Elevation Morph (Coast -> Western Ghats -> Umling La)
-      const morphPath = document.getElementById('elevation-morph');
-      if (morphPath) {
-        gsap.to(morphPath, {
-          morphSVG: 'M 35 135 L 85 95 L 130 45 L 175 78 L 225 135',
-          stroke: '#e61919',
-          scrollTrigger: {
-            trigger: '#ignition',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-      }
-
-      // 4. Map Route Line Reveal on Scroll
-      gsap.from('.map-route-line', {
-        strokeDashoffset: 220,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: '#map',
-          start: 'top 75%',
-          once: true,
-        },
       });
     }
 
-    initTelemetryMotion();
-    document.addEventListener('astro:after-swap', () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-      initTelemetryMotion();
-    });
+    initClubMotion();
+    document.addEventListener('astro:after-swap', initClubMotion);
   </script>
 </BaseLayout>

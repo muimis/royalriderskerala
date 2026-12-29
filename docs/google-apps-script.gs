@@ -24,7 +24,58 @@ function onOpen() {
     .addSeparator()
     .addItem('Recalculate Selected Ride Distance', 'recalculateActiveRide')
     .addItem('Assign Missing Rider IDs & Tokens', 'assignRiderIdsAndTokens')
+    .addItem('Generate WhatsApp Announcement', 'generateWhatsAppAnnouncement')
     .addToUi();
+}
+
+/**
+ * Builds a ready-to-send WhatsApp announcement message + wa.me link
+ * from the active Ride row (or Settings announcement).
+ */
+function generateWhatsAppAnnouncement() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAMES.RIDES);
+  const cols = getHeaderMap(sheet);
+  const data = sheet.getDataRange().getValues();
+
+  let target = null;
+  for (let r = data.length - 1; r >= 1; r--) {
+    const st = String(data[r][cols.status - 1] || '').toLowerCase();
+    if (st === 'upcoming' || st === 'approved') {
+      target = data[r];
+      if (st === 'upcoming') break;
+    }
+  }
+
+  if (!target) {
+    SpreadsheetApp.getUi().alert('No Upcoming or Approved rides found in Rides tab.');
+    return;
+  }
+
+  const title = target[cols.title - 1];
+  const date = target[cols.date - 1];
+  const origin = target[cols.origin - 1];
+  const dest = target[cols.destination - 1];
+  const km = target[cols.distance_km - 1];
+  const lead = target[cols.ride_lead - 1] || 'Road Captain';
+
+  const msg =
+    `*ROYAL RIDERS KERALA — ANNOUNCEMENT*\n` +
+    `*${title}*\n` +
+    `Date: ${date}\n` +
+    `Route: ${origin} → ${dest} (${km} km)\n` +
+    `Lead: ${lead}\n\n` +
+    `Mandatory: Full-face helmet, crash guard & valid docs.\n` +
+    `Details & RSVP: https://royalriderskerala.com`;
+
+  const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  const html = HtmlService.createHtmlOutput(
+    `<p style="font-family:sans-serif;font-size:13px;">Copy or click below to send to the RRK WhatsApp group:</p>` +
+    `<textarea style="width:100%;height:140px;font-family:monospace;font-size:12px;">${msg}</textarea>` +
+    `<p><a href="${waUrl}" target="_blank" style="display:inline-block;padding:10px 16px;background:#25D366;color:#fff;text-decoration:none;border-radius:6px;font-family:sans-serif;font-weight:bold;">Open in WhatsApp ↗</a></p>`
+  ).setWidth(440).setHeight(300);
+
+  SpreadsheetApp.getUi().showModalDialog(html, 'RRK WhatsApp Broadcast');
 }
 
 /**
