@@ -11,7 +11,7 @@ interface Props {
 }
 
 const {
-  title = `${clubData.config.name} — ${clubData.stats.clubAge.label} on the Road`,
+  title = `${clubData.config.name} — Riding Together Since ${clubData.stats.clubAge.sinceYear}`,
   description = clubData.config.description,
 } = Astro.props;
 ---
@@ -30,16 +30,16 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <ClientRouter />
   </head>
-  <body class="min-h-screen bg-asphalt text-mist selection:bg-signal selection:text-white">
-    <!-- Minimal HUD Navigation -->
-    <header class="fixed top-0 inset-x-0 z-50 border-b border-white/10 bg-asphalt/80 backdrop-blur-md">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
-        <a href="/" class="flex items-center gap-3 group" aria-label="Royal Riders Kerala Home">
+  <body class="min-h-screen bg-obsidian text-ivory selection:bg-signal selection:text-white">
+    <!-- Clean, unobtrusive top bar -->
+    <header class="fixed top-0 inset-x-0 z-50 transition-colors duration-300 bg-gradient-to-b from-obsidian/90 via-obsidian/55 to-transparent backdrop-blur-[2px]">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <a href="/" class="flex items-center gap-3 group" aria-label="Royal Riders Kerala">
           <div class="rounded-md bg-white/95 px-2 py-1 shadow-sm transition-transform group-hover:scale-105">
             <Image
               src={logoImg}
@@ -50,80 +50,68 @@ const {
               class="h-7 w-auto object-contain"
             />
           </div>
-          <div class="hidden sm:block">
-            <div class="font-display text-sm font-bold tracking-wider uppercase text-mist">
-              Royal Riders Kerala
-            </div>
-            <div class="font-mono text-[10px] tracking-widest text-fog">
-              EST. {clubData.stats.clubAge.sinceYear} · {clubData.stats.clubAge.label.toUpperCase()}
-            </div>
-          </div>
+          <span class="hidden sm:inline font-display text-sm font-bold tracking-wide text-ivory">
+            Royal Riders Kerala
+          </span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-widest text-fog">
-          <a href="/#map" class="hover:text-mist transition-colors">Route Map</a>
-          <a href="/#finder" class="hover:text-mist transition-colors">Route Finder</a>
-          <a href="/#paddock" class="hover:text-mist transition-colors">Paddock</a>
-          <a href="/#readiness" class="hover:text-mist transition-colors">Readiness</a>
-          <a href="/#media" class="hover:text-mist transition-colors">Feed</a>
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ivory/80">
+          <a href="/rides" class="hover:text-ivory transition-colors">Our Rides</a>
+          <a href="/riders" class="hover:text-ivory transition-colors">People</a>
+          <a href="/moments" class="hover:text-ivory transition-colors">Moments</a>
+          <a href="/readiness" class="hover:text-ivory transition-colors">First Ride</a>
         </nav>
 
-        <div class="flex items-center gap-2.5">
-          <!-- Muted-by-default Ambient Sound Toggle (0KB WebAudio synthesis) -->
+        <div class="flex items-center gap-3">
           <button
             id="ambient-toggle"
             type="button"
             aria-pressed="false"
-            title="Toggle subtle monsoon & thump ambient audio"
-            class="flex items-center gap-1.5 rounded-full border border-white/15 bg-basalt px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-fog hover:border-signal/60 hover:text-mist transition-colors cursor-pointer"
+            title="Toggle subtle road & rain ambient audio"
+            class="rounded-full border border-white/20 bg-obsidian/50 px-3 py-1.5 text-xs text-ivory/80 hover:border-white/40 hover:text-ivory transition-colors cursor-pointer"
           >
-            <span id="ambient-dot" class="h-2 w-2 rounded-full bg-fog/50"></span>
-            <span class="hidden sm:inline" id="ambient-label">Audio Off</span>
+            <span id="ambient-label">Sound Off</span>
           </button>
-
           <a
             href={clubData.config.forms.joinTallyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="rounded-full bg-signal px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white hover:bg-red-500 transition-colors"
+            class="rounded-full bg-signal px-4 py-1.5 text-xs font-semibold tracking-wide text-white hover:bg-red-500 transition-colors"
           >
-            Join Pack
+            Join Us
           </a>
         </div>
       </div>
     </header>
 
-    <main class="pt-14">
+    <main>
       <slot />
     </main>
 
-    <footer class="border-t border-white/10 bg-basalt/60 py-10 mt-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div>
-          <p class="font-display text-lg font-bold tracking-wide text-mist">
-            {clubData.config.name}
+    <footer class="border-t border-white/10 bg-charcoal py-14">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8">
+        <div class="space-y-2 max-w-md">
+          <p class="font-display text-xl font-bold text-ivory">{clubData.config.name}</p>
+          <p class="text-sm text-ash leading-relaxed">
+            "{clubData.config.motto}" — {clubData.config.ethos}
           </p>
-          <p class="mt-1 text-sm text-fog">
-            "{clubData.config.motto}" · {clubData.config.ethos}
-          </p>
-          <p class="mt-2 font-mono text-xs text-fog/70">
-            Zero-backend static telemetry · Synced {new Date(clubData.generatedAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
+          <p class="text-xs text-ash/70 pt-1">
+            Riding out of Trivandrum since {clubData.stats.clubAge.sinceYear}.
           </p>
         </div>
-        <div class="flex flex-wrap gap-4 font-mono text-xs uppercase tracking-wider text-fog">
-          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-signal">YouTube</a>
-          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-signal">Instagram</a>
-          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-signal">Facebook</a>
-          <a href={clubData.config.forms.editRequestTallyUrl} target="_blank" rel="noopener noreferrer" class="hover:text-amber">Request Edit Token</a>
+
+        <div class="flex flex-wrap gap-6 text-sm text-ash">
+          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors">YouTube</a>
+          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors">Instagram</a>
+          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors">Facebook</a>
+          <a href={clubData.config.socials.whatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors">WhatsApp</a>
         </div>
       </div>
     </footer>
 
-    <!-- Lightweight WebAudio Ambient Sound Engine (muted by default, zero network cost) -->
     <script>
       function setupAmbientAudio() {
         const btn = document.getElementById('ambient-toggle');
-        const dot = document.getElementById('ambient-dot');
         const label = document.getElementById('ambient-label');
         if (!btn || btn.dataset.bound === '1') return;
         btn.dataset.bound = '1';
@@ -140,48 +128,29 @@ const {
             masterGain.gain.value = 0.0;
             masterGain.connect(ctx.destination);
 
-            // Soft monsoon wind/rain filtered noise
             const bufferSize = ctx.sampleRate * 2;
             const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const output = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-              output[i] = Math.random() * 2 - 1;
-            }
-            const whiteNoise = ctx.createBufferSource();
-            whiteNoise.buffer = noiseBuffer;
-            whiteNoise.loop = true;
+            for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+            const noise = ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            noise.loop = true;
 
             const filter = ctx.createBiquadFilter();
             filter.type = 'lowpass';
-            filter.frequency.value = 340;
-
-            whiteNoise.connect(filter);
+            filter.frequency.value = 320;
+            noise.connect(filter);
             filter.connect(masterGain);
-            whiteNoise.start();
-
-            // Subtle low-RPM thump drone (48 Hz)
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.value = 48;
-            const oscGain = ctx.createGain();
-            oscGain.gain.value = 0.18;
-            osc.connect(oscGain);
-            oscGain.connect(masterGain);
-            osc.start();
+            noise.start();
           }
 
           if (ctx.state === 'suspended') ctx.resume();
           active = !active;
           if (masterGain && ctx) {
-            masterGain.gain.setTargetAtTime(active ? 0.08 : 0.0, ctx.currentTime, 0.25);
+            masterGain.gain.setTargetAtTime(active ? 0.07 : 0.0, ctx.currentTime, 0.25);
           }
           btn.setAttribute('aria-pressed', String(active));
-          if (dot) {
-            dot.classList.toggle('bg-signal', active);
-            dot.classList.toggle('animate-pulse', active);
-            dot.classList.toggle('bg-fog/50', !active);
-          }
-          if (label) label.textContent = active ? 'Audio On' : 'Audio Off';
+          if (label) label.textContent = active ? 'Sound On' : 'Sound Off';
         });
       }
 

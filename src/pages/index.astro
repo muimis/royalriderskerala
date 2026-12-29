@@ -1,64 +1,213 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TelemetryHero from '../components/TelemetryHero.astro';
-import RiddenMap from '../components/RiddenMap.astro';
-import PaddockRiders from '../components/PaddockRiders.astro';
-import RouteFinderAndReadiness from '../components/RouteFinderAndReadiness.astro';
-import MediaFeed from '../components/MediaFeed.astro';
+import heroGhats from '../assets/hero-ghats.jpg';
+import culturePhoto from '../assets/culture-camaraderie.jpg';
+import clubData from '../data/club-data.json';
+
+const { stats, config, rides } = clubData;
+const nextRide = rides.find((r) => r.status.toLowerCase() === 'upcoming');
+const featuredRides = rides
+  .filter((r) => r.status.toLowerCase() === 'approved')
+  .slice(0, 3);
 ---
 
 <BaseLayout>
-  <TelemetryHero />
-  <RiddenMap />
-  <PaddockRiders />
-  <RouteFinderAndReadiness />
-  <MediaFeed />
+  <!-- 1. Full-Bleed Atmospheric Opening -->
+  <section class="relative min-h-[94vh] flex items-end overflow-hidden">
+    <Image
+      src={heroGhats}
+      alt="Royal Riders Kerala riding through morning mist in the Western Ghats"
+      width={1920}
+      height={1080}
+      format="webp"
+      quality={82}
+      loading="eager"
+      class="hero-bg absolute inset-0 h-full w-full object-cover object-center scale-105"
+    />
+    <!-- Rich atmospheric vignette (no flat boxes) -->
+    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-obsidian/30"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-6xl px-5 pb-16 pt-32 sm:px-8 sm:pb-24">
+      <p class="text-sm font-medium tracking-wide text-amber mb-4">
+        {stats.clubAge.label} on the road · Riding out of Trivandrum since {stats.clubAge.sinceYear}
+      </p>
+
+      <h1 class="hero-headline font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.02] text-ivory max-w-4xl">
+        Fourteen years of mist, wet tarmac, and unhurried miles.
+      </h1>
+
+      <p class="mt-5 max-w-xl text-base sm:text-lg text-ivory/80 leading-relaxed">
+        An apolitical, secular community of Royal Enfield riders across Kerala. We ride together—never race—for the road, the hills, and the company.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a
+          href="#rides-preview"
+          class="rounded-full bg-signal px-7 py-3.5 text-sm font-semibold text-white hover:bg-red-500 transition-colors"
+        >
+          Explore Rides
+        </a>
+        <a
+          href={config.forms.joinTallyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-full border border-white/30 bg-obsidian/40 backdrop-blur-sm px-7 py-3.5 text-sm font-semibold text-ivory hover:bg-white/10 transition-colors"
+        >
+          Join Us
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Human Story & Camaraderie (Monograph Split, Zero Wireframe Boxes) -->
+  <section class="py-24 sm:py-32 bg-obsidian">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div class="lg:col-span-6 overflow-hidden rounded-2xl">
+        <Image
+          src={culturePhoto}
+          alt="Riders sharing a break beside their motorcycles in the Western Ghats"
+          width={1200}
+          height={900}
+          format="webp"
+          quality={82}
+          class="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-700"
+        />
+      </div>
+
+      <div class="lg:col-span-6 space-y-6">
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">
+          Why We Ride
+        </span>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-ivory">
+          People are more important than the machine.
+        </h2>
+        <p class="text-base sm:text-lg text-ash leading-relaxed">
+          What started on a December evening in Trivandrum with seventeen riders and a morning climb to Ponmudi has grown into {stats.totalClubKm.toLocaleString()} kilometers of shared rainstorms, tea-stall stops, Western Ghats hairpins, and Himalayan passes.
+        </p>
+        <p class="text-base text-ash leading-relaxed">
+          No egos, no racing, no hierarchy. Just {stats.approvedRidersCount} active riders looking out for each other from the lead bike to the sweep.
+        </p>
+        <div class="pt-2">
+          <a href="/riders" class="inline-flex items-center gap-2 text-sm font-semibold text-ivory hover:text-amber transition-colors">
+            Meet the Riders →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Next Roll-Out Spotlight (Dynamic Upcoming Ride) -->
+  {nextRide && (
+    <section class="py-20 bg-charcoal border-y border-white/10">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+            Next Club Roll-Out · {nextRide.date}
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-ivory">
+            {nextRide.title}
+          </h2>
+          <p class="text-base text-ash leading-relaxed">
+            {nextRide.origin} to {nextRide.destination} ({nextRide.distance_km} km · {nextRide.duration_text}). {nextRide.summary}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a
+            href={`/rides/${nextRide.ride_id}`}
+            class="rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-obsidian hover:bg-amber transition-colors"
+          >
+            Ride Details
+          </a>
+          <a
+            href="/readiness"
+            class="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-ivory hover:border-white/50 transition-colors"
+          >
+            First Ride Check
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 4. Signature Rides Preview (Clean Photographic Editorial Rhythm) -->
+  <section id="rides-preview" class="py-24 sm:py-32 bg-obsidian">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">
+            {stats.uniquePlaces} Places Across India
+          </span>
+          <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mt-2 text-ivory">
+            Recent &amp; Signature Rides
+          </h2>
+        </div>
+        <a href="/rides" class="text-sm font-semibold text-ivory hover:text-amber transition-colors">
+          View All Rides &amp; Map →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {featuredRides.map((ride) => (
+          <a href={`/rides/${ride.ride_id}`} class="group block space-y-4">
+            <div class="aspect-[4/3] overflow-hidden rounded-xl bg-charcoal relative">
+              <Image
+                src={heroGhats}
+                alt={ride.title}
+                width={800}
+                height={600}
+                format="webp"
+                class="h-full w-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-medium text-ivory/90">
+                <span>{ride.terrain}</span>
+                <span>{ride.distance_km} km</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-ash">{ride.date} · {ride.origin} → {ride.destination}</div>
+              <h3 class="font-display text-xl font-bold text-ivory mt-1 group-hover:text-amber transition-colors">
+                {ride.title}
+              </h3>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <script>
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
-    import { SplitText } from 'gsap/SplitText';
 
-    gsap.registerPlugin(ScrollTrigger, SplitText);
+    gsap.registerPlugin(ScrollTrigger);
 
-    function initClubMotion() {
+    function initHomeCinema() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) return;
 
-      const heroTitle = document.querySelector('.hero-split');
-      if (heroTitle && !(heroTitle as HTMLElement).dataset.splitDone) {
-        (heroTitle as HTMLElement).dataset.splitDone = '1';
-        const split = new SplitText(heroTitle, { type: 'lines,words' });
-        gsap.from(split.words, {
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.04,
-          ease: 'power3.out',
-        });
-      }
+      gsap.from('.hero-headline', {
+        y: 28,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+      });
 
-      document.querySelectorAll('.counter').forEach((el) => {
-        const target = Number((el as HTMLElement).dataset.target || 0);
-        const isKm = el.innerHTML.includes('KM');
-        const obj = { val: 0 };
-        gsap.to(obj, {
-          val: target,
-          duration: 1.2,
-          ease: 'power2.out',
-          onUpdate: () => {
-            const num = Math.round(obj.val).toLocaleString();
-            if (isKm) {
-              el.innerHTML = `${num} <span class="text-xl text-signal font-mono">KM</span>`;
-            } else {
-              el.textContent = num;
-            }
-          },
-        });
+      gsap.to('.hero-bg', {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero-bg',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
       });
     }
 
-    initClubMotion();
-    document.addEventListener('astro:after-swap', initClubMotion);
+    initHomeCinema();
+    document.addEventListener('astro:after-swap', initHomeCinema);
   </script>
 </BaseLayout>
