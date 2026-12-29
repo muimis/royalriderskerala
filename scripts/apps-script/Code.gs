@@ -113,6 +113,20 @@ function recalculateSelectedRoute() {
   }
 }
 
+function archivePhotoToDrive(photoUrl, riderId) {
+  try {
+    const folderName = 'RRK_Rider_Photos';
+    const folders = DriveApp.getFoldersByName(folderName);
+    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+    const blob = UrlFetchApp.fetch(photoUrl).getBlob();
+    const file = folder.createFile(blob).setName(`${riderId}.jpg`);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return `https://lh3.googleusercontent.com/d/${file.getId()}`;
+  } catch (err) {
+    return '';
+  }
+}
+
 function generateToken() {
   return Utilities.getUuid().replace(/-/g, '').slice(0, 16).toUpperCase();
 }
@@ -162,6 +176,15 @@ function handleSubmissionApproval(sheet, row) {
     riderId = getNextRiderId(sheet, cols);
   }
   sheet.getRange(row, cols.rider_id).setValue(riderId);
+
+  // Archive Tally-hosted photo to Google Drive so Tally submissions can be safely deleted
+  if (cols.best_1_photo) {
+    const photoUrl = String(sheet.getRange(row, cols.best_1_photo).getValue() || '').trim();
+    if (photoUrl && photoUrl.indexOf('tally.so') !== -1) {
+      const driveUrl = archivePhotoToDrive(photoUrl, riderId);
+      if (driveUrl) sheet.getRange(row, cols.best_1_photo).setValue(driveUrl);
+    }
+  }
 
   let token = cols.edit_token ? String(sheet.getRange(row, cols.edit_token).getValue() || '').trim() : '';
   if (cols.edit_token && !token) {
@@ -245,7 +268,7 @@ function setupMasterAndSubmissions() {
     routes.getRange(2, 1, 1, routeHeaders.length).setValues([
       ['RIDE-001', 'Approved', 'Inaugural Ascent — Technopark to Ponmudi', '2012-12-23', 'Technopark, Thiruvananthapuram', 'Ponmudi', 'Nedumangad, Kallar', true, 118, '3h 30m', 8.5581, 76.8816, 8.7599, 77.1170, 'Ghats', 'Inaugural club ride.', '', ''],
     ]);
-    routes.getRange(2, 8, 50, 1).insertCheckboxes();
+    routes.getRange(2, 8, 1, 1).insertCheckboxes();
     routes.setFrozenRows(1);
   }
 
@@ -261,7 +284,7 @@ function setupMasterAndSubmissions() {
     subs.getRange(2, 1, 1, subHeaders.length).setValues([
       ['Binu Mohan', 'Thiruvananthapuram', '2012', 'RIDE-001', '', 'Royal Enfield Classic 500', '', 'Co-conceived RRK in Nov 2012.', '', '', '', true, 'Approved', 'RRK-0001', ''],
     ]);
-    subs.getRange(2, 12, 100, 1).insertCheckboxes();
+    subs.getRange(2, 12, 1, 1).insertCheckboxes();
     subs.setFrozenRows(1);
   }
 
