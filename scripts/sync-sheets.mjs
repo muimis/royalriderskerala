@@ -134,19 +134,33 @@ function computeClubAge(foundingDateStr) {
 
 async function main() {
   const config = loadJson(CONFIG_PATH);
-  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetId = process.env.GOOGLE_SHEET_ID || config.googleSheetId;
 
   let rawData;
   if (sheetId) {
     console.log(`[sync-sheets] Syncing from Google Sheet: ${sheetId}`);
-    const [rides, riders, attendance, media, settings] = await Promise.all([
-      fetchSheetTab(sheetId, 'Rides'),
-      fetchSheetTab(sheetId, 'Riders'),
-      fetchSheetTab(sheetId, 'Attendance').catch(() => []),
-      fetchSheetTab(sheetId, 'Media').catch(() => []),
-      fetchSheetTab(sheetId, 'Settings').catch(() => []),
-    ]);
-    rawData = { rides, riders, attendance, media, settings };
+    try {
+      const [rides, riders, attendance, media, settings] = await Promise.all([
+        fetchSheetTab(sheetId, 'Rides'),
+        fetchSheetTab(sheetId, 'Riders'),
+        fetchSheetTab(sheetId, 'Attendance').catch(() => []),
+        fetchSheetTab(sheetId, 'Media').catch(() => []),
+        fetchSheetTab(sheetId, 'Settings').catch(() => []),
+      ]);
+      const hasApproved =
+        rides.some((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase())) ||
+        riders.some((r) => String(r.status || '').toLowerCase() === 'approved');
+
+      if (hasApproved) {
+        rawData = { rides, riders, attendance, media, settings };
+      } else {
+        console.log('[sync-sheets] Google Sheet has 0 approved rows yet — falling back to src/data/seed.json');
+        rawData = loadJson(SEED_PATH);
+      }
+    } catch (err) {
+      console.warn('[sync-sheets] Sheet fetch failed, falling back to seed.json:', err.message);
+      rawData = loadJson(SEED_PATH);
+    }
   } else {
     console.log('[sync-sheets] No GOOGLE_SHEET_ID set — using src/data/seed.json');
     rawData = loadJson(SEED_PATH);
