@@ -252,16 +252,16 @@ function setupMasterAndSubmissions() {
   const subHeaders = [
     'Full Name / Road Alias', 'City / Starting Chapter', 'First Ride Year',
     'Rides Attended', 'Other / Not listed', 'Machine(s) You Ride',
-    'Best 1 Photo', 'One-Line Memory', 'Email', 'Public Display Consent',
-    'Status', 'Rider ID', 'edit_token',
+    'Best 1 Photo', 'One-Line Memory', 'Blood Group', 'Phone Number',
+    'Email', 'Public Display Consent', 'Status', 'Rider ID', 'edit_token',
   ];
   let subs = ss.getSheetByName(TABS.SUBMISSIONS) || ss.insertSheet(TABS.SUBMISSIONS);
   if (subs.getLastRow() === 0) {
     subs.getRange(1, 1, 1, subHeaders.length).setValues([subHeaders]).setFontWeight('bold');
     subs.getRange(2, 1, 1, subHeaders.length).setValues([
-      ['Binu Mohan', 'Thiruvananthapuram', '2012', 'RIDE-001', '', 'Royal Enfield Classic 500', '', 'Co-conceived RRK in Nov 2012.', '', true, 'Approved', 'RRK-0001', ''],
+      ['Binu Mohan', 'Thiruvananthapuram', '2012', 'RIDE-001', '', 'Royal Enfield Classic 500', '', 'Co-conceived RRK in Nov 2012.', '', '', '', true, 'Approved', 'RRK-0001', ''],
     ]);
-    subs.getRange(2, 10, 100, 1).insertCheckboxes();
+    subs.getRange(2, 12, 100, 1).insertCheckboxes();
     subs.setFrozenRows(1);
   }
 

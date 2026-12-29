@@ -21,6 +21,9 @@ const PRIVATE_FIELDS = new Set([
   'email',
   'edit_token',
   'phone',
+  'phone_number',
+  'emergency_contact',
+  'blood_group',
   'whatsapp',
   'admin_notes',
 ]);
