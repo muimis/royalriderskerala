@@ -1,10 +1,12 @@
 /**
  * Build-time Google Sheets -> Static JSON sync for Royal Riders Kerala.
  *
- * - Fetches public tabs (Rides, Riders, Attendance, Media, Settings) via GViz JSON or CSV.
- * - Falls back cleanly to src/data/seed.json when no Sheet env vars are set.
- * - Enforces strict privacy: NEVER outputs email, edit_token, phone, or Pending/Rejected rows.
- * - Computes 2-way Rides <-> Riders stats and club-wide telemetry dynamically.
+ * Fetches:
+ *   - `Master_Routes` (Club rides; Approved + Upcoming)
+ *   - `Submissions`   (Rider profiles; Approved + Public Display Consent = TRUE)
+ *   - `Partners`      (Optional; hidden automatically when empty or missing)
+ *
+ * Strictly strips `email`, `edit_token`, `phone`, and any `Pending` rows.
  */
 
 import fs from 'node:fs';
@@ -67,7 +69,13 @@ function parseCsv(text) {
   }
   if (rows.length < 2) return [];
 
-  const headers = rows[0].map((h) => h.toLowerCase().replace(/\s+/g, '_'));
+  const headers = rows[0].map((h) =>
+    h
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')
+  );
+
   return rows.slice(1).map((cols) => {
     const obj = {};
     headers.forEach((h, idx) => {
@@ -82,21 +90,18 @@ function parseCsv(text) {
 async function fetchSheetTab(sheetId, tabName) {
   const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
   const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch tab "${tabName}" (${res.status})`);
-  }
-  const csv = await res.text();
-  return parseCsv(csv);
+  if (!res.ok) throw new Error(`Failed to fetch tab "${tabName}" (${res.status})`);
+  return parseCsv(await res.text());
 }
 
-function sanitizeRecord(record) {
-  const clean = {};
-  for (const [k, v] of Object.entries(record)) {
-    if (!PRIVATE_FIELDS.has(k.toLowerCase())) {
-      clean[k] = v;
-    }
-  }
-  return clean;
+function isTrue(val) {
+  const s = String(val || '').trim().toLowerCase();
+  return s === 'true' || s === 'yes' || s === '1' || s === 'checked';
+}
+
+function toNum(val, fallback = 0) {
+  const n = Number(String(val || '').replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(n) ? n : fallback;
 }
 
 function splitList(val) {
@@ -108,9 +113,12 @@ function splitList(val) {
     .filter(Boolean);
 }
 
-function toNum(val, fallback = 0) {
-  const n = Number(val);
-  return Number.isFinite(n) ? n : fallback;
+function extractYouTubeId(url) {
+  if (!url) return '';
+  const m = String(url).match(
+    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return m ? m[1] : '';
 }
 
 function computeClubAge(foundingDateStr) {
@@ -132,143 +140,182 @@ function computeClubAge(foundingDateStr) {
   };
 }
 
+function normalizeRoute(r, idx, config) {
+  const rideId = r.ride_id || `RIDE-${String(idx + 1).padStart(3, '0')}`;
+  const origin = r.origin || 'Thiruvananthapuram';
+  const destination = r.destination || '';
+  const albumUrl = String(r.album_url || '').trim();
+  const ytUrl = String(r.youtube_url || '').trim();
+  const ytId = extractYouTubeId(ytUrl || albumUrl);
+
+  return {
+    ride_id: rideId,
+    status: String(r.status || 'Approved').trim(),
+    title: r.ride_name || r.title || `${origin} → ${destination}`,
+    date: r.date || '',
+    origin,
+    destination,
+    waypoints: splitList(r.waypoints),
+    round_trip: isTrue(r.round_trip),
+    distance_km: toNum(r.distance_km, 0),
+    duration_text: r.duration || r.duration_text || '',
+    elevation_max_m: toNum(r.elevation_max_m, 0),
+    start_lat: toNum(r.start_lat, config.originHub.lat),
+    start_lng: toNum(r.start_lng, config.originHub.lng),
+    end_lat: toNum(r.end_lat, config.originHub.lat),
+    end_lng: toNum(r.end_lng, config.originHub.lng),
+    terrain: r.terrain || (toNum(r.start_lat, 8.5) > 20 ? 'Himalayas' : 'Ghats'),
+    season_best: r.season_best || 'All Year',
+    difficulty: r.difficulty || 'Moderate',
+    ride_lead: r.ride_lead || '',
+    summary: r.notes || r.summary || '',
+    album_url: albumUrl,
+    youtube_id: ytId,
+    youtube_url: ytUrl,
+    attendees: [],
+    rider_count: 0,
+  };
+}
+
+function normalizeSubmission(s) {
+  const attended = [
+    ...splitList(s.rides_attended),
+    ...splitList(s.other_not_listed),
+  ];
+  return {
+    rider_id: s.rider_id || '',
+    status: 'Approved',
+    name: s.full_name_road_alias || s.name || 'Rider',
+    district: s.city_starting_chapter || s.district || 'Kerala',
+    member_since: s.first_ride_year || s.member_since || '2012',
+    bike_model: s.machine_s_you_ride || s.bike_model || 'Royal Enfield',
+    photo_url: s.best_1_photo || s.photo_url || '',
+    story: s.one_line_memory || s.story || '',
+    role: s.role || 'Rider',
+    attended_raw: attended,
+    attended_ride_ids: [],
+    rides_attended: 0,
+    total_km: 0,
+  };
+}
+
 async function main() {
   const config = loadJson(CONFIG_PATH);
   const sheetId = process.env.GOOGLE_SHEET_ID || config.googleSheetId;
 
-  let rawData;
+  let rides = [];
+  let riders = [];
+  let partners = [];
+  let usedSeed = false;
+
   if (sheetId) {
-    console.log(`[sync-sheets] Syncing from Google Sheet: ${sheetId}`);
+    console.log(`[sync-sheets] Syncing Master_Routes & Submissions from Sheet: ${sheetId}`);
     try {
-      const [rides, riders, attendance, media, settings] = await Promise.all([
-        fetchSheetTab(sheetId, 'Rides'),
-        fetchSheetTab(sheetId, 'Riders'),
-        fetchSheetTab(sheetId, 'Attendance').catch(() => []),
-        fetchSheetTab(sheetId, 'Media').catch(() => []),
-        fetchSheetTab(sheetId, 'Settings').catch(() => []),
+      const [rawRoutes, rawSubs, rawPartners] = await Promise.all([
+        fetchSheetTab(sheetId, 'Master_Routes'),
+        fetchSheetTab(sheetId, 'Submissions'),
+        fetchSheetTab(sheetId, 'Partners').catch(() => []),
       ]);
-      const hasApproved =
-        rides.some((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase())) ||
-        riders.some((r) => String(r.status || '').toLowerCase() === 'approved');
 
-      if (hasApproved) {
-        rawData = { rides, riders, attendance, media, settings };
-      } else {
-        console.log('[sync-sheets] Google Sheet has 0 approved rows yet — falling back to src/data/seed.json');
-        rawData = loadJson(SEED_PATH);
-      }
+      rides = rawRoutes
+        .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))
+        .map((r, i) => normalizeRoute(r, i, config));
+
+      riders = rawSubs
+        .filter((s) => {
+          const okStatus = String(s.status || '').toLowerCase() === 'approved';
+          const okConsent = s.public_display_consent === undefined || isTrue(s.public_display_consent);
+          return okStatus && okConsent;
+        })
+        .map((s) => normalizeSubmission(s));
+
+      partners = rawPartners.filter(
+        (p) => String(p.status || 'approved').toLowerCase() === 'approved'
+      );
     } catch (err) {
-      console.warn('[sync-sheets] Sheet fetch failed, falling back to seed.json:', err.message);
-      rawData = loadJson(SEED_PATH);
-    }
-  } else {
-    console.log('[sync-sheets] No GOOGLE_SHEET_ID set — using src/data/seed.json');
-    rawData = loadJson(SEED_PATH);
-  }
-
-  // 1. Filter to public statuses only
-  const approvedRides = (rawData.rides || [])
-    .filter((r) => {
-      const s = String(r.status || '').toLowerCase();
-      return s === 'approved' || s === 'upcoming';
-    })
-    .map((r) => {
-      const clean = sanitizeRecord(r);
-      return {
-        ...clean,
-        status: String(r.status).trim(),
-        distance_km: toNum(r.distance_km, 0),
-        elevation_max_m: toNum(r.elevation_max_m, 0),
-        start_lat: toNum(r.start_lat, config.originHub.lat),
-        start_lng: toNum(r.start_lng, config.originHub.lng),
-        end_lat: toNum(r.end_lat, config.originHub.lat),
-        end_lng: toNum(r.end_lng, config.originHub.lng),
-        round_trip: String(r.round_trip).toLowerCase() === 'true' || r.round_trip === true,
-        waypoints: splitList(r.waypoints),
-        highlight_photos: splitList(r.highlight_photos),
-        attendees: splitList(r.attendees),
-      };
-    });
-
-  const approvedRiders = (rawData.riders || [])
-    .filter((r) => String(r.status || '').toLowerCase() === 'approved')
-    .map((r) => sanitizeRecord(r));
-
-  const approvedMedia = (rawData.media || [])
-    .filter((m) => String(m.status || '').toLowerCase() === 'approved')
-    .map((m) => sanitizeRecord(m));
-
-  // 2. Build 2-way attendance map (Rides <-> Riders)
-  const riderToRides = new Map();
-  const rideToRiders = new Map();
-
-  function link(rideId, riderId) {
-    if (!rideId || !riderId) return;
-    if (!riderToRides.has(riderId)) riderToRides.set(riderId, new Set());
-    if (!rideToRiders.has(rideId)) rideToRiders.set(rideId, new Set());
-    riderToRides.get(riderId).add(rideId);
-    rideToRiders.get(rideId).add(riderId);
-  }
-
-  for (const ride of approvedRides) {
-    for (const riderId of ride.attendees) {
-      link(ride.ride_id, riderId);
+      console.warn('[sync-sheets] Sheet tabs not ready yet, falling back to seed.json:', err.message);
     }
   }
 
-  for (const row of rawData.attendance || []) {
-    if (String(row.status || 'approved').toLowerCase() === 'approved') {
-      link(row.ride_id, row.rider_id);
-    }
+  if (rides.length === 0 && riders.length === 0) {
+    console.log('[sync-sheets] Using src/data/seed.json');
+    const seed = loadJson(SEED_PATH);
+    rides = (seed.master_routes || seed.rides || [])
+      .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))
+      .map((r, i) => normalizeRoute(r, i, config));
+
+    riders = (seed.submissions || seed.riders || [])
+      .filter((s) => String(s.status || '').toLowerCase() === 'approved')
+      .map((s) => normalizeSubmission(s));
+
+    partners = (seed.partners || []).filter(
+      (p) => String(p.status || '').toLowerCase() === 'approved'
+    );
+    usedSeed = true;
   }
 
-  const rideById = new Map(approvedRides.map((r) => [r.ride_id, r]));
+  // Link Riders <-> Master_Routes (by ride_id or ride name match)
+  const rideAttendees = new Map(rides.map((r) => [r.ride_id, new Set()]));
+  for (const rider of riders) {
+    const matchedIds = new Set();
+    for (const token of rider.attended_raw) {
+      const lower = token.toLowerCase();
+      for (const ride of rides) {
+        if (
+          ride.ride_id.toLowerCase() === lower ||
+          ride.title.toLowerCase().includes(lower) ||
+          ride.destination.toLowerCase() === lower
+        ) {
+          matchedIds.add(ride.ride_id);
+          rideAttendees.get(ride.ride_id)?.add(rider.rider_id);
+        }
+      }
+    }
+    rider.attended_ride_ids = Array.from(matchedIds);
+    rider.rides_attended = rider.attended_ride_ids.length;
+    rider.total_km = rider.attended_ride_ids.reduce((sum, id) => {
+      const ride = rides.find((r) => r.ride_id === id && r.status.toLowerCase() === 'approved');
+      return sum + (ride ? ride.distance_km : 0);
+    }, 0);
+    delete rider.attended_raw;
+  }
 
-  const enrichedRides = approvedRides.map((ride) => {
-    const linkedIds = Array.from(rideToRiders.get(ride.ride_id) || []);
+  rides = rides.map((ride) => {
+    const list = Array.from(rideAttendees.get(ride.ride_id) || []);
     return {
       ...ride,
-      attendees: linkedIds,
-      rider_count: linkedIds.length,
+      attendees: list,
+      rider_count: list.length,
     };
   });
 
-  const enrichedRiders = approvedRiders.map((rider) => {
-    const rideIds = Array.from(riderToRides.get(rider.rider_id) || []);
-    const completedRiderKm = rideIds.reduce((sum, id) => {
-      const ride = rideById.get(id);
-      if (!ride || String(ride.status).toLowerCase() !== 'approved') return sum;
-      return sum + (ride.distance_km || 0);
-    }, 0);
-    return {
-      ...rider,
-      attended_ride_ids: rideIds,
-      rides_attended: rideIds.length,
-      total_km: completedRiderKm,
-    };
-  });
-
-  // 3. Dynamic club-wide metrics (never hardcoded)
-  const completedRides = enrichedRides.filter(
-    (r) => String(r.status).toLowerCase() === 'approved'
-  );
-  const upcomingRides = enrichedRides.filter(
-    (r) => String(r.status).toLowerCase() === 'upcoming'
-  );
+  const completedRides = rides.filter((r) => r.status.toLowerCase() === 'approved');
+  const upcomingRides = rides.filter((r) => r.status.toLowerCase() === 'upcoming');
 
   const uniquePlaces = new Set();
-  for (const ride of completedRides) {
-    if (ride.destination) uniquePlaces.add(ride.destination.toLowerCase());
-    for (const wp of ride.waypoints) {
-      uniquePlaces.add(wp.toLowerCase());
-    }
-  }
+  completedRides.forEach((r) => {
+    if (r.destination) uniquePlaces.add(r.destination.toLowerCase());
+    (r.waypoints || []).forEach((w) => uniquePlaces.add(w.toLowerCase()));
+  });
 
   const totalClubKm = completedRides.reduce((sum, r) => sum + (r.distance_km || 0), 0);
   const clubAge = computeClubAge(config.foundingDate);
 
+  const media = rides
+    .filter((r) => r.youtube_id || r.album_url)
+    .slice(0, 6)
+    .map((r) => ({
+      id: r.ride_id,
+      type: r.youtube_id ? 'youtube' : 'album',
+      youtube_id: r.youtube_id,
+      url: r.youtube_url || r.album_url,
+      title_or_caption: r.title,
+      date: r.date,
+    }));
+
   const output = {
     generatedAt: new Date().toISOString(),
+    source: usedSeed ? 'seed' : 'google-sheets',
     config,
     stats: {
       clubAge,
@@ -276,20 +323,19 @@ async function main() {
       totalRides: completedRides.length,
       upcomingRidesCount: upcomingRides.length,
       uniquePlaces: uniquePlaces.size,
-      approvedRidersCount: enrichedRiders.length,
+      approvedRidersCount: riders.length,
     },
-    rides: enrichedRides,
-    riders: enrichedRiders,
-    media: approvedMedia,
-    settings: Object.fromEntries(
-      (rawData.settings || []).map((s) => [s.key, s.value])
-    ),
+    rides,
+    riders,
+    partners,
+    media,
+    settings: {},
   };
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(output, null, 2), 'utf8');
   console.log(
-    `[sync-sheets] Wrote ${OUT_PATH} (${completedRides.length} rides, ${enrichedRiders.length} riders, ${totalClubKm} km)`
+    `[sync-sheets] Wrote ${OUT_PATH} (${completedRides.length} rides, ${riders.length} riders, ${totalClubKm} km)`
   );
 }
 
