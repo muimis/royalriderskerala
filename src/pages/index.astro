@@ -11,245 +11,158 @@ const nextRide = rides.find((r) => r.status === 'Upcoming');
 const featuredRides = [
   ...rides.filter((r) => r.status === 'Approved' && r.is_signature),
   ...rides.filter((r) => r.status === 'Approved' && !r.is_signature),
-].slice(0, 4);
+].slice(0, 3);
 ---
 
 <BaseLayout>
   <div class="film-grain"></div>
 
-  <!-- SCENE 1: FULL-BLEED DAWN IGNITION (Route 66-inspired editorial arrival) -->
-  <section class="relative min-h-[100svh] flex items-end overflow-hidden bg-obsidian">
+  <!-- CHAPTER 1: HERO CURIOSITY (Pure full-bleed atmosphere, zero clutter) -->
+  <section class="cinema-chapter relative h-[100svh] min-h-[640px] flex flex-col justify-end overflow-hidden bg-obsidian">
     <Image
       src={machineFormation}
-      alt="Royal Riders Kerala motorcycles lined up in tight formation at dawn"
+      alt="Royal Riders Kerala motorcycles at dawn before roll-out"
       width={1920}
       height={1080}
       format="webp"
-      quality={86}
+      quality={88}
       loading="eager"
-      class="hero-bg absolute inset-0 h-full w-full object-cover object-center scale-105 brightness-[0.8]"
+      class="chapter-media absolute inset-0 h-full w-full object-cover object-center scale-105 brightness-[0.82]"
     />
-    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-obsidian/20"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-obsidian/35"></div>
 
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 pt-32 sm:px-10 sm:pb-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-        <div class="lg:col-span-8">
-          <div class="inline-flex items-center gap-3 border border-amber/40 bg-obsidian/60 backdrop-blur-md px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.22em] text-amber mb-6">
-            <span>KM 000</span>
-            <span class="text-white/30">·</span>
-            <span>TRIVANDRUM</span>
-            <span class="text-white/30">·</span>
-            <span>EST. 23 DEC {stats.clubAge.sinceYear}</span>
-          </div>
-
-          <h1 class="hero-split font-display text-[clamp(2.8rem,7.8vw,6.8rem)] font-extrabold tracking-tight leading-[0.93] text-ivory">
-            FOURTEEN YEARS.<br />
-            ONE <span class="font-serif italic font-normal text-amber">unbroken</span> CONVOY.
-          </h1>
-        </div>
-
-        <div class="lg:col-span-4 space-y-5 lg:pb-2">
-          <p class="text-sm sm:text-base text-ivory/85 leading-relaxed">
-            An apolitical, secular motorcycle brotherhood riding together across Kerala and the Himalayas since 2012. Never racing—always arriving as one pack.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <a
-              href="#highway-journey"
-              class="rounded-full bg-signal px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] text-white hover:bg-red-500 transition-colors"
-            >
-              Start the Ride ↓
-            </a>
-            <a
-              href="/rides"
-              class="rounded-full border border-white/30 bg-obsidian/50 backdrop-blur-sm px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] text-ivory hover:border-amber transition-colors"
-            >
-              Route Atlas
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCENE 2: THE WINDING HIGHWAY JOURNEY (Continuous scroll-scrubbed road ribbon) -->
-  <section id="highway-journey" class="relative py-24 sm:py-36 bg-obsidian overflow-hidden">
-    <!-- Continuous SVG Highway Ribbon (Desktop) -->
-    <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-5xl hidden lg:block" aria-hidden="true">
-      <svg id="highway-svg" viewBox="0 0 800 1800" preserveAspectRatio="none" class="w-full h-full">
-        <!-- Asphalt Road Base -->
-        <path
-          id="highway-base"
-          d="M 400 0 C 400 180, 620 260, 620 440 C 620 620, 180 700, 180 900 C 180 1100, 620 1180, 620 1380 C 620 1560, 400 1650, 400 1800"
-          fill="none"
-          stroke="rgba(255,255,255,0.06)"
-          stroke-width="34"
-          stroke-linecap="round"
-        />
-        <!-- Active Glowing Centerline drawn on scroll -->
-        <path
-          id="highway-centerline"
-          d="M 400 0 C 400 180, 620 260, 620 440 C 620 620, 180 700, 180 900 C 180 1100, 620 1180, 620 1380 C 620 1560, 400 1650, 400 1800"
-          fill="none"
-          stroke="url(#roadGrad)"
-          stroke-width="3"
-          stroke-dasharray="10 10"
-        />
-        <!-- Animated Headlight Rider Dot -->
-        <circle id="rider-beacon" cx="400" cy="0" r="9" fill="#e61919" stroke="#f4f1ea" stroke-width="2.5" />
-        <defs>
-          <linearGradient id="roadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#e5a93c" />
-            <stop offset="50%" stop-color="#e61919" />
-            <stop offset="100%" stop-color="#e5a93c" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-
-    <div class="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 space-y-28 sm:space-y-40">
-      <!-- STOP 01: THE FIRST THUMP (Left) -->
-      <div class="milestone-stop grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-5 space-y-5">
-          <div class="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-amber">
-            <span class="px-2.5 py-1 rounded bg-amber/15 border border-amber/30">MILE 01</span>
-            <span>23 DEC 2012 · PONMUDI</span>
-          </div>
-          <h2 class="font-display text-3xl sm:text-5xl font-extrabold leading-[1.02] text-ivory">
-            Seventeen Riders. One Dawn Climb.
-          </h2>
-          <p class="text-base text-ash leading-relaxed">
-            Conceived in November 2012 and rolled out from Technopark to Ponmudi—our inaugural run proved that riding together matters more than chasing the clock.
-          </p>
-          <a href="/timeline" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-ivory hover:text-amber transition-colors">
-            Explore {stats.timelineSpan} Timeline →
-          </a>
-        </div>
-        <div class="lg:col-span-7 lg:pl-12">
-          <div class="overflow-hidden rounded-2xl shadow-2xl">
-            <Image
-              src={heroGhats}
-              alt="Royal Riders Kerala staggered pack on mountain tarmac"
-              width={1200}
-              height={675}
-              format="webp"
-              quality={82}
-              class="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-700"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- STOP 02: THE BROTHERHOOD (Right) -->
-      <div class="milestone-stop grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 order-2 lg:order-1 lg:pr-12">
-          <div class="overflow-hidden rounded-2xl shadow-2xl">
-            <Image
-              src={culturePhoto}
-              alt="Royal Riders Kerala riders sharing a roadside break"
-              width={1200}
-              height={900}
-              format="webp"
-              quality={82}
-              class="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-700"
-            />
-          </div>
-        </div>
-        <div class="lg:col-span-5 order-1 lg:order-2 space-y-5">
-          <div class="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-signal">
-            <span class="px-2.5 py-1 rounded bg-signal/15 border border-signal/30">THE CODE</span>
-            <span>ZERO EGO</span>
-          </div>
-          <h2 class="font-display text-3xl sm:text-5xl font-extrabold leading-[1.02] text-ivory">
-            "{config.ethos}"
-          </h2>
-          <p class="text-base text-ash leading-relaxed">
-            Full-face helmets, crash guards, valid documents, and zero intoxicants. From the Lead Captain to the Sweep, no rider is ever left behind on the shoulder.
-          </p>
-          <a href="/riders" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-ivory hover:text-amber transition-colors">
-            Meet the Riders ({stats.approvedRidersCount}) →
-          </a>
-        </div>
-      </div>
-
-      <!-- STOP 03: THE LIVING RECORD (Centered Highway Shield) -->
-      <div class="milestone-stop mx-auto max-w-4xl text-center space-y-10 py-10">
-        <span class="font-mono text-xs uppercase tracking-[0.3em] text-amber">
-          LIVE CLUB TELEMETRY · SYNCED AUTOMATICALLY
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 sm:px-12 sm:pb-24">
+      <p class="font-mono text-[11px] uppercase tracking-[0.35em] text-amber/90 mb-4">
+        05:30 AM · TRIVANDRUM · EST. {stats.clubAge.sinceYear}
+      </p>
+      <h1 class="hero-title font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold tracking-tight leading-[0.9] text-ivory max-w-4xl">
+        BEFORE THE<br />CITY WAKES.
+      </h1>
+      <div class="mt-8 flex items-center justify-between border-t border-white/20 pt-5">
+        <p class="font-serif italic text-xl sm:text-2xl text-ivory/85">
+          Fourteen years of thump, mist, and unbroken formation.
+        </p>
+        <span class="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.28em] text-ash animate-pulse">
+          Scroll to Ride ↓
         </span>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 border-y border-white/15 py-10">
-          <div>
-            <div class="font-display text-4xl sm:text-6xl font-extrabold tabular-nums text-ivory">
-              {stats.totalClubKm.toLocaleString()}
-            </div>
-            <div class="font-mono text-[11px] uppercase tracking-widest text-ash mt-2">KM Ridden</div>
-          </div>
-          <div>
-            <div class="font-display text-4xl sm:text-6xl font-extrabold tabular-nums text-amber">
-              {stats.totalRides}
-            </div>
-            <div class="font-mono text-[11px] uppercase tracking-widest text-ash mt-2">Club Rides</div>
-          </div>
-          <div>
-            <div class="font-display text-4xl sm:text-6xl font-extrabold tabular-nums text-signal">
-              {stats.uniquePlaces}
-            </div>
-            <div class="font-mono text-[11px] uppercase tracking-widest text-ash mt-2">Destinations</div>
-          </div>
-          <div>
-            <div class="font-display text-4xl sm:text-6xl font-extrabold tabular-nums text-ivory">
-              {stats.clubAge.years}+
-            </div>
-            <div class="font-mono text-[11px] uppercase tracking-widest text-ash mt-2">Years Active</div>
-          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: THE PACK IN MOTION (Full-bleed 100svh documentary frame) -->
+  <section class="cinema-chapter relative h-[92svh] min-h-[580px] flex items-center overflow-hidden bg-obsidian">
+    <Image
+      src={heroGhats}
+      alt="Royal Riders Kerala staggered formation on mountain tarmac"
+      width={1920}
+      height={1080}
+      format="webp"
+      quality={85}
+      class="chapter-media absolute inset-0 h-full w-full object-cover object-center scale-105 brightness-[0.72]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/45 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-12">
+      <div class="max-w-xl space-y-5 chapter-copy">
+        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-signal">
+          23 DECEMBER 2012 · THE FIRST CLIMB
+        </span>
+        <h2 class="font-display text-4xl sm:text-6xl font-extrabold leading-[0.96] text-ivory">
+          Seventeen Strangers. One Staggered Line.
+        </h2>
+        <p class="text-base sm:text-lg text-ivory/80 leading-relaxed">
+          No racing. No politics. No hierarchy. Just two-second spacing, full-face helmets, and a sweep rider who never leaves anyone behind.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: THE BROTHERHOOD (Full-bleed candid camaraderie) -->
+  <section class="cinema-chapter relative h-[92svh] min-h-[580px] flex items-end overflow-hidden bg-obsidian">
+    <Image
+      src={culturePhoto}
+      alt="Riders pausing together beside their motorcycles"
+      width={1920}
+      height={1080}
+      format="webp"
+      quality={85}
+      class="chapter-media absolute inset-0 h-full w-full object-cover object-center scale-105 brightness-[0.76]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 sm:px-12 sm:pb-24">
+      <div class="max-w-2xl space-y-4 chapter-copy">
+        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-amber">
+          THE CLUB ETHOS
+        </span>
+        <h2 class="font-serif italic text-4xl sm:text-6xl leading-[1.02] text-ivory">
+          "{config.ethos}"
+        </h2>
+        <div class="pt-4 flex flex-wrap gap-6 font-mono text-xs uppercase tracking-[0.2em]">
+          <a href="/riders" class="text-ivory hover:text-amber transition-colors">The Riders →</a>
+          <a href="/moments" class="text-ivory/75 hover:text-ivory transition-colors">Archive &amp; Film →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SCENE 3: NEXT ROLL-OUT & SIGNATURE RUNS -->
-  <section class="py-24 bg-charcoal border-t border-white/10">
-    <div class="mx-auto max-w-6xl px-6 sm:px-10 space-y-16">
+  <!-- CHAPTER 4: THE LIVING RECORD & NEXT ROLL-OUT -->
+  <section class="py-28 sm:py-36 bg-obsidian border-t border-white/10">
+    <div class="mx-auto max-w-6xl px-6 sm:px-12 space-y-20">
+      <!-- Monumental Numbers -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-10">
+        <div>
+          <div class="font-display text-5xl sm:text-7xl font-extrabold tabular-nums text-ivory">
+            {stats.totalClubKm.toLocaleString()}
+          </div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-ash mt-2">Club KM Logged</div>
+        </div>
+        <div>
+          <div class="font-display text-5xl sm:text-7xl font-extrabold tabular-nums text-amber">
+            {stats.totalRides}
+          </div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-ash mt-2">Club Runs</div>
+        </div>
+        <div>
+          <div class="font-display text-5xl sm:text-7xl font-extrabold tabular-nums text-signal">
+            {stats.approvedRidersCount}
+          </div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-ash mt-2">Active Riders</div>
+        </div>
+        <div>
+          <div class="font-display text-5xl sm:text-7xl font-extrabold tabular-nums text-ivory">
+            {stats.clubAge.years}+
+          </div>
+          <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-ash mt-2">Years on Road</div>
+        </div>
+      </div>
+
+      <!-- Next Roll-Out or Signature Runs -->
       {nextRide && (
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-12">
-          <div class="space-y-2">
-            <span class="font-mono text-xs uppercase tracking-[0.25em] text-signal">NEXT ROLL-OUT · {nextRide.date}</span>
-            <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-ivory">{nextRide.title}</h2>
-            <p class="text-sm sm:text-base text-ash">{nextRide.origin} → {nextRide.destination} ({nextRide.distance_km} km)</p>
+        <div class="border-y border-white/15 py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-signal">NEXT ROLL-OUT · {nextRide.date}</span>
+            <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-ivory mt-2">{nextRide.title}</h3>
+            <p class="text-sm text-ash mt-1">{nextRide.origin} → {nextRide.destination} ({nextRide.distance_km} km)</p>
           </div>
-          <div class="flex gap-3 shrink-0">
-            <a href={`/rides/${nextRide.ride_id}`} class="rounded-full bg-ivory px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-amber transition-colors">
-              Ride Briefing
-            </a>
-            <a href="/join" class="rounded-full border border-white/25 px-6 py-3 font-mono text-xs uppercase tracking-wider text-ivory hover:border-amber transition-colors">
-              First Ride Check
-            </a>
-          </div>
+          <a href={`/rides/${nextRide.ride_id}`} class="rounded-full bg-signal px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-white hover:bg-red-500 transition-colors shrink-0">
+            Ride Briefing →
+          </a>
         </div>
       )}
 
-      <div>
-        <div class="flex items-end justify-between gap-4 mb-8">
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-ivory">Signature &amp; Recent Runs</h2>
-          <a href="/rides" class="font-mono text-xs uppercase tracking-widest text-amber hover:underline">
-            Interactive Map &amp; All Rides →
-          </a>
+      <div class="flex flex-wrap items-center justify-between gap-6">
+        <div class="space-y-1">
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-ivory">Ready to ride with us?</h3>
+          <p class="text-sm text-ash">Read our five ground rules and check your readiness before Sunday dawn.</p>
         </div>
-
-        <div class="divide-y divide-white/10 border-y border-white/10">
-          {featuredRides.map((ride, idx) => (
-            <a href={`/rides/${ride.ride_id}`} class="group py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:px-2 transition-all">
-              <div class="flex items-baseline gap-6">
-                <span class="font-mono text-xs text-signal">0{idx + 1}</span>
-                <div>
-                  <h3 class="font-display text-xl sm:text-2xl font-bold text-ivory group-hover:text-amber transition-colors">
-                    {ride.title}
-                  </h3>
-                  <p class="font-mono text-xs text-ash mt-1">{ride.origin} → {ride.destination} · {ride.date}</p>
-                </div>
-              </div>
-              <span class="font-mono text-base font-bold text-ivory tabular-nums pl-10 sm:pl-0">{ride.distance_km} km →</span>
-            </a>
-          ))}
+        <div class="flex flex-wrap gap-4">
+          <a href="/rides" class="rounded-full border border-white/25 px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-ivory hover:border-amber transition-colors">
+            Explore All Rides
+          </a>
+          <a href="/join" class="rounded-full bg-ivory px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-obsidian hover:bg-amber transition-colors">
+            First Ride &amp; Join →
+          </a>
         </div>
       </div>
     </div>
@@ -259,67 +172,62 @@ const featuredRides = [
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
     import { SplitText } from 'gsap/SplitText';
-    import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 
-    gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
 
-    function initHighwayJourney() {
+    function initCinemaChapters() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) return;
 
-      const splitEl = document.querySelector('.hero-split');
-      if (splitEl && !(splitEl as HTMLElement).dataset.done) {
-        (splitEl as HTMLElement).dataset.done = '1';
-        const split = new SplitText(splitEl, { type: 'lines,words' });
+      const title = document.querySelector('.hero-title');
+      if (title && !(title as HTMLElement).dataset.done) {
+        (title as HTMLElement).dataset.done = '1';
+        const split = new SplitText(title, { type: 'lines,words' });
         gsap.from(split.words, {
-          y: 34,
+          y: 36,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.055,
+          duration: 0.9,
+          stagger: 0.06,
           ease: 'power3.out',
         });
       }
 
-      // Animate the glowing rider beacon along the winding SVG highway as user scrolls
-      const beacon = document.getElementById('rider-beacon');
-      const roadPath = document.getElementById('highway-base');
-      if (beacon && roadPath) {
-        gsap.to(beacon, {
-          motionPath: {
-            path: '#highway-base',
-            align: '#highway-base',
-            alignOrigin: [0.5, 0.5],
-          },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#highway-journey',
-            start: 'top center',
-            end: 'bottom center',
-            scrub: 0.5,
-          },
-        });
-      }
-
-      // Subtle reveal for each milestone stop
-      document.querySelectorAll('.milestone-stop').forEach((stop) => {
-        gsap.from(stop, {
-          y: 32,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: stop,
-            start: 'top 80%',
-            once: true,
-          },
-        });
+      document.querySelectorAll('.cinema-chapter').forEach((section) => {
+        const media = section.querySelector('.chapter-media');
+        const copy = section.querySelector('.chapter-copy');
+        if (media) {
+          gsap.to(media, {
+            yPercent: 12,
+            scale: 1.12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+        if (copy) {
+          gsap.from(copy, {
+            y: 30,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 65%',
+              once: true,
+            },
+          });
+        }
       });
     }
 
-    initHighwayJourney();
+    initCinemaChapters();
     document.addEventListener('astro:after-swap', () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
-      initHighwayJourney();
+      initCinemaChapters();
     });
   </script>
 </BaseLayout>
