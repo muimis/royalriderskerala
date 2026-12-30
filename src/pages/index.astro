@@ -339,13 +339,13 @@ const howWeGo = [
 
     <!-- Foreground Year-Wise Timeline pulled cleanly over the sticky map -->
     <div class="relative z-10 -mt-[100svh] pb-20">
-      <!-- Dead-center 2px glowing #FF4D00 vertical spine -->
+      <!-- Continuous 2px glowing #FF4D00 vertical spine along the left edge -->
       <div
         aria-hidden="true"
-        class="pointer-events-none fixed md:absolute left-5 sm:left-10 md:left-1/2 md:-translate-x-1/2 top-0 bottom-36 w-[2px] bg-laser/70 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
+        class="pointer-events-none absolute left-4 sm:left-8 top-0 bottom-36 w-[2px] bg-laser/75 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
       ></div>
 
-      <div class="mx-auto max-w-5xl px-6 sm:px-12 space-y-24 pt-14">
+      <div class="pt-14">
         {yearBlocks.map((block) => (
           <div
             id={`year-${block.year}`}
@@ -353,51 +353,52 @@ const howWeGo = [
             data-lat={block.cam.center[0]}
             data-lng={block.cam.center[1]}
             data-zoom={block.cam.zoom}
-            class="relative pl-6 sm:pl-10 md:pl-0 space-y-6"
+            class="relative py-8 mb-12 space-y-6"
           >
-            <!-- 1. Year Header -->
-            <div class="flex flex-wrap items-baseline justify-between gap-3">
-              <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
-                {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
+            <!-- 1. Year Header + 2. All Place Names Inline (clears left spine & right tick rail) -->
+            <div class="mx-auto max-w-5xl pl-10 pr-10 sm:pl-16 sm:pr-14 space-y-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-3">
+                <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
+                  {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
+                </div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
+                  {block.cam.label}
+                </div>
               </div>
-              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
-                {block.cam.label}
+
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2.5 leading-relaxed">
+                {block.rides.map((r) => (
+                  <button
+                    type="button"
+                    data-open-drawer={r.ride_id}
+                    class={`text-left font-sans text-sm sm:text-base transition-colors cursor-pointer ${
+                      r.is_signature
+                        ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
+                        : 'text-chalk/80 hover:text-laser'
+                    }`}
+                  >
+                    <span class="font-mono text-[10px] text-smoke/70 mr-1">{r.shortNum}</span>
+                    {r.destination || r.title}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <!-- 2. All Place Names Inline (Zero Card Borders, Every Destination Tappable) -->
-            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-              {block.rides.map((r) => (
-                <button
-                  type="button"
-                  data-open-drawer={r.ride_id}
-                  class={`text-left font-sans text-sm sm:text-base transition-colors cursor-pointer ${
-                    r.is_signature
-                      ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
-                      : 'text-chalk/75 hover:text-laser'
-                  }`}
-                >
-                  <span class="font-mono text-[10px] text-smoke/70 mr-1">{r.shortNum}</span>
-                  {r.destination || r.title}
-                </button>
-              ))}
-            </div>
-
-            <!-- 3. One Key Ride Open Full-Bleed Atmospheric Frame -->
+            <!-- 3. One Key Ride Full-Bleed Edge-to-Edge (100vw) -->
             {block.keyRide && (
               <article
                 data-open-drawer={block.keyRide.ride_id}
-                class="relative w-full aspect-[16/9] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
+                class="relative w-full aspect-[16/10] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
               >
                 <img
                   src={block.keyRide.coverPhoto}
                   alt={block.keyRide.title}
                   loading={block.year <= 2013 ? 'eager' : 'lazy'}
-                  class="h-full w-full object-cover brightness-[0.52] group-hover:scale-105 group-hover:brightness-[0.68] transition-all duration-700"
+                  class="h-full w-full object-cover brightness-[0.55] group-hover:scale-105 group-hover:brightness-[0.72] transition-all duration-700"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/30 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/25 to-[#08090B]/85"></div>
 
-                <div class="absolute inset-x-0 bottom-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div class="absolute inset-x-0 bottom-0 pl-10 pr-10 sm:pl-16 sm:pr-14 pb-6 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
                     <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1">
                       {block.keyRide.shortNum} · {block.keyRide.speciality}
@@ -826,7 +827,7 @@ const howWeGo = [
           boxZoom: false,
           keyboard: false,
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 18,
         }).addTo(bgMap);
         bgRoutesLayer = L.layerGroup().addTo(bgMap);
@@ -1047,8 +1048,8 @@ const howWeGo = [
           const L = leafletMod || (await import('leaflet')).default;
           leafletMod = L;
           leafletMap = L.map('leaflet-map-canvas', { center: [19.5, 81.0], zoom: 5, zoomControl: false });
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap',
             maxZoom: 18,
           }).addTo(leafletMap);
           leafletLayerGroup = L.layerGroup().addTo(leafletMap);
