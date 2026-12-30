@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #08090b;
-  --color-charcoal: #121417;
-  --color-stone: #1e2127;
+  --color-obsidian: #070809;
+  --color-charcoal: #101215;
+  --color-stone: #1b1e23;
   --color-signal: #e61919;
   --color-amber: #e5a93c;
-  --color-ivory: #f5f3ef;
-  --color-ash: #9aa0aa;
+  --color-ivory: #f4f1ea;
+  --color-ash: #9499a3;
 
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
@@ -25,38 +26,40 @@
 
   body {
     overflow-x: hidden;
-    background-image:
-      radial-gradient(ellipse 70% 45% at 50% 0%, rgba(229, 169, 60, 0.08), transparent 65%),
-      radial-gradient(ellipse 55% 40% at 85% 60%, rgba(230, 25, 25, 0.07), transparent 60%);
   }
 }
 
-/* Subtle 35mm documentary grain */
+/* 35mm film grain */
 .film-grain::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.032;
+  opacity: 0.038;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes marqueeScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+/* Subtle warm tungsten pointer glow on desktop */
+#headlight-glow {
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(229, 169, 60, 0.09) 0%, rgba(230, 25, 25, 0.03) 40%, transparent 70%);
+  transition: opacity 0.4s ease;
 }
 
-.club-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 32s linear infinite;
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  #headlight-glow {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .club-marquee-track {
-    animation: none;
-  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
