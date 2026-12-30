@@ -12,10 +12,8 @@ const gallery = ((clubData as any).gallery || []) as string[];
 const nextRide = rides.find((r) => r.status === 'Upcoming');
 const approvedRides = rides.filter((r) => r.status === 'Approved');
 const defaultRide = approvedRides[0] || rides[0];
-const mainScrollRides = [
-  ...rides.filter((r) => r.is_signature),
-  ...rides.filter((r) => !r.is_signature).slice(-3),
-];
+const heroIds = new Set(['RIDE-001', 'RIDE-016', 'RIDE-023', 'RIDE-045', 'RIDE-048']);
+const mainScrollRides = rides.filter((r) => heroIds.has(r.ride_id));
 const rideYears = [...new Set(rides.map((r) => String(r.date || '').slice(0, 4)).filter((y) => y.length === 4))].sort();
 
 const fallbackGallery = await Promise.all([
