@@ -7,6 +7,7 @@ import machineFormation from '../assets/machine-formation.jpg';
 import heroGhats from '../assets/hero-ghats.jpg';
 import culturePhoto from '../assets/culture-camaraderie.jpg';
 import clubData from '../data/club-data.json';
+import routesGeo from '../data/routes-geo.json';
 
 const { stats, config, rides, riders } = clubData;
 const gallery = ((clubData as any).gallery || []) as string[];
@@ -94,7 +95,7 @@ const nepalPath = getCountryPath('524');
 const bhutanPath = getCountryPath('064');
 const sriLankaPath = getCountryPath('144');
 
-const [tvmX, tvmY] = proj(8.5112, 76.9535);
+const [tvmX, tvmY] = proj(8.5241, 76.9366);
 
 function quadArc(x1: number, y1: number, x2: number, y2: number): string {
   const dx = x2 - x1;
@@ -102,6 +103,21 @@ function quadArc(x1: number, y1: number, x2: number, y2: number): string {
   const mx = Math.round((x1 + x2) / 2 - dy * 0.14);
   const my = Math.round((y1 + y2) / 2 + dx * 0.14);
   return `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
+}
+
+const geoRoutesMap = ((routesGeo as any).routes || {}) as Record<string, number[][]>;
+
+function buildRoadSvgPath(rideId: string, x2: number, y2: number): string {
+  const pts = geoRoutesMap[rideId];
+  if (Array.isArray(pts) && pts.length >= 2) {
+    return pts
+      .map(([lng, lat], i) => {
+        const [x, y] = proj(lat, lng);
+        return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+      })
+      .join(' ');
+  }
+  return quadArc(tvmX, tvmY, x2, y2);
 }
 
 const enrichedRides = rides.map((r, idx) => {
@@ -291,26 +307,38 @@ const extraExpeditions = [
   },
 ];
 
-const allRides = [...enrichedRides, ...extraExpeditions];
+const allRides = [...enrichedRides, ...extraExpeditions].map((r) => ({
+  ...r,
+  roadPath: buildRoadSvgPath(r.ride_id, r.svgX, r.svgY),
+}));
 const defaultRide = allRides[0];
 
-// SVG camera transforms (shifted downward so TVM beacon never collides with upper headlines)
-const yearStageConfig: Record<number, { scale: number; tx: string; ty: string; label: string }> = {
-  2012: { scale: 2.6, tx: '14%', ty: '-24%', label: 'South Kerala · 001 Ponmudi' },
-  2013: { scale: 2.4, tx: '13%', ty: '-22%', label: 'Kerala Ghats' },
-  2014: { scale: 1.8, tx: '13%', ty: '-16%', label: 'Rameswaram & Goa' },
-  2015: { scale: 2.2, tx: '14%', ty: '-20%', label: 'Western Ghats' },
-  2016: { scale: 1.25, tx: '4%', ty: '10%', label: 'Leh – Ladakh' },
-  2017: { scale: 2.1, tx: '13%', ty: '-20%', label: 'Wayanad & Kothayar' },
-  2018: { scale: 2.0, tx: '12%', ty: '-19%', label: 'Sirumalai & South' },
-  2019: { scale: 1.35, tx: '-8%', ty: '4%', label: 'Nepal Expedition' },
-  2020: { scale: 2.2, tx: '13%', ty: '-21%', label: 'Kerala Backroads' },
-  2021: { scale: 2.2, tx: '13%', ty: '-21%', label: 'Kerala Hills' },
-  2022: { scale: 2.1, tx: '13%', ty: '-20%', label: 'Monsoon Loops' },
-  2023: { scale: 1.35, tx: '-14%', ty: '4%', label: 'Bhutan Expedition' },
-  2024: { scale: 2.1, tx: '13%', ty: '-20%', label: 'Kerala & TN' },
-  2025: { scale: 2.1, tx: '13%', ty: '-20%', label: 'South India' },
-  2026: { scale: 2.5, tx: '14%', ty: '-22%', label: 'TVM · 14th Anniversary' },
+// Tight-zoom camera transforms centered on each year's key ride point (never zooming back out to whole map)
+function computeTightCam(svgX: number, svgY: number, scale: number, label: string) {
+  const nx = (svgX - 500) / 1000;
+  const ny = (svgY - 550) / 1100;
+  // Offset focal point slightly left (-0.14) and upper-mid (-0.04) so callout & TVM never collide with headlines
+  const tx = (-nx * 100 + (-14 / scale)).toFixed(1);
+  const ty = (-ny * 100 + (-4 / scale)).toFixed(1);
+  return { scale, tx: `${tx}%`, ty: `${ty}%`, label };
+}
+
+const yearScaleMap: Record<number, { scale: number; label: string }> = {
+  2012: { scale: 3.4, label: 'South Kerala · 001 Ponmudi' },
+  2013: { scale: 3.0, label: 'Kerala Ghats' },
+  2014: { scale: 2.2, label: 'Rameswaram & Goa' },
+  2015: { scale: 2.8, label: 'Western Ghats' },
+  2016: { scale: 1.65, label: 'Leh – Ladakh' },
+  2017: { scale: 2.7, label: 'Wayanad & Kothayar' },
+  2018: { scale: 2.6, label: 'Sirumalai & South' },
+  2019: { scale: 1.75, label: 'Nepal Expedition' },
+  2020: { scale: 2.8, label: 'Kerala Backroads' },
+  2021: { scale: 2.8, label: 'Kerala Hills' },
+  2022: { scale: 2.7, label: 'Monsoon Loops' },
+  2023: { scale: 1.75, label: 'Bhutan Expedition' },
+  2024: { scale: 2.7, label: 'Kerala & TN' },
+  2025: { scale: 2.7, label: 'South India' },
+  2026: { scale: 3.2, label: 'TVM · 14th Anniversary' },
 };
 
 const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
@@ -321,13 +349,33 @@ function isUnnamedArchive(r: any): boolean {
   return !dest || dest === 'kerala' || dest.startsWith('archive') || title.includes('archive #');
 }
 
+function getMonthOnly(dateStr: string, year: number): string {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})/);
+  if (!m) return String(year);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return months[Math.max(0, Math.min(11, Number(m[2]) - 1))];
+}
+
 const stageData = yearsList.map((year) => {
-  const list = allRides.filter((r) => r.year === year);
+  const list = allRides
+    .filter((r) => r.year === year)
+    .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id));
   const keyRide = list.find((r) => r.is_signature) || list[0];
-  const cam = yearStageConfig[year] || { scale: 2.0, tx: '13%', ty: '-20%', label: 'Kerala' };
+  const cfg = yearScaleMap[year] || { scale: 2.6, label: 'Kerala' };
+  const cam = computeTightCam(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.scale, cfg.label);
+
   const others = list.filter((r) => r.ride_id !== keyRide?.ride_id);
   const namedOthers = others.filter((r) => !isUnnamedArchive(r));
   const unnamedOthers = others.filter((r) => isUnnamedArchive(r));
+
+  let unnamedRangeLabel = '';
+  if (unnamedOthers.length === 1) {
+    unnamedRangeLabel = `#${unnamedOthers[0].shortNum} · Archive Ride`;
+  } else if (unnamedOthers.length > 1) {
+    const first = unnamedOthers[0].shortNum;
+    const last = unnamedOthers[unnamedOthers.length - 1].shortNum;
+    unnamedRangeLabel = `#${first}–#${last} · ${unnamedOthers.length} Archive Rides →`;
+  }
 
   return {
     year,
@@ -335,10 +383,11 @@ const stageData = yearsList.map((year) => {
     keyRide,
     namedOthers: namedOthers.map((r) => ({
       ride_id: r.ride_id,
+      shortNum: r.shortNum,
+      mon: getMonthOnly(r.date || '', year),
       destination: r.destination || r.title,
-      shortMonthYear: r.shortMonthYear,
     })),
-    unnamedCount: unnamedOthers.length,
+    unnamedRangeLabel,
     firstUnnamedId: unnamedOthers[0]?.ride_id || '',
     rides: list.map((r) => ({
       ride_id: r.ride_id,
@@ -348,6 +397,7 @@ const stageData = yearsList.map((year) => {
       is_signature: Boolean(r.is_signature),
       svgX: r.svgX,
       svgY: r.svgY,
+      roadPath: r.roadPath,
     })),
   };
 });
@@ -460,11 +510,11 @@ const howWeGo = [
           <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.55">NEPAL</text>
           <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.55">BHUTAN</text>
 
-          <!-- Faint Full Network Curved Quadratic Arcs -->
-          <g opacity="0.22">
+          <!-- Faint Full Real-Road Network -->
+          <g opacity="0.24">
             {allRides.map((r) => (
               <path
-                d={quadArc(tvmX, tvmY, r.svgX, r.svgY)}
+                d={r.roadPath}
                 fill="none"
                 stroke="#FF4D00"
                 stroke-width={r.is_signature ? '1.3' : '0.6'}
@@ -546,7 +596,7 @@ const howWeGo = [
 
         <div
           id="callout-others"
-          class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-[11px] text-smoke leading-relaxed"
+          class="flex flex-col gap-1 font-mono text-[11px] text-smoke leading-snug max-h-40 overflow-y-auto pr-1"
         ></div>
       </div>
 
@@ -655,11 +705,11 @@ const howWeGo = [
       {allRides.map((r) => (
         <g data-open-drawer={r.ride_id} class="cursor-pointer group">
           <path
-            d={quadArc(tvmX, tvmY, r.svgX, r.svgY)}
+            d={r.roadPath}
             fill="none"
             stroke={r.is_signature ? '#FF4D00' : '#F4F4F2'}
             stroke-width={r.is_signature ? '1.8' : '0.8'}
-            opacity={r.is_signature ? '0.65' : '0.22'}
+            opacity={r.is_signature ? '0.68' : '0.22'}
           />
           <circle
             cx={r.svgX}
@@ -1034,19 +1084,15 @@ const howWeGo = [
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
 
-        // Draw curved glowing #FF4D00 arcs & dots radiating from TVM
+        // Draw real road polylines from routes-geo.json with stroke-dashoffset animation
         if (activeLayer) {
           activeLayer.innerHTML = data.rides
-            .map((r: any) => {
-              const dx = r.svgX - tvm.x;
-              const dy = r.svgY - tvm.y;
-              const mx = Math.round((tvm.x + r.svgX) / 2 - dy * 0.14);
-              const my = Math.round((tvm.y + r.svgY) / 2 + dx * 0.14);
-              return `
-                <path d="M ${tvm.x} ${tvm.y} Q ${mx} ${my} ${r.svgX} ${r.svgY}" fill="none" stroke="#FF4D00" stroke-width="2" opacity="0.85" />
+            .map(
+              (r: any) => `
+                <path d="${r.roadPath}" fill="none" stroke="#FF4D00" stroke-width="${r.is_signature ? '2.2' : '1.4'}" opacity="0.9" class="rrk-road-draw" />
                 <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6' : '4'}" fill="#FF4D00" data-stage-dot="${r.ride_id}" class="cursor-pointer" />
-              `;
-            })
+              `
+            )
             .join('');
 
           activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
@@ -1054,7 +1100,7 @@ const howWeGo = [
           });
         }
 
-        // Compact floating callout beside the active map point
+        // Compact floating callout beside the active map point with structured #No · Mon · Place list
         if (mapCallout && data.keyRide) {
           mapCallout.classList.remove('hidden');
           if (calloutKeyTrigger) calloutKeyTrigger.dataset.activeRideId = data.keyRide.ride_id;
@@ -1069,16 +1115,19 @@ const howWeGo = [
             calloutTitle.textContent = data.keyRide.destination || data.keyRide.title;
           }
           if (calloutOthers) {
-            const parts: string[] = (data.namedOthers || []).map(
-              (r: any) =>
-                `<button type="button" data-callout-ride="${r.ride_id}" class="hover:text-laser transition-colors cursor-pointer">${r.destination}</button>`
+            const rows: string[] = (data.namedOthers || []).map(
+              (r: any) => `
+              <button type="button" data-callout-ride="${r.ride_id}" class="text-left hover:text-laser transition-colors cursor-pointer truncate">
+                <span class="text-chalk/85">#${r.shortNum}</span> · ${r.mon} · <span class="text-chalk">${r.destination}</span>
+              </button>`
             );
-            if (data.unnamedCount > 0 && data.firstUnnamedId) {
-              parts.push(
-                `<button type="button" data-callout-ride="${data.firstUnnamedId}" class="text-smoke/65 hover:text-laser transition-colors cursor-pointer">+ ${data.unnamedCount} archive ${data.unnamedCount === 1 ? 'ride' : 'rides'}</button>`
-              );
+            if (data.unnamedRangeLabel && data.firstUnnamedId) {
+              rows.push(`
+              <button type="button" data-callout-ride="${data.firstUnnamedId}" class="text-left text-smoke/70 hover:text-laser transition-colors cursor-pointer">
+                ${data.unnamedRangeLabel}
+              </button>`);
             }
-            calloutOthers.innerHTML = parts.join('<span class="text-smoke/40 select-none">·</span>');
+            calloutOthers.innerHTML = rows.join('');
             calloutOthers.querySelectorAll('[data-callout-ride]').forEach((btn) => {
               btn.addEventListener('click', () => openRideSheet((btn as HTMLElement).dataset.calloutRide || ''));
             });
