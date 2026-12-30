@@ -39,93 +39,150 @@ const upcomingRide =
     <ClientRouter />
   </head>
   <body class="min-h-screen bg-[#08090B] text-chalk selection:bg-laser selection:text-white">
-    <!-- Frosted Top Edge HUD -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-[#08090B]/80 backdrop-blur-md border-b border-white/5">
-      <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-8">
-        <div class="flex items-center gap-3 sm:gap-5 min-w-0">
-          <a
-            href="/"
-            class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors shrink-0"
-          >
-            RRK
-          </a>
+    <!-- Floating Top Pill (All Views) -->
+    <header class="fixed top-3 left-3 right-3 z-50 h-12 rounded-xl bg-[#08090B]/75 backdrop-blur-md border border-white/10 flex items-center justify-between px-4">
+      <a
+        href="/"
+        class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors shrink-0"
+      >
+        RRK
+      </a>
 
-          <!-- Live Upcoming Ride Indicator -->
-          <a
-            href="/#pit-stop"
-            id="hud-upcoming-pill"
-            class="hidden md:inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-chalk/85 hover:text-laser transition-colors truncate"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-laser shrink-0"></span>
-            <span id="hud-upcoming-text">NEXT RIDE DROPPING SOON</span>
-          </a>
-        </div>
+      <a
+        href="/#pit-stop"
+        class="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-chalk/90 hover:text-laser transition-colors truncate max-w-[54vw]"
+      >
+        <span class="h-2 w-2 rounded-full bg-laser animate-pulse shrink-0"></span>
+        <span id="hud-upcoming-text" class="truncate">{clubData.stats.clubAge.years}TH YEAR · RIDE 153 SOON</span>
+      </a>
 
-        <div class="flex items-center gap-2 sm:gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-smoke shrink-0">
-          <button
-            id="ambient-toggle"
-            type="button"
-            aria-pressed="true"
-            class="border border-laser/60 bg-laser/10 px-2 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
-          >
-            <span id="ambient-label">Thump: On</span>
-          </button>
-          <button
-            id="hud-map-btn"
-            type="button"
-            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
-          >
-            MAP
-          </button>
-          <button
-            id="hud-crew-btn"
-            type="button"
-            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
-          >
-            CREW
-          </button>
-          <button
-            id="hud-archive-btn"
-            type="button"
-            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
-          >
-            ARCHIVE
-          </button>
-        </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="ambient-toggle"
+          type="button"
+          aria-pressed="true"
+          title="Toggle Bullet thump"
+          class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-chalk/90 hover:text-laser transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-laser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path id="sound-wave-icon" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span id="ambient-label" class="hidden sm:inline">Thump: On</span>
+        </button>
+
+        <button
+          id="hud-menu-btn"
+          type="button"
+          aria-label="Open navigation menu"
+          class="p-1.5 text-chalk/90 hover:text-laser transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
       </div>
     </header>
+
+    <!-- Minimal Floating Menu Overlay -->
+    <div
+      id="hud-menu-overlay"
+      class="fixed inset-0 z-50 hidden bg-[#08090B]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-12"
+      aria-hidden="true"
+    >
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">
+        <span>ROYAL RIDERS KERALA · {clubData.stats.timelineSpan}</span>
+        <button id="hud-menu-close" type="button" class="text-chalk hover:text-laser cursor-pointer">
+          CLOSE [ESC]
+        </button>
+      </div>
+
+      <nav class="space-y-4">
+        <a href="/#the-road" class="hud-nav-link block font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">
+          01. Trip (The Road)
+        </a>
+        <button id="menu-open-map" type="button" class="hud-nav-link block font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors text-left cursor-pointer">
+          02. Night Radar (Map)
+        </button>
+        <button id="menu-open-crew" type="button" class="hud-nav-link block font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors text-left cursor-pointer">
+          03. The Convoy (Crew)
+        </button>
+        <button id="menu-open-table" type="button" class="hud-nav-link block font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors text-left cursor-pointer">
+          04. Midnight Garage (Table)
+        </button>
+        <a href="/#pit-stop" class="hud-nav-link block font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">
+          05. Ride 153 (Join)
+        </a>
+      </nav>
+
+      <div class="flex flex-wrap justify-between gap-4 font-mono text-xs text-smoke">
+        <span>"{clubData.config.motto}" — {clubData.config.ethos}</span>
+        <div class="flex gap-5">
+          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">YouTube</a>
+          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Instagram</a>
+          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Facebook</a>
+        </div>
+      </div>
+    </div>
 
     <main>
       <slot />
     </main>
 
     <script id="hud-upcoming-json" type="application/json" set:html={JSON.stringify(upcomingRide)} />
+    <script id="hud-years-json" type="application/json" set:html={JSON.stringify(clubData.stats.clubAge.years)} />
     <script>
-      function initThrottleHud() {
-        const mapBtn = document.getElementById('hud-map-btn');
-        const crewBtn = document.getElementById('hud-crew-btn');
-        const archiveBtn = document.getElementById('hud-archive-btn');
+      function initFloatingPillHud() {
+        const menuOverlay = document.getElementById('hud-menu-overlay');
+        const menuBtn = document.getElementById('hud-menu-btn');
+        const menuClose = document.getElementById('hud-menu-close');
 
-        if (mapBtn && mapBtn.dataset.bound !== '1') {
-          mapBtn.dataset.bound = '1';
-          mapBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-map')));
-        }
-        if (crewBtn && crewBtn.dataset.bound !== '1') {
-          crewBtn.dataset.bound = '1';
-          crewBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-crew')));
-        }
-        if (archiveBtn && archiveBtn.dataset.bound !== '1') {
-          archiveBtn.dataset.bound = '1';
-          archiveBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-archive')));
-        }
+        const toggleMenu = (show: boolean) => {
+          if (!menuOverlay) return;
+          menuOverlay.classList.toggle('hidden', !show);
+          menuOverlay.setAttribute('aria-hidden', String(!show));
+        };
 
-        // Live Upcoming Ride Countdown in HUD
+        if (menuBtn && menuBtn.dataset.bound !== '1') {
+          menuBtn.dataset.bound = '1';
+          menuBtn.addEventListener('click', () => toggleMenu(true));
+        }
+        if (menuClose && menuClose.dataset.bound !== '1') {
+          menuClose.dataset.bound = '1';
+          menuClose.addEventListener('click', () => toggleMenu(false));
+        }
+        document.querySelectorAll('.hud-nav-link').forEach((el) => {
+          el.addEventListener('click', () => toggleMenu(false));
+        });
+
+        const bindTrigger = (id: string, eventName: string) => {
+          const el = document.getElementById(id);
+          if (el && el.dataset.bound !== '1') {
+            el.dataset.bound = '1';
+            el.addEventListener('click', () => {
+              toggleMenu(false);
+              window.dispatchEvent(new CustomEvent(eventName));
+            });
+          }
+        };
+        bindTrigger('menu-open-map', 'rrk:open-map');
+        bindTrigger('menu-open-crew', 'rrk:open-crew');
+        bindTrigger('menu-open-table', 'rrk:open-archive');
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') toggleMenu(false);
+        });
+
+        // Live Upcoming Ride / Default Pill Status
         const upcoming = JSON.parse(document.getElementById('hud-upcoming-json')?.textContent || 'null');
+        const clubYears = JSON.parse(document.getElementById('hud-years-json')?.textContent || '14');
         const hudText = document.getElementById('hud-upcoming-text');
         function refreshHudCountdown() {
           if (!hudText) return;
           if (!upcoming || !upcoming.date) {
-            hudText.textContent = 'NEXT RIDE DROPPING SOON';
+            hudText.textContent = `${clubYears}TH YEAR · RIDE 153 SOON`;
             return;
           }
           const target = new Date(
@@ -141,7 +198,7 @@ const upcomingRide =
             const m = String(Math.floor((diffMs / 60000) % 60)).padStart(2, '0');
             hudText.textContent = `NEXT: ${dest} · ${d}D ${h}H ${m}M`;
           } else {
-            hudText.textContent = 'NEXT RIDE DROPPING SOON';
+            hudText.textContent = `${clubYears}TH YEAR · RIDE 153 SOON`;
           }
         }
         refreshHudCountdown();
@@ -151,6 +208,7 @@ const upcomingRide =
         // Vintage Bullet Thump — ON by default, arms on first tap/scroll, graceful silent fallback
         const btn = document.getElementById('ambient-toggle');
         const label = document.getElementById('ambient-label');
+        const waveIcon = document.getElementById('sound-wave-icon');
         if (!btn || btn.dataset.bound === '1') return;
         btn.dataset.bound = '1';
 
@@ -202,8 +260,7 @@ const upcomingRide =
           soundEnabled = !soundEnabled;
           btn.setAttribute('aria-pressed', String(soundEnabled));
           if (label) label.textContent = soundEnabled ? 'Thump: On' : 'Muted';
-          btn.classList.toggle('border-laser/60', soundEnabled);
-          btn.classList.toggle('bg-laser/10', soundEnabled);
+          if (waveIcon) waveIcon.classList.toggle('opacity-20', !soundEnabled);
           if (!soundEnabled && audio) {
             audio.pause();
           } else if (soundEnabled) {
@@ -213,8 +270,8 @@ const upcomingRide =
         });
       }
 
-      initThrottleHud();
-      document.addEventListener('astro:after-swap', initThrottleHud);
+      initFloatingPillHud();
+      document.addEventListener('astro:after-swap', initFloatingPillHud);
     </script>
   </body>
 </html>

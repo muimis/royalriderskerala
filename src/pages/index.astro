@@ -17,6 +17,15 @@ const fallbackGallery = await Promise.all([
 ]);
 const fallbackPhotoUrls = fallbackGallery.map((img) => img.src);
 
+function formatMonthYear(dateStr: string, rideId: string): string {
+  if (!dateStr) return rideId >= 'RIDE-081' ? '2019+' : 'ARCHIVE';
+  const m = dateStr.match(/^(\d{4})-(\d{2})/);
+  if (!m) return dateStr.toUpperCase();
+  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const idx = Math.max(0, Math.min(11, Number(m[2]) - 1));
+  return `${months[idx]} ${m[1]}`;
+}
+
 function getSpecialityTag(r: any): string {
   const t = `${r.title || ''} ${r.destination || ''} ${r.terrain || ''}`.toLowerCase();
   if (t.includes('14th anniversary')) return '14th Anniversary';
@@ -56,8 +65,8 @@ function getSpecialityTag(r: any): string {
   return 'Monthly Run';
 }
 
-const majorHighlightIds = new Set([
-  'RIDE-001',
+// Edge-to-edge full-bleed milestone breaks (keeping 001 Ponmudi & 002 Palaruvi on the alternating spine)
+const fullBleedBreakIds = new Set([
   'RIDE-016',
   'RIDE-023',
   'RIDE-048',
@@ -82,22 +91,24 @@ const enrichedRides = rides.map((r, idx) => {
           gallery[(idx * 2 + 1) % Math.max(1, gallery.length)] || fallbackPhotoUrls[1],
         ];
   const yearNum = Number(String(r.date || '').match(/^\d{4}/)?.[0] || 0);
-  const yearLabel = yearNum ? String(yearNum) : r.ride_id >= 'RIDE-081' ? '2019+' : 'Archive';
-  const isMajor = majorHighlightIds.has(r.ride_id) || Boolean(r.is_signature);
+  const shortNum = r.ride_id.replace('RIDE-', '');
+  const monthYear = formatMonthYear(r.date || '', r.ride_id);
+  const isBreak = fullBleedBreakIds.has(r.ride_id);
 
   return {
     ...r,
+    shortNum,
+    monthYear,
     coverPhoto,
     originalPoster,
     dayGallery,
     speciality: getSpecialityTag(r),
     yearNum,
-    yearLabel,
-    isMajor,
+    isBreak,
   };
 });
 
-// Add 14th Anniversary (Dec 27, 2026) milestone node at the end of the road if not already in rides
+// Append 14th Anniversary (Dec 27, 2026) full-bleed milestone break if not already present
 const has14th = enrichedRides.some((r) => r.title.toLowerCase().includes('14th anniversary'));
 const roadNodes = has14th
   ? enrichedRides
@@ -105,10 +116,49 @@ const roadNodes = has14th
       ...enrichedRides,
       {
         ride_id: 'RIDE-152',
+        shortNum: '152',
+        monthYear: 'NOV 2026',
+        status: 'Approved',
+        is_signature: false,
+        isBreak: false,
+        title: 'Ride 152',
+        date: '2026-11-22',
+        origin: 'Manaveeyam Road, Trivandrum',
+        destination: 'Thenmala',
+        waypoints: [],
+        round_trip: true,
+        distance_km: 145,
+        duration_text: '',
+        elevation_max_m: 0,
+        start_lat: 8.5112,
+        start_lng: 76.9535,
+        end_lat: 8.9635,
+        end_lng: 77.0652,
+        terrain: 'Forest',
+        season_best: 'November',
+        difficulty: 'All Riders',
+        ride_lead: 'Royal Riders Kerala',
+        summary: 'Pre-anniversary forest run out of Trivandrum.',
+        album_url: '',
+        youtube_id: '',
+        youtube_url: '',
+        social_url: '',
+        attendees: [],
+        rider_count: 28,
+        coverPhoto: gallery[178] || fallbackPhotoUrls[2],
+        originalPoster: '',
+        dayGallery: [gallery[178] || fallbackPhotoUrls[2]],
+        speciality: 'Forest & Backroads',
+        yearNum: 2026,
+      },
+      {
+        ride_id: 'RIDE-14TH',
+        shortNum: '14TH',
+        monthYear: 'DEC 27, 2026',
         status: 'Approved',
         is_signature: true,
-        isMajor: true,
-        title: '14th Anniversary Ride',
+        isBreak: true,
+        title: '14th Anniversary · Dec 27, 2026',
         date: '2026-12-27',
         origin: 'Manaveeyam Road, Trivandrum',
         destination: '14th Anniversary',
@@ -125,7 +175,7 @@ const roadNodes = has14th
         season_best: 'December',
         difficulty: 'All Riders',
         ride_lead: 'Royal Riders Kerala',
-        summary: 'Fourteen years on two wheels — the 14th Anniversary run closing out 2026.',
+        summary: 'Fourteen years of deciding to go — anniversary run closing out 2026.',
         album_url: '',
         youtube_id: '',
         youtube_url: '',
@@ -137,19 +187,18 @@ const roadNodes = has14th
         dayGallery: [gallery[180] || fallbackPhotoUrls[0], gallery[181] || fallbackPhotoUrls[1]],
         speciality: '14th Anniversary',
         yearNum: 2026,
-        yearLabel: '2026',
       },
     ];
 
 const defaultRide = roadNodes.find((r) => r.status === 'Approved') || roadNodes[0];
 
-// Build Midnight Garage items (187 gallery shots + original posters)
+// Midnight Garage Table items (posters + 187 gallery frames)
 const archivePosters = enrichedRides
   .filter((r) => r.originalPoster)
   .map((r) => ({
     kind: 'poster',
     ride_id: r.ride_id,
-    label: `${r.ride_id} · ${r.destination}`,
+    label: `${r.shortNum} · ${r.destination}`,
     year: r.yearNum || 2019,
     img: r.originalPoster,
   }));
@@ -174,144 +223,140 @@ const howWeGo = [
 ---
 
 <BaseLayout>
-  <!-- Subtle Scroll-Reactive Headlight Cone on Wet Asphalt -->
-  <div
-    id="headlight-cone"
-    aria-hidden="true"
-    class="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
-    style="background: radial-gradient(ellipse 65% 45% at 50% 28%, rgba(255, 196, 130, 0.06), rgba(255, 77, 0, 0.022) 44%, transparent 74%);"
-  ></div>
-
-  <!-- 1. HERO: HEADLIGHT ON WET ASPHALT (100svh) -->
+  <!-- 1. HERO / IGNITION (100svh, Headlight Cone + Wet Asphalt + 90-degree Waveform -> Center Spine) -->
   <section
     id="opening"
-    class="relative z-10 h-[100svh] min-h-[560px] flex flex-col justify-between overflow-hidden px-6 pt-24 pb-10 sm:px-12"
+    class="relative h-[100svh] min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#08090B]"
   >
-    <div class="flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-smoke/75">
-      <span>KERALA · SINCE {stats.clubAge.sinceYear}</span>
-      <span>{stats.totalRides}+ RIDES · {stats.totalClubKm.toLocaleString()} KM</span>
-    </div>
+    <!-- Warm Radial/Conic Headlight Cone from upper-center -->
+    <div
+      id="headlight-cone"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background: conic-gradient(from 180deg at 50% -8%, transparent 145deg, rgba(255, 200, 140, 0.085) 172deg, rgba(255, 77, 0, 0.035) 180deg, rgba(255, 200, 140, 0.085) 188deg, transparent 215deg), radial-gradient(ellipse 70% 42% at 50% 100%, rgba(255, 255, 255, 0.045), transparent 70%);"
+    ></div>
 
-    <div class="relative my-auto">
-      <h1 class="hero-main-title font-display text-[clamp(3rem,9.5vw,8.2rem)] font-extrabold tracking-[-0.04em] leading-[0.88] text-chalk">
+    <!-- Subtle Wet-Asphalt Gradient at Bottom Third -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#101216]/75 via-[#08090B]/40 to-transparent"
+    ></div>
+
+    <div class="h-16 shrink-0"></div>
+
+    <!-- Center Typography -->
+    <div class="relative z-10 px-6 sm:px-12 text-center my-auto">
+      <h1 class="hero-main-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-[-0.04em] leading-[0.9] text-chalk">
         Royal Riders<br />
         Kerala.
       </h1>
-
-      <p class="mt-4 text-lg sm:text-2xl tracking-[-0.02em] text-chalk/80">
+      <p class="mt-4 text-base sm:text-xl tracking-[-0.02em] text-smoke">
         {stats.clubAge.years} years of deciding to go.
       </p>
-
-      <!-- Breathing #FF4D00 Pulse Line that revs with scroll velocity -->
-      <div
-        id="throttle-zone"
-        class="mt-6 relative w-full h-20 flex items-center cursor-ew-resize touch-pan-y select-none"
-        title="Scroll or drag to rev"
-      >
-        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="w-full h-full overflow-visible" aria-hidden="true">
-          <path
-            id="thump-wave"
-            d="M 0 50 L 1200 50"
-            fill="none"
-            stroke="#FF4D00"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
     </div>
 
-    <div class="flex items-center justify-between font-mono text-[10px] sm:text-[11px] text-smoke/75">
-      <span>{stats.timelineSpan} · MANAVEEYAM ROAD</span>
-      <a href="#the-road" class="text-laser uppercase tracking-[0.25em] hover:text-chalk transition-colors">
-        Ride Down ↓
-      </a>
+    <!-- Lower Third: Glowing #FF4D00 SVG Waveform from Left Edge -> 50% Center -> 90° Turn Straight Down -->
+    <div id="throttle-zone" class="relative z-10 w-full h-28 sm:h-32 cursor-ew-resize touch-pan-y select-none">
+      <svg
+        viewBox="0 0 1200 140"
+        preserveAspectRatio="none"
+        class="w-full h-full overflow-visible"
+        style="filter: drop-shadow(0 0 8px rgba(255, 77, 0, 0.85));"
+        aria-hidden="true"
+      >
+        <path
+          id="thump-wave"
+          d="M 0 55 L 600 55 L 600 140"
+          fill="none"
+          stroke="#FF4D00"
+          stroke-width="2"
+          stroke-linecap="square"
+          stroke-linejoin="miter"
+        />
+      </svg>
     </div>
   </section>
 
-  <!-- 2. THE CONTINUOUS ROAD (2012 -> 2026 -> HEADLIGHT HORIZON) -->
-  <section id="the-road" class="relative z-10 px-4 sm:px-10 pt-8 pb-16">
-    <!-- Glowing #FF4D00 Vertical Road Spine -->
+  <!-- 2. CONTINUOUS NIGHT ROAD TIMELINE (Dead-Center 2px #FF4D00 Spine, Zero Boxes) -->
+  <section id="the-road" class="relative bg-[#08090B] pb-16">
+    <!-- Dead-Center 2px Glowing #FF4D00 Vertical Spine -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute left-5 md:left-1/2 md:-translate-x-1/2 top-0 bottom-24 w-[2px] bg-gradient-to-b from-laser via-laser/85 to-laser/20 shadow-[0_0_16px_rgba(255,77,0,0.45)]"
+      class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-28 w-[2px] bg-laser shadow-[0_0_14px_rgba(255,77,0,0.75)] z-10"
     ></div>
 
-    <div class="mx-auto max-w-6xl space-y-10 md:space-y-14">
-      {roadNodes.map((ride, idx) => {
-        const isLeft = idx % 2 === 0;
-        if (ride.isMajor) {
+    <div class="relative">
+      {(() => {
+        let sideCounter = 0;
+        return roadNodes.map((ride, idx) => {
+          if (ride.isBreak) {
+            // Full-Bleed Edge-to-Edge Milestone Break (w-full, zero margins, zero rounded corners)
+            return (
+              <article
+                data-open-drawer={ride.ride_id}
+                class="relative z-20 w-full min-h-[54svh] sm:min-h-[68svh] my-10 overflow-hidden cursor-pointer group select-none flex items-end"
+              >
+                <img
+                  src={ride.coverPhoto}
+                  alt={ride.title}
+                  loading={idx < 4 ? 'eager' : 'lazy'}
+                  class="road-parallax absolute inset-0 h-full w-full object-cover scale-105 brightness-[0.42] group-hover:brightness-[0.58] transition-all duration-700"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/35 to-[#08090B]/55"></div>
+
+                <div class="relative z-10 w-full px-6 sm:px-14 py-10 sm:py-14 text-left">
+                  <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] text-laser mb-2">
+                    {ride.shortNum} · {ride.monthYear}
+                  </div>
+                  <h2 class="font-display text-3xl sm:text-6xl font-extrabold tracking-[-0.04em] leading-[0.95] text-chalk max-w-3xl">
+                    {ride.title}
+                  </h2>
+                  <div class="mt-2 font-mono text-xs text-chalk/70">
+                    {ride.origin} → {ride.destination} {ride.distance_km ? `· ${ride.distance_km} km` : ''}
+                  </div>
+                </div>
+              </article>
+            );
+          }
+
+          const isLeft = sideCounter % 2 === 0;
+          sideCounter += 1;
+
           return (
             <article
               data-open-drawer={ride.ride_id}
-              class={`relative pl-8 md:pl-0 flex ${isLeft ? 'md:justify-start' : 'md:justify-end'} cursor-pointer group select-none`}
+              class="relative py-6 sm:py-8 cursor-pointer group select-none"
             >
-              <!-- Spine Beacon -->
+              <!-- Glowing #FF4D00 Dot Seated Directly on the Dead-Center Line -->
               <span
                 aria-hidden="true"
-                class="absolute left-[14px] md:left-1/2 md:-translate-x-1/2 top-8 h-3.5 w-3.5 rounded-full bg-laser ring-4 ring-[#08090B] shadow-[0_0_14px_rgba(255,77,0,0.9)] z-20 transition-transform group-hover:scale-125"
+                class="absolute left-1/2 -translate-x-1/2 top-8 sm:top-10 h-2.5 w-2.5 rounded-full bg-laser shadow-[0_0_10px_rgba(255,77,0,0.95)] ring-4 ring-[#08090B] z-20 transition-transform group-hover:scale-150"
               ></span>
 
-              <!-- Atmospheric Full-Bleed-Style Milestone Memory Frame (Zero Box Borders) -->
-              <div class={`w-full md:w-[46%] ${isLeft ? 'md:pr-8' : 'md:pl-8'}`}>
-                <div class="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[#0D0E10]">
-                  <img
-                    src={ride.coverPhoto}
-                    alt={ride.title}
-                    loading={idx < 3 ? 'eager' : 'lazy'}
-                    class="road-parallax h-full w-full object-cover scale-105 brightness-[0.58] group-hover:brightness-[0.76] transition-all duration-700"
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/35 to-transparent"></div>
-
-                  <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1.5">
-                      <span>{ride.ride_id} · {ride.speciality}</span>
-                      <span class="text-chalk/70">{ride.date || ride.yearLabel}</span>
-                    </div>
-                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[0.96] text-chalk">
-                      {ride.destination || ride.title}
-                    </h2>
-                    <div class="mt-2 font-mono text-[11px] text-smoke">
-                      {ride.origin} → {ride.destination} {ride.distance_km ? `· ${ride.distance_km} km` : ''}
-                    </div>
-                  </div>
+              <div class={`w-1/2 ${isLeft ? 'pr-6 sm:pr-10 text-right' : 'ml-auto pl-6 sm:pl-10 text-left'}`}>
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
+                  {ride.shortNum} · {ride.monthYear}
                 </div>
+                <h3 class="mt-1 font-display text-lg sm:text-3xl font-extrabold tracking-[-0.03em] text-chalk group-hover:text-laser transition-colors">
+                  {ride.destination || ride.title}
+                </h3>
+                {(ride.ride_id === 'RIDE-001' || ride.rider_count > 0) && (
+                  <div class="mt-0.5 font-mono text-[10px] text-smoke/75">
+                    {ride.ride_id === 'RIDE-001'
+                      ? 'Technopark · 17 riders'
+                      : `${ride.origin.split(',')[0]} · ${ride.rider_count} riders`}
+                  </div>
+                )}
               </div>
             </article>
           );
-        }
-
-        // Fast, clean roadside marker for monthly rides (no boxes)
-        return (
-          <article
-            data-open-drawer={ride.ride_id}
-            class={`relative pl-8 md:pl-0 flex ${isLeft ? 'md:justify-start' : 'md:justify-end'} cursor-pointer group select-none`}
-          >
-            <span
-              aria-hidden="true"
-              class="absolute left-[16px] md:left-1/2 md:-translate-x-1/2 top-2.5 h-2 w-2 rounded-full bg-chalk/80 ring-4 ring-[#08090B] group-hover:bg-laser transition-colors z-20"
-            ></span>
-
-            <div class={`w-full md:w-[46%] ${isLeft ? 'md:pr-10 md:text-right' : 'md:pl-10 md:text-left'} py-1`}>
-              <div class={`flex items-baseline gap-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-smoke ${isLeft ? 'md:justify-end' : 'md:justify-start'}`}>
-                <span class="text-chalk/85">{ride.ride_id}</span>
-                <span>·</span>
-                <span class="text-laser/90">{ride.speciality}</span>
-                <span>·</span>
-                <span>{ride.date ? ride.date.slice(0, 7) : ride.yearLabel}</span>
-              </div>
-              <h3 class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-[-0.03em] text-chalk/90 group-hover:text-laser transition-colors">
-                {ride.destination || ride.title}
-              </h3>
-            </div>
-          </article>
-        );
-      })}
+        });
+      })()}
     </div>
 
-    <!-- End of the Beam: Dotted #FF4D00 line fading into darkness -->
-    <div class="mt-16 flex flex-col items-center text-center">
-      <div class="h-24 w-[2px] border-l-2 border-dotted border-laser/60"></div>
+    <!-- Dotted #FF4D00 Fade at the End of the Road -->
+    <div class="flex flex-col items-center pt-6">
+      <div class="h-28 w-[2px] border-l-2 border-dotted border-laser/60"></div>
       <a
         href="#pit-stop"
         class="mt-6 font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser hover:text-chalk transition-colors"
@@ -321,8 +366,8 @@ const howWeGo = [
     </div>
   </section>
 
-  <!-- 3. THE PIT STOP (CLEAN CLOSING, ZERO WIREFRAME BOX) -->
-  <section id="pit-stop" class="relative z-10 py-24 px-6 sm:px-12 border-t border-white/10">
+  <!-- 3. THE PIT STOP (Clean Closing, Zero Wireframe Box) -->
+  <section id="pit-stop" class="py-24 px-6 sm:px-12 bg-[#08090B] border-t border-white/10">
     <div class="mx-auto max-w-4xl space-y-14">
       <div class="space-y-4">
         <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
@@ -385,35 +430,42 @@ const howWeGo = [
   <!-- OVERLAY BACKDROP -->
   <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm"></div>
 
-  <!-- [ MAP ] THE NIGHT RADAR (Full-Screen Leaflet + CartoDB Dark Matter) -->
+  <!-- [ MAP ] NIGHT RADAR OVERLAY (100svh Leaflet + CartoDB Dark Matter + Floating Top & Bottom Pills) -->
   <aside
     id="live-map-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B] flex flex-col"
+    class="fixed inset-0 z-50 hidden h-[100svh] w-screen bg-[#08090B]"
     aria-hidden="true"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-white/10 bg-[#08090B]/95">
-      <div class="flex items-center gap-3 font-mono text-xs">
-        <span class="text-laser font-bold uppercase tracking-[0.2em]">The Night Radar</span>
-        <button type="button" data-lmap-filter="all" class="lmap-filter-btn bg-laser text-white px-2.5 py-1 uppercase cursor-pointer">All</button>
-        <button type="button" data-lmap-filter="signature" class="lmap-filter-btn border border-white/20 text-smoke px-2.5 py-1 uppercase cursor-pointer">Milestones</button>
-      </div>
-      <div class="flex items-center gap-4 font-mono text-[11px] text-smoke">
-        <span class="hidden sm:inline"><span class="text-laser">●</span> Milestone &nbsp; <span class="text-chalk">●</span> Monthly Ride</span>
-        <button id="close-live-map-btn" type="button" class="text-chalk hover:text-laser cursor-pointer">
-          CLOSE [ESC]
-        </button>
-      </div>
+    <div id="leaflet-map-canvas" class="h-full w-full bg-[#08090B]"></div>
+
+    <!-- Floating Top Pill -->
+    <div class="fixed top-3 left-3 right-3 z-[600] h-11 rounded-xl bg-[#08090B]/80 backdrop-blur-md border border-white/10 flex items-center justify-between px-4 font-mono text-[11px] uppercase tracking-[0.2em]">
+      <span class="text-chalk font-bold">NIGHT RADAR · 2012–2026</span>
+      <button id="close-live-map-btn" type="button" class="text-chalk hover:text-laser text-lg leading-none cursor-pointer" aria-label="Close Night Radar">
+        ×
+      </button>
     </div>
-    <div id="leaflet-map-canvas" class="flex-1 w-full bg-[#08090B]"></div>
+
+    <!-- Floating Bottom Pill -->
+    <div class="fixed bottom-4 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-auto sm:min-w-[420px] z-[600] h-11 rounded-xl bg-[#08090B]/85 backdrop-blur-md border border-white/10 flex items-center justify-between gap-6 px-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em]">
+      <div class="flex items-center gap-3">
+        <button id="radar-go-trip" type="button" class="text-smoke hover:text-chalk cursor-pointer">TRIP</button>
+        <span class="text-white/20">·</span>
+        <span class="text-laser font-bold">MAP</span>
+        <span class="text-white/20">·</span>
+        <button id="radar-go-table" type="button" class="text-smoke hover:text-chalk cursor-pointer">TABLE</button>
+      </div>
+      <span class="text-chalk/80">RIDE 001 → 152+</span>
+    </div>
   </aside>
 
   <!-- [ CREW ] THE CONVOY (Staggered Twin-Lane Horizontal Formation + Rider Sheet + Search) -->
   <aside
     id="crew-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl flex flex-col overflow-y-auto"
+    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl flex flex-col overflow-y-auto pt-16"
     aria-hidden="true"
   >
-    <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
       <div>
         <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">The Convoy · {riders.length} Riders</div>
         <div class="font-display text-2xl sm:text-3xl font-extrabold text-chalk">Equal weight. Zero boxes.</div>
@@ -423,7 +475,6 @@ const howWeGo = [
       </button>
     </div>
 
-    <!-- Staggered Twin-Lane Horizontal Formation -->
     <div class="py-10 space-y-5 border-b border-white/10 overflow-hidden shrink-0">
       <div class="rider-marquee-row overflow-hidden">
         <div id="crew-lane-a" class="rider-marquee-track items-baseline gap-12"></div>
@@ -436,7 +487,6 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Search + Profile Sheet -->
     <div class="mx-auto w-full max-w-4xl px-6 py-8 space-y-6">
       <div class="flex flex-col sm:flex-row gap-3">
         <input
@@ -480,10 +530,10 @@ const howWeGo = [
     </div>
   </aside>
 
-  <!-- [ ARCHIVE ] THE MIDNIGHT GARAGE TABLE (Pure Black 2D Pannable Canvas + Year Filters) -->
+  <!-- [ ARCHIVE / TABLE ] THE MIDNIGHT GARAGE TABLE -->
   <aside
     id="archive-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B] flex flex-col"
+    class="fixed inset-0 z-50 hidden bg-[#08090B] flex flex-col pt-16"
     aria-hidden="true"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10 bg-[#08090B]/95">
@@ -500,7 +550,6 @@ const howWeGo = [
       </button>
     </div>
 
-    <!-- Gatherings View -->
     <div id="archive-gatherings-view" class="hidden flex-1 overflow-y-auto p-6 sm:p-12">
       <div class="mx-auto max-w-3xl divide-y divide-white/10">
         {gatherings.map((g: any) => (
@@ -513,11 +562,7 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Pure Black 2D Pannable Canvas -->
-    <div
-      id="garage-pan-canvas"
-      class="flex-1 overflow-auto p-8 sm:p-12 cursor-grab active:cursor-grabbing"
-    >
+    <div id="garage-pan-canvas" class="flex-1 overflow-auto p-8 sm:p-12 cursor-grab active:cursor-grabbing">
       <div class="w-[1500px] sm:w-[1900px] grid grid-cols-5 sm:grid-cols-8 gap-6 items-center">
         {archiveItems.map((item, i) => (
           <button
@@ -668,13 +713,12 @@ const howWeGo = [
       return copy;
     }
 
-    function initThrottleAndTarmac() {
+    function initNightRoad() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 1. Scroll-Reactive Headlight + Throttle Waveform
+      // 1. Hero Waveform from Left Edge -> 50% Center -> Sharp 90° Turn Straight Down
       const wavePath = document.getElementById('thump-wave');
       const throttleZone = document.getElementById('throttle-zone');
-      const headlight = document.getElementById('headlight-cone');
       let phase = 0;
       let throttleEnergy = 0;
       let lastScrollY = window.scrollY;
@@ -686,10 +730,6 @@ const howWeGo = [
         const dy = Math.abs(window.scrollY - lastScrollY);
         lastScrollY = window.scrollY;
         throttleEnergy = Math.min(2.6, throttleEnergy + dy * 0.018);
-        if (headlight && !reduced) {
-          const boost = Math.min(1, 0.72 + throttleEnergy * 0.14);
-          headlight.style.opacity = String(boost);
-        }
       };
       window.addEventListener('scroll', onScrollEnergy, { passive: true });
 
@@ -714,15 +754,17 @@ const howWeGo = [
         throttleEnergy *= 0.92;
         phase += 0.085 + throttleEnergy * 0.09;
         const ampScale = 1 + throttleEnergy * 0.85;
-        let d = 'M 0 50';
-        for (let x = 0; x <= 1200; x += 15) {
-          const norm = x / 1200;
+        let d = 'M 0 55';
+        for (let x = 0; x <= 600; x += 12) {
+          const norm = x / 600;
           const envelope = Math.sin(norm * Math.PI);
-          const thump = Math.exp(-Math.pow((norm - 0.5) * 7, 2)) * Math.sin(phase * 2.2) * 26 * ampScale;
-          const ripple = Math.sin(norm * 24 - phase) * (4 + throttleEnergy * 5) * envelope;
-          const y = Math.max(4, Math.min(96, 50 + (reduced ? 0 : thump + ripple)));
+          const thump = Math.exp(-Math.pow((norm - 0.55) * 6.5, 2)) * Math.sin(phase * 2.3) * 26 * ampScale;
+          const ripple = Math.sin(norm * 18 - phase) * (4 + throttleEnergy * 5) * envelope;
+          const y = x === 600 ? 55 : Math.max(8, Math.min(100, 55 + (reduced ? 0 : thump + ripple)));
           d += ` L ${x} ${y.toFixed(1)}`;
         }
+        // Sharp 90-degree turn straight down at horizontal center (x = 600)
+        d += ' L 600 140';
         wavePath.setAttribute('d', d);
         if (!reduced) rafId = requestAnimationFrame(tickWave);
       }
@@ -741,7 +783,7 @@ const howWeGo = [
         if (title && !(title as HTMLElement).dataset.done) {
           (title as HTMLElement).dataset.done = '1';
           const split = new SplitText(title, { type: 'lines,words' });
-          gsap.from(split.words, { y: 26, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out' });
+          gsap.from(split.words, { y: 24, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out' });
         }
 
         document.querySelectorAll('.road-parallax').forEach((img) => {
@@ -880,23 +922,23 @@ const howWeGo = [
         el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.openDrawer || ''));
       });
 
-      // 3. [ MAP ] The Night Radar (Leaflet + CartoDB Dark Matter)
+      // 3. [ MAP ] Night Radar Overlay (100svh Leaflet + CartoDB Dark Matter + Floating Pills)
       const liveMapDrawer = document.getElementById('live-map-drawer');
       const closeLiveMapBtn = document.getElementById('close-live-map-btn');
+      const radarTripBtn = document.getElementById('radar-go-trip');
+      const radarTableBtn = document.getElementById('radar-go-table');
       let leafletMap: any = null;
       let leafletLayerGroup: any = null;
       let leafletModule: any = null;
-      let mapFilterMode = 'all';
 
       async function renderLeafletData() {
         if (!leafletMap || !leafletLayerGroup || !leafletModule) return;
         const L = leafletModule;
         leafletLayerGroup.clearLayers();
 
-        const filtered = rides.filter((r: any) => mapFilterMode === 'all' || r.isMajor);
-        for (const r of filtered) {
+        for (const r of rides) {
           if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
-          const isMajor = Boolean(r.isMajor);
+          const isMajor = Boolean(r.is_signature || r.isBreak);
           const color = isMajor ? '#FF4D00' : '#F4F4F2';
 
           L.polyline(
@@ -907,20 +949,20 @@ const howWeGo = [
             {
               color,
               weight: isMajor ? 2.4 : 1.1,
-              opacity: isMajor ? 0.78 : 0.3,
-              dashArray: isMajor ? undefined : '4 6',
+              opacity: isMajor ? 0.85 : 0.3,
+              className: isMajor ? 'rrk-glow-line' : '',
             }
           ).addTo(leafletLayerGroup);
 
           const marker = L.circleMarker([r.end_lat, r.end_lng], {
-            radius: isMajor ? 7 : 4.5,
+            radius: isMajor ? 6.5 : 4,
             color: '#08090B',
             weight: 1.5,
             fillColor: color,
             fillOpacity: 0.95,
           }).addTo(leafletLayerGroup);
 
-          marker.bindTooltip(`${r.ride_id} · ${r.destination}`, { direction: 'top' });
+          marker.bindTooltip(`${r.shortNum} · ${r.destination}`, { direction: 'top' });
           marker.on('click', () => openRideSheet(r.ride_id));
         }
       }
@@ -935,7 +977,7 @@ const howWeGo = [
         if (!leafletMap) {
           leafletModule = (await import('leaflet')).default;
           const L = leafletModule;
-          leafletMap = L.map('leaflet-map-canvas', { center: [10.4, 76.6], zoom: 7 });
+          leafletMap = L.map('leaflet-map-canvas', { center: [14.5, 76.6], zoom: 5, zoomControl: false });
           L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; OpenStreetMap &copy; CARTO',
             maxZoom: 18,
@@ -957,24 +999,11 @@ const howWeGo = [
       }
 
       if (closeLiveMapBtn) closeLiveMapBtn.addEventListener('click', closeLiveMap);
+      if (radarTripBtn) radarTripBtn.addEventListener('click', closeLiveMap);
+      if (radarTableBtn) radarTableBtn.addEventListener('click', openArchive);
       window.addEventListener('rrk:open-map', openLiveMap);
 
-      document.querySelectorAll('.lmap-filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          mapFilterMode = (btn as HTMLElement).dataset.lmapFilter || 'all';
-          document.querySelectorAll('.lmap-filter-btn').forEach((b) => {
-            const active = (b as HTMLElement).dataset.lmapFilter === mapFilterMode;
-            b.classList.toggle('bg-laser', active);
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('border', !active);
-            b.classList.toggle('border-white/20', !active);
-            b.classList.toggle('text-smoke', !active);
-          });
-          renderLeafletData();
-        });
-      });
-
-      // 4. [ CREW ] The Convoy (Twin-Lane Formation + Search + Profile Sheet)
+      // 4. [ CREW ] The Convoy
       const crewDrawer = document.getElementById('crew-drawer');
       const closeCrewBtn = document.getElementById('close-crew-btn');
       const laneA = document.getElementById('crew-lane-a');
@@ -1115,7 +1144,7 @@ const howWeGo = [
       if (sortSelect) sortSelect.addEventListener('change', renderRoster);
       window.addEventListener('rrk:open-crew', openCrew);
 
-      // 5. [ ARCHIVE ] The Midnight Garage Table (2D Pannable Canvas + Year Filter)
+      // 5. [ ARCHIVE / TABLE ] Midnight Garage Table
       const archiveDrawer = document.getElementById('archive-drawer');
       const closeArchiveBtn = document.getElementById('close-archive-btn');
       const garageCanvas = document.getElementById('garage-pan-canvas');
@@ -1220,10 +1249,10 @@ const howWeGo = [
       });
     }
 
-    initThrottleAndTarmac();
+    initNightRoad();
     document.addEventListener('astro:after-swap', () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
-      initThrottleAndTarmac();
+      initNightRoad();
     });
   </script>
 </BaseLayout>

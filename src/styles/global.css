@@ -67,10 +67,13 @@
   scrollbar-width: none;
 }
 
-/* Leaflet dark map polish */
+/* Leaflet dark map polish + glowing #FF4D00 polylines */
 .leaflet-container {
   background: #08090b;
   font-family: var(--font-mono);
+}
+.leaflet-overlay-pane svg path.rrk-glow-line {
+  filter: drop-shadow(0 0 6px rgba(255, 77, 0, 0.85));
 }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
