@@ -315,26 +315,35 @@ const yearStageConfig: Record<number, { scale: number; tx: string; ty: string; l
 
 const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
 
-function cleanPlaceLabel(r: any): string {
-  const dest = String(r.destination || '').trim();
-  if (!dest || dest.toLowerCase() === 'kerala' || dest.toLowerCase().startsWith('archive')) {
-    return `Ride #${r.shortNum}`;
-  }
-  return dest;
+function isUnnamedArchive(r: any): boolean {
+  const dest = String(r.destination || '').trim().toLowerCase();
+  const title = String(r.title || '').trim().toLowerCase();
+  return !dest || dest === 'kerala' || dest.startsWith('archive') || title.includes('archive #');
 }
 
 const stageData = yearsList.map((year) => {
   const list = allRides.filter((r) => r.year === year);
   const keyRide = list.find((r) => r.is_signature) || list[0];
   const cam = yearStageConfig[year] || { scale: 2.0, tx: '13%', ty: '-20%', label: 'Kerala' };
+  const others = list.filter((r) => r.ride_id !== keyRide?.ride_id);
+  const namedOthers = others.filter((r) => !isUnnamedArchive(r));
+  const unnamedOthers = others.filter((r) => isUnnamedArchive(r));
+
   return {
     year,
     cam,
     keyRide,
+    namedOthers: namedOthers.map((r) => ({
+      ride_id: r.ride_id,
+      destination: r.destination || r.title,
+      shortMonthYear: r.shortMonthYear,
+    })),
+    unnamedCount: unnamedOthers.length,
+    firstUnnamedId: unnamedOthers[0]?.ride_id || '',
     rides: list.map((r) => ({
       ride_id: r.ride_id,
       shortNum: r.shortNum,
-      destination: cleanPlaceLabel(r),
+      destination: isUnnamedArchive(r) ? `Ride #${r.shortNum}` : r.destination || r.title,
       shortMonthYear: r.shortMonthYear,
       is_signature: Boolean(r.is_signature),
       svgX: r.svgX,
@@ -514,38 +523,37 @@ const howWeGo = [
         </h2>
       </div>
 
-      <!-- Active Year Monthly Spots Strip (Clean borderless inline typography) -->
+      <!-- Compact Floating Callout Beside Active Map Point (Replaces Pinned Bottom Card) -->
       <div
-        id="stage-spots-strip"
-        class="hidden absolute bottom-52 sm:bottom-60 left-5 right-10 sm:left-10 sm:right-14 z-20 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 max-w-3xl"
-      ></div>
-
-      <!-- Step C: Clean Full-Bleed Highlight Card with Taller Top Gradient Fade -->
-      <article
-        id="stage-highlight-card"
-        class="hidden absolute inset-x-0 bottom-0 h-48 sm:h-56 z-20 overflow-hidden cursor-pointer group select-none"
+        id="map-callout"
+        class="hidden absolute top-[44%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
       >
-        <img
-          id="shc-img"
-          src={defaultRide?.coverPhoto}
-          alt={defaultRide?.title}
-          class="h-full w-full object-cover brightness-[0.55] group-hover:brightness-[0.72] group-hover:scale-105 transition-all duration-700"
-        />
-        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#08090B] via-[#08090B]/40 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/30 to-transparent"></div>
-        <div class="absolute inset-x-0 bottom-0 px-5 sm:px-10 pb-5 sm:pb-7 flex items-end justify-between gap-4">
-          <div>
-            <div id="shc-meta" class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1"></div>
-            <h3 id="shc-title" class="font-display text-xl sm:text-3xl font-extrabold tracking-[-0.03em] text-chalk"></h3>
+        <div
+          id="callout-key-trigger"
+          class="flex items-center gap-3.5 cursor-pointer group"
+        >
+          <img
+            id="callout-img"
+            src={defaultRide?.coverPhoto}
+            alt={defaultRide?.title}
+            class="w-20 h-14 sm:w-24 sm:h-16 object-cover rounded-sm brightness-90 group-hover:brightness-110 transition-all shrink-0"
+          />
+          <div class="min-w-0">
+            <div id="callout-meta" class="font-mono text-[10px] uppercase tracking-[0.2em] text-laser"></div>
+            <h3 id="callout-title" class="font-display text-lg sm:text-2xl font-extrabold tracking-[-0.02em] text-chalk group-hover:text-laser transition-colors leading-tight"></h3>
           </div>
-          <span id="shc-km" class="font-mono text-[11px] text-chalk/80 shrink-0"></span>
         </div>
-      </article>
+
+        <div
+          id="callout-others"
+          class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-[11px] text-smoke leading-relaxed"
+        ></div>
+      </div>
 
       <!-- Step D: Dotted Ahead Callout -->
       <div
         id="stage-ahead-banner"
-        class="hidden absolute bottom-10 inset-x-0 z-20 flex justify-center px-6"
+        class="hidden absolute bottom-12 inset-x-0 z-20 flex justify-center px-6"
       >
         <a
           href="#pit-stop"
@@ -967,12 +975,12 @@ const howWeGo = [
       const aheadArc = document.getElementById('svg-ahead-arc');
       const kickerEl = document.getElementById('stage-kicker');
       const headlineEl = document.getElementById('stage-headline');
-      const spotsStrip = document.getElementById('stage-spots-strip');
-      const highlightCard = document.getElementById('stage-highlight-card');
-      const shcImg = document.getElementById('shc-img') as HTMLImageElement | null;
-      const shcMeta = document.getElementById('shc-meta');
-      const shcTitle = document.getElementById('shc-title');
-      const shcKm = document.getElementById('shc-km');
+      const mapCallout = document.getElementById('map-callout');
+      const calloutKeyTrigger = document.getElementById('callout-key-trigger');
+      const calloutImg = document.getElementById('callout-img') as HTMLImageElement | null;
+      const calloutMeta = document.getElementById('callout-meta');
+      const calloutTitle = document.getElementById('callout-title');
+      const calloutOthers = document.getElementById('callout-others');
       const aheadBanner = document.getElementById('stage-ahead-banner');
       let currentStep = '';
 
@@ -987,8 +995,7 @@ const howWeGo = [
           if (aheadArc) aheadArc.style.opacity = '0';
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
           if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
-          if (spotsStrip) spotsStrip.classList.add('hidden');
-          if (highlightCard) highlightCard.classList.add('hidden');
+          if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.add('hidden');
           return;
         }
@@ -1000,8 +1007,7 @@ const howWeGo = [
           if (aheadArc) aheadArc.style.opacity = '1';
           if (kickerEl) kickerEl.textContent = 'AHEAD · TVM HOME BEACON';
           if (headlineEl) headlineEl.textContent = 'Next road opens soon.';
-          if (spotsStrip) spotsStrip.classList.add('hidden');
-          if (highlightCard) highlightCard.classList.add('hidden');
+          if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.remove('hidden');
           return;
         }
@@ -1028,12 +1034,14 @@ const howWeGo = [
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
 
-        // Draw glowing #FF4D00 arcs & dots radiating from TVM
+        // Draw curved glowing #FF4D00 arcs & dots radiating from TVM
         if (activeLayer) {
           activeLayer.innerHTML = data.rides
             .map((r: any) => {
-              const mx = Math.round((tvm.x + r.svgX) / 2 + 18);
-              const my = Math.round((tvm.y + r.svgY) / 2 - 18);
+              const dx = r.svgX - tvm.x;
+              const dy = r.svgY - tvm.y;
+              const mx = Math.round((tvm.x + r.svgX) / 2 - dy * 0.14);
+              const my = Math.round((tvm.y + r.svgY) / 2 + dx * 0.14);
               return `
                 <path d="M ${tvm.x} ${tvm.y} Q ${mx} ${my} ${r.svgX} ${r.svgY}" fill="none" stroke="#FF4D00" stroke-width="2" opacity="0.85" />
                 <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6' : '4'}" fill="#FF4D00" data-stage-dot="${r.ride_id}" class="cursor-pointer" />
@@ -1046,40 +1054,41 @@ const howWeGo = [
           });
         }
 
-        // Render clean borderless inline typography separated by muted dots
-        if (spotsStrip) {
-          spotsStrip.classList.remove('hidden');
-          spotsStrip.innerHTML = data.rides
-            .map(
-              (r: any, idx: number) => `
-              ${idx > 0 ? '<span class="text-smoke/40 font-mono text-xs select-none">·</span>' : ''}
-              <button type="button" data-stage-pill="${r.ride_id}" class="font-mono text-[11px] sm:text-xs text-chalk/85 hover:text-laser transition-colors cursor-pointer">
-                ${r.destination} <span class="text-smoke/70">(${r.shortMonthYear})</span>
-              </button>`
-            )
-            .join('');
-          spotsStrip.querySelectorAll('[data-stage-pill]').forEach((btn) => {
-            btn.addEventListener('click', () => openRideSheet((btn as HTMLElement).dataset.stagePill || ''));
-          });
-        }
-
-        // Settle on one clean full-bleed highlight card for the year
-        if (highlightCard && data.keyRide) {
-          highlightCard.classList.remove('hidden');
-          highlightCard.dataset.activeRideId = data.keyRide.ride_id;
-          if (shcImg) {
-            shcImg.src = data.keyRide.coverPhoto;
-            shcImg.alt = data.keyRide.title;
+        // Compact floating callout beside the active map point
+        if (mapCallout && data.keyRide) {
+          mapCallout.classList.remove('hidden');
+          if (calloutKeyTrigger) calloutKeyTrigger.dataset.activeRideId = data.keyRide.ride_id;
+          if (calloutImg) {
+            calloutImg.src = data.keyRide.coverPhoto;
+            calloutImg.alt = data.keyRide.title;
           }
-          if (shcMeta) shcMeta.textContent = `${data.keyRide.shortNum} · ${data.keyRide.speciality}`;
-          if (shcTitle) shcTitle.textContent = data.keyRide.title;
-          if (shcKm) shcKm.textContent = data.keyRide.distance_km ? `${data.keyRide.distance_km} km` : data.keyRide.shortMonthYear;
+          if (calloutMeta) {
+            calloutMeta.textContent = `${data.year} · ${data.keyRide.shortMonthYear}`;
+          }
+          if (calloutTitle) {
+            calloutTitle.textContent = data.keyRide.destination || data.keyRide.title;
+          }
+          if (calloutOthers) {
+            const parts: string[] = (data.namedOthers || []).map(
+              (r: any) =>
+                `<button type="button" data-callout-ride="${r.ride_id}" class="hover:text-laser transition-colors cursor-pointer">${r.destination}</button>`
+            );
+            if (data.unnamedCount > 0 && data.firstUnnamedId) {
+              parts.push(
+                `<button type="button" data-callout-ride="${data.firstUnnamedId}" class="text-smoke/65 hover:text-laser transition-colors cursor-pointer">+ ${data.unnamedCount} archive ${data.unnamedCount === 1 ? 'ride' : 'rides'}</button>`
+              );
+            }
+            calloutOthers.innerHTML = parts.join('<span class="text-smoke/40 select-none">·</span>');
+            calloutOthers.querySelectorAll('[data-callout-ride]').forEach((btn) => {
+              btn.addEventListener('click', () => openRideSheet((btn as HTMLElement).dataset.calloutRide || ''));
+            });
+          }
         }
       }
 
-      if (highlightCard) {
-        highlightCard.addEventListener('click', () => {
-          const id = highlightCard.dataset.activeRideId;
+      if (calloutKeyTrigger) {
+        calloutKeyTrigger.addEventListener('click', () => {
+          const id = calloutKeyTrigger.dataset.activeRideId;
           if (id) openRideSheet(id);
         });
       }
