@@ -30,7 +30,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes riderMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.rider-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: riderMarquee 48s linear infinite;
+}
+
+.rider-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rider-marquee-track {
+    animation: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
