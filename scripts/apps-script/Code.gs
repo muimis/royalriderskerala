@@ -1,39 +1,32 @@
 /**
- * Royal Riders Kerala — Google Apps Script (`Master_Routes` + `Submissions`)
+ * Royal Riders Kerala — Google Apps Script
  *
- * 1. `Submissions` tab (8-field Tally Rider Form):
- *    - Deduplicates by Email / Rider ID.
- *    - On approval (`status = Approved`), assigns permanent `RRK-XXXX` ID,
- *      generates a single-use `edit_token` (no expiry timer), and emails the rider.
- *    - On single-use edit (`doPost`), immediately invalidates `edit_token` and
- *      routes the update back to `Pending` for admin review.
- * 2. `Master_Routes` tab (Admin Ride Log):
- *    - Uses `Maps.newDirectionFinder()` to auto-calculate `Distance KM`, `Duration`,
- *      and `Start/End` lat-lng coordinates when Origin & Destination are entered.
- *    - `album_url` is optional and blank-safe.
+ * Tabs:
+ *   - `Submissions`    (Tally 8-field intake, default Pending)
+ *   - `Master_Riders`  (Sanitized public mirror — NEVER includes email, blood_group, phone, edit_token)
+ *   - `Corrections`    (Single-use edit requests routed as Pending)
+ *   - `Master_Routes`  (Admin Ride Log with Maps.newDirectionFinder() auto-km & coordinates)
  */
 
 const TABS = {
   ROUTES: 'Master_Routes',
   SUBMISSIONS: 'Submissions',
+  MASTER_RIDERS: 'Master_Riders',
+  CORRECTIONS: 'Corrections',
 };
 
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('RRK Automation')
     .addItem('1. Add Admin Columns to Submissions', 'ensureAdminColumnsOnSubmissions')
-    .addItem('2. Enable Auto-Triggers (Email & Maps)', 'installTriggers')
+    .addItem('2. Enable Auto-Triggers (Email, Maps & 6h Publish)', 'installTriggers')
     .addSeparator()
-    .addItem('Approve Selected Riders & Send IDs', 'processAllApprovals')
+    .addItem('Approve Selected Riders & Sync Master_Riders', 'processAllApprovals')
     .addItem('Recalculate Selected Route KM', 'recalculateSelectedRoute')
     .addItem('Publish Website Now', 'triggerSiteRebuild')
     .addToUi();
 }
 
-/**
- * Triggers an immediate Cloudflare Pages rebuild from Google Sheets.
- * Prompts once for your Cloudflare Deploy Hook URL and saves it in Script Properties.
- */
 function triggerSiteRebuild() {
   const props = PropertiesService.getScriptProperties();
   let hookUrl = props.getProperty('CF_DEPLOY_HOOK') || '';
@@ -43,13 +36,13 @@ function triggerSiteRebuild() {
     const ui = SpreadsheetApp.getUi();
     const res = ui.prompt(
       'Cloudflare Deploy Hook',
-      'Paste the full URL from Cloudflare (starts with https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...):',
+      'Paste the full URL from Cloudflare (https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/...):',
       ui.ButtonSet.OK_CANCEL
     );
     if (res.getSelectedButton() !== ui.Button.OK) return;
     hookUrl = res.getResponseText().trim();
     if (!hookUrl.startsWith('https://api.cloudflare.com/')) {
-      ui.alert('Invalid URL. Copy the full https://api.cloudflare.com/... Deploy Hook URL from Cloudflare Pages → Settings → Builds & deployments → Deploy hooks.');
+      ui.alert('Invalid URL. Must start with https://api.cloudflare.com/');
       return;
     }
     props.setProperty('CF_DEPLOY_HOOK', hookUrl);
@@ -59,10 +52,6 @@ function triggerSiteRebuild() {
   SpreadsheetApp.getUi().alert('Rebuild triggered! Your live site will update in ~30 seconds.');
 }
 
-/**
- * Installs an authorized onEdit trigger so Maps, DriveApp, and MailApp
- * run automatically whenever a row is edited.
- */
 function installTriggers() {
   const ss = SpreadsheetApp.getActive();
   ScriptApp.getProjectTriggers().forEach((t) => {
@@ -71,21 +60,25 @@ function installTriggers() {
       ScriptApp.deleteTrigger(t);
     }
   });
-  ScriptApp.newTrigger('handleInstallableEdit')
-    .forSpreadsheet(ss)
-    .onEdit()
-    .create();
-  ScriptApp.newTrigger('autoPublishIfConfigured')
-    .timeBased()
-    .everyHours(6)
-    .create();
-  SpreadsheetApp.getUi().alert('Auto-triggers enabled! Maps, Drive photo archive, Email, and 6-hour auto-publish are active.');
+  ScriptApp.newTrigger('handleInstallableEdit').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('autoPublishIfConfigured').timeBased().everyHours(6).create();
+  SpreadsheetApp.getUi().alert('Auto-triggers enabled!');
 }
 
 function autoPublishIfConfigured() {
-  const hookUrl = PropertiesService.getScriptProperties().getProperty('CF_DEPLOY_HOOK');
-  if (hookUrl) {
+  const hookUrl = PropertiesService.getScriptProperties().getProperty('CF_DEPLOY_HOOK') || '';
+  if (hookUrl.startsWith('https://api.cloudflare.com/')) {
     UrlFetchApp.fetch(hookUrl, { method: 'post' });
+  }
+}
+
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  const row = e.range.getRow();
+  if (row <= 1) return;
+  if (sheet.getName() === TABS.SUBMISSIONS) {
+    handleSubmissionApproval(sheet, row, false);
   }
 }
 
@@ -102,39 +95,6 @@ function handleInstallableEdit(e) {
   }
 }
 
-/**
- * Safely appends Admin-only columns (`Status`, `Rider ID`, `edit_token`)
- * to the right of Tally's columns in `Submissions` without disturbing Tally's headers.
- */
-function ensureAdminColumnsOnSubmissions() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(TABS.SUBMISSIONS);
-  if (!sheet) return;
-  const cols = getHeaderMap(sheet);
-  const needed = ['Status', 'Rider ID', 'edit_token'];
-  needed.forEach((name) => {
-    const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    if (!cols[key]) {
-      const nextCol = sheet.getLastColumn() + 1;
-      sheet.getRange(1, nextCol).setValue(name).setFontWeight('bold');
-    }
-  });
-  SpreadsheetApp.getUi().alert('Admin columns (Status, Rider ID, edit_token) are ready on Submissions!');
-}
-
-function onEdit(e) {
-  if (!e || !e.range) return;
-  const sheet = e.range.getSheet();
-  const row = e.range.getRow();
-  if (row <= 1) return;
-
-  // Simple onEdit only runs permission-free ID assignment;
-  // installable trigger (handleInstallableEdit) handles Maps, DriveApp & MailApp.
-  if (sheet.getName() === TABS.SUBMISSIONS) {
-    handleSubmissionApproval(sheet, row, false);
-  }
-}
-
 function getHeaderMap(sheet) {
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   const map = {};
@@ -146,7 +106,8 @@ function getHeaderMap(sheet) {
 }
 
 /**
- * Auto-calculates Distance KM, Duration, and Start/End Lat-Lng using built-in Maps.
+ * Strictly calculates Origin -> Destination (+ optional Waypoints & Round Trip)
+ * on Master_Routes using Google's built-in Maps.newDirectionFinder().
  */
 function calculateRouteRow(sheet, row) {
   const cols = getHeaderMap(sheet);
@@ -208,20 +169,6 @@ function recalculateSelectedRoute() {
   }
 }
 
-function archivePhotoToDrive(photoUrl, riderId) {
-  try {
-    const folderName = 'RRK_Rider_Photos';
-    const folders = DriveApp.getFoldersByName(folderName);
-    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
-    const blob = UrlFetchApp.fetch(photoUrl).getBlob();
-    const file = folder.createFile(blob).setName(`${riderId}.jpg`);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return `https://lh3.googleusercontent.com/d/${file.getId()}`;
-  } catch (err) {
-    return '';
-  }
-}
-
 function generateToken() {
   return Utilities.getUuid().replace(/-/g, '').slice(0, 16).toUpperCase();
 }
@@ -238,10 +185,6 @@ function getNextRiderId(sheet, cols) {
   return `RRK-${String(maxNum + 1).padStart(4, '0')}`;
 }
 
-/**
- * Assigns permanent RRK-XXXX ID + single-use edit_token (no expiry) on approval,
- * deduplicates by email, and emails the rider their ID + edit link.
- */
 function handleSubmissionApproval(sheet, row, allowExternalServices) {
   const cols = getHeaderMap(sheet);
   if (!cols.status || !cols.rider_id) return;
@@ -252,11 +195,9 @@ function handleSubmissionApproval(sheet, row, allowExternalServices) {
   let riderId = String(sheet.getRange(row, cols.rider_id).getValue() || '').trim();
   const email = cols.email ? String(sheet.getRange(row, cols.email).getValue() || '').trim().toLowerCase() : '';
 
-  // Deduplicate by email if already assigned an RRK-XXXX ID
   if (!riderId && email) {
-    const lastRow = sheet.getLastRow();
     const data = sheet.getDataRange().getValues();
-    for (let r = 1; r < lastRow; r++) {
+    for (let r = 1; r < data.length; r++) {
       if (r + 1 === row) continue;
       const rowEmail = String(data[r][cols.email - 1] || '').trim().toLowerCase();
       const rowId = String(data[r][cols.rider_id - 1] || '').trim();
@@ -272,14 +213,6 @@ function handleSubmissionApproval(sheet, row, allowExternalServices) {
   }
   sheet.getRange(row, cols.rider_id).setValue(riderId);
 
-  if (allowExternalServices && cols.best_1_photo) {
-    const photoUrl = String(sheet.getRange(row, cols.best_1_photo).getValue() || '').trim();
-    if (photoUrl && photoUrl.indexOf('tally.so') !== -1) {
-      const driveUrl = archivePhotoToDrive(photoUrl, riderId);
-      if (driveUrl) sheet.getRange(row, cols.best_1_photo).setValue(driveUrl);
-    }
-  }
-
   let token = cols.edit_token ? String(sheet.getRange(row, cols.edit_token).getValue() || '').trim() : '';
   if (cols.edit_token && !token) {
     token = generateToken();
@@ -290,18 +223,60 @@ function handleSubmissionApproval(sheet, row, allowExternalServices) {
       const editUrl = `https://tally.so/r/0VLxEA?rider_id=${encodeURIComponent(riderId)}&edit_token=${encodeURIComponent(token)}`;
       MailApp.sendEmail({
         to: email,
-        subject: `Welcome to Royal Riders Kerala — Your Rider ID: ${riderId}`,
+        subject: `Royal Riders Kerala — Permanent Rider ID: ${riderId}`,
         body:
           `Hi ${name},\n\n` +
           `Your Royal Riders Kerala profile is approved!\n` +
           `Permanent Rider ID: ${riderId}\n\n` +
-          `If you ever need to update your bike, photo, or memory, use this single-use edit link (no expiry):\n` +
+          `Single-use edit link (no expiry — invalidated immediately once used):\n` +
           `${editUrl}\n\n` +
-          `Once used, the link is invalidated immediately and your update goes to admin review.\n\n` +
           `To ride for fun,\nRoyal Riders Kerala`,
       });
     }
   }
+
+  syncSanitizedMasterRiders();
+}
+
+/**
+ * Mirrors ONLY sanitized public columns of Approved riders into `Master_Riders`.
+ * Never copies email, blood_group, phone, or edit_token.
+ */
+function syncSanitizedMasterRiders() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const subs = ss.getSheetByName(TABS.SUBMISSIONS);
+  if (!subs) return;
+
+  const cols = getHeaderMap(subs);
+  const data = subs.getDataRange().getValues();
+  const publicHeaders = ['Rider ID', 'Status', 'Full Name / Road Alias', 'City / Starting Chapter', 'First Ride Year', 'Rides Attended', 'Machine(s) You Ride', 'Best 1 Photo', 'One-Line Memory'];
+  const publicRows = [];
+
+  for (let r = 1; r < data.length; r++) {
+    const status = String(data[r][cols.status - 1] || '').trim();
+    const riderId = String(data[r][cols.rider_id - 1] || '').trim();
+    if (status.toLowerCase() === 'approved' && riderId) {
+      publicRows.push([
+        riderId,
+        'Approved',
+        cols.full_name_road_alias ? data[r][cols.full_name_road_alias - 1] : '',
+        cols.city_starting_chapter ? data[r][cols.city_starting_chapter - 1] : '',
+        cols.first_ride_year ? data[r][cols.first_ride_year - 1] : '',
+        cols.rides_attended ? data[r][cols.rides_attended - 1] : '',
+        cols.machine_s_you_ride ? data[r][cols.machine_s_you_ride - 1] : '',
+        cols.best_1_photo ? data[r][cols.best_1_photo - 1] : '',
+        cols.one_line_memory ? data[r][cols.one_line_memory - 1] : '',
+      ]);
+    }
+  }
+
+  let master = ss.getSheetByName(TABS.MASTER_RIDERS) || ss.insertSheet(TABS.MASTER_RIDERS);
+  master.clear();
+  master.getRange(1, 1, 1, publicHeaders.length).setValues([publicHeaders]).setFontWeight('bold');
+  if (publicRows.length > 0) {
+    master.getRange(2, 1, publicRows.length, publicHeaders.length).setValues(publicRows);
+  }
+  master.setFrozenRows(1);
 }
 
 function processAllApprovals() {
@@ -313,8 +288,8 @@ function processAllApprovals() {
 }
 
 /**
- * Webhook for single-use edit submissions (`type=rider_edit`).
- * Immediately invalidates `edit_token` and marks row `Pending` for admin review.
+ * Single-use edit webhook: validates rider_id + edit_token, immediately invalidates token,
+ * and logs correction into `Corrections` tab as `Pending`.
  */
 function doPost(e) {
   const payload = JSON.parse(e.postData.contents || '{}');
@@ -322,21 +297,22 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
   }
 
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS.SUBMISSIONS);
-  const cols = getHeaderMap(sheet);
-  const data = sheet.getDataRange().getValues();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const subs = ss.getSheetByName(TABS.SUBMISSIONS);
+  const cols = getHeaderMap(subs);
+  const data = subs.getDataRange().getValues();
 
   for (let r = 1; r < data.length; r++) {
     const id = String(data[r][cols.rider_id - 1] || '').trim();
     const token = String(data[r][cols.edit_token - 1] || '').trim();
     if (id === payload.rider_id && token && token === payload.edit_token) {
-      // Immediately invalidate single-use token and reset status to Pending
-      sheet.getRange(r + 1, cols.edit_token).setValue('');
-      sheet.getRange(r + 1, cols.status).setValue('Pending');
-      if (payload.bike && cols.machine_s_you_ride) sheet.getRange(r + 1, cols.machine_s_you_ride).setValue(payload.bike);
-      if (payload.city && cols.city_starting_chapter) sheet.getRange(r + 1, cols.city_starting_chapter).setValue(payload.city);
-      if (payload.memory && cols.one_line_memory) sheet.getRange(r + 1, cols.one_line_memory).setValue(payload.memory);
-      if (payload.photo && cols.best_1_photo) sheet.getRange(r + 1, cols.best_1_photo).setValue(payload.photo);
+      subs.getRange(r + 1, cols.edit_token).setValue('');
+      let corr = ss.getSheetByName(TABS.CORRECTIONS);
+      if (!corr) {
+        corr = ss.insertSheet(TABS.CORRECTIONS);
+        corr.appendRow(['Timestamp', 'Rider ID', 'Status', 'Changes JSON']);
+      }
+      corr.appendRow([new Date(), id, 'Pending', JSON.stringify(payload)]);
       return ContentService.createTextOutput(JSON.stringify({ ok: true, status: 'Pending' })).setMimeType(ContentService.MimeType.JSON);
     }
   }
@@ -344,43 +320,16 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid or already used token' })).setMimeType(ContentService.MimeType.JSON);
 }
 
-/**
- * Creates `Master_Routes` and `Submissions` tabs with exact column headers for Tally.
- */
-function setupMasterAndSubmissions() {
+function ensureAdminColumnsOnSubmissions() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-  const routeHeaders = [
-    'Ride ID', 'Status', 'Ride Name', 'Date', 'Origin', 'Destination',
-    'Waypoints', 'Round Trip', 'Distance KM', 'Duration',
-    'Start Lat', 'Start Lng', 'End Lat', 'End Lng',
-    'Terrain', 'Notes', 'album_url', 'youtube_url',
-  ];
-  let routes = ss.getSheetByName(TABS.ROUTES) || ss.insertSheet(TABS.ROUTES);
-  if (routes.getLastRow() === 0) {
-    routes.getRange(1, 1, 1, routeHeaders.length).setValues([routeHeaders]).setFontWeight('bold');
-    routes.getRange(2, 1, 1, routeHeaders.length).setValues([
-      ['RIDE-001', 'Approved', 'Inaugural Ascent — Technopark to Ponmudi', '2012-12-23', 'Technopark, Thiruvananthapuram', 'Ponmudi', 'Nedumangad, Kallar', true, 118, '3h 30m', 8.5581, 76.8816, 8.7599, 77.1170, 'Ghats', 'Inaugural club ride.', '', ''],
-    ]);
-    routes.getRange(2, 8, 1, 1).insertCheckboxes();
-    routes.setFrozenRows(1);
-  }
-
-  const subHeaders = [
-    'Full Name / Road Alias', 'City / Starting Chapter', 'First Ride Year',
-    'Rides Attended', 'Other / Not listed', 'Machine(s) You Ride',
-    'Best 1 Photo', 'One-Line Memory', 'Blood Group', 'Phone Number',
-    'Email', 'Public Display Consent', 'Status', 'Rider ID', 'edit_token',
-  ];
-  let subs = ss.getSheetByName(TABS.SUBMISSIONS) || ss.insertSheet(TABS.SUBMISSIONS);
-  if (subs.getLastRow() === 0) {
-    subs.getRange(1, 1, 1, subHeaders.length).setValues([subHeaders]).setFontWeight('bold');
-    subs.getRange(2, 1, 1, subHeaders.length).setValues([
-      ['Binu Mohan', 'Thiruvananthapuram', '2012', 'RIDE-001', '', 'Royal Enfield Classic 500', '', 'Co-conceived RRK in Nov 2012.', '', '', '', true, 'Approved', 'RRK-0001', ''],
-    ]);
-    subs.getRange(2, 12, 1, 1).insertCheckboxes();
-    subs.setFrozenRows(1);
-  }
-
-  SpreadsheetApp.getUi().alert('Master_Routes & Submissions tabs initialized!');
+  const sheet = ss.getSheetByName(TABS.SUBMISSIONS);
+  if (!sheet) return;
+  const cols = getHeaderMap(sheet);
+  ['Status', 'Rider ID', 'edit_token'].forEach((name) => {
+    const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if (!cols[key]) {
+      sheet.getRange(1, sheet.getLastColumn() + 1).setValue(name).setFontWeight('bold');
+    }
+  });
+  SpreadsheetApp.getUi().alert('Admin columns ready on Submissions!');
 }

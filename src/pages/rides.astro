@@ -9,23 +9,48 @@ const rides = clubData.rides;
 ---
 
 <BaseLayout title={`Our Rides — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-5 pt-28 pb-12 sm:px-8">
-    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">
-      Already-Logged Club Rides · Duplicate Check
-    </span>
-    <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight mt-2 text-ivory">
-      Our Rides
-    </h1>
-    <p class="mt-3 max-w-2xl text-base text-ash leading-relaxed">
-      Every approved and upcoming ride on the books. Riders and admins can check this list before logging a new route.
-    </p>
+  <section class="mx-auto max-w-6xl px-5 pt-28 pb-10 sm:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">
+          {clubData.stats.totalRides} Rides · {clubData.stats.totalClubKm.toLocaleString()} KM Logged
+        </span>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight mt-2 text-ivory">
+          Our Rides
+        </h1>
+        <p class="mt-3 max-w-2xl text-base text-ash leading-relaxed">
+          Every Sunday run, overnighter, and high-range expedition on the books.
+        </p>
+      </div>
+
+      <!-- All Rides / Signature Filter Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          data-ride-filter="all"
+          class="ride-filter-btn rounded-full bg-signal px-5 py-2 text-xs font-semibold text-white cursor-pointer"
+        >
+          All Rides ({rides.length})
+        </button>
+        <button
+          type="button"
+          data-ride-filter="signature"
+          class="ride-filter-btn rounded-full bg-charcoal px-5 py-2 text-xs font-semibold text-ash hover:text-ivory cursor-pointer"
+        >
+          Signature ({rides.filter((r) => r.is_signature).length})
+        </button>
+      </div>
+    </div>
   </section>
 
   <!-- Visual Ride Stories -->
   <section class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {rides.map((ride) => (
-        <article class="group flex flex-col justify-between space-y-4">
+        <article
+          data-signature={String(Boolean(ride.is_signature))}
+          class="ride-story-card group flex flex-col justify-between space-y-4"
+        >
           <a href={`/rides/${ride.ride_id}`} class="block space-y-3">
             <div class="aspect-[4/3] overflow-hidden rounded-xl bg-charcoal relative">
               <Image
@@ -87,4 +112,32 @@ const rides = clubData.rides;
 
   <!-- Interactive Ridden-Places Map -->
   <RiddenMap />
+
+  <script>
+    function initRidesFilter() {
+      const btns = document.querySelectorAll('.ride-filter-btn');
+      const cards = document.querySelectorAll('.ride-story-card');
+      btns.forEach((btn) => {
+        if ((btn as HTMLElement).dataset.bound === '1') return;
+        (btn as HTMLElement).dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const mode = (btn as HTMLElement).dataset.rideFilter || 'all';
+          btns.forEach((b) => {
+            const active = (b as HTMLElement).dataset.rideFilter === mode;
+            b.classList.toggle('bg-signal', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-charcoal', !active);
+            b.classList.toggle('text-ash', !active);
+          });
+          cards.forEach((c) => {
+            const el = c as HTMLElement;
+            const show = mode === 'all' || el.dataset.signature === 'true';
+            el.classList.toggle('hidden', !show);
+          });
+        });
+      });
+    }
+    initRidesFilter();
+    document.addEventListener('astro:after-swap', initRidesFilter);
+  </script>
 </BaseLayout>

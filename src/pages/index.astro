@@ -7,9 +7,10 @@ import clubData from '../data/club-data.json';
 
 const { stats, config, rides } = clubData;
 const nextRide = rides.find((r) => r.status.toLowerCase() === 'upcoming');
-const featuredRides = rides
-  .filter((r) => r.status.toLowerCase() === 'approved')
-  .slice(0, 3);
+const featuredRides = [
+  ...rides.filter((r) => r.status === 'Approved' && r.is_signature),
+  ...rides.filter((r) => r.status === 'Approved' && !r.is_signature),
+].slice(0, 3);
 ---
 
 <BaseLayout>
@@ -49,9 +50,7 @@ const featuredRides = rides
           Explore Rides
         </a>
         <a
-          href={config.forms.joinTallyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/join"
           class="rounded-full border border-white/30 bg-obsidian/40 backdrop-blur-sm px-7 py-3.5 text-sm font-semibold text-ivory hover:bg-white/10 transition-colors"
         >
           Join Us

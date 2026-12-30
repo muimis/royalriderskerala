@@ -1,26 +1,23 @@
 {
-  "generatedAt": "2026-12-29T16:15:23.391Z",
+  "generatedAt": "2026-12-30T06:26:44.388Z",
   "source": "google-sheets",
+  "sample": false,
   "config": {
     "name": "Royal Riders Kerala",
     "shortName": "RRK",
     "domain": "royalriderskerala.com",
     "googleSheetId": "1IZ-g8ouOO7Ag8uON9KiFKqhc1W1VOFuJSfVf85l6lHc",
-    "foundingDate": "2012-12-23",
-    "inauguralRideDate": "2012-12-23",
+    "founded_date": "2012-12-23",
     "motto": "To ride for fun.",
     "ethos": "People are more important than the machine.",
-    "description": "An apolitical, secular community of Royal Enfield enthusiasts and nature explorers riding across Kerala, the Western Ghats, and the Himalayas since December 2012.",
+    "description": "An apolitical, secular community of Royal Enfield riders across Kerala. Riding together—never racing—since December 2012.",
     "originHub": {
-      "name": "Manaveeyam Road, Thiruvananthapuram",
+      "name": "Thiruvananthapuram, Kerala",
       "lat": 8.5112,
       "lng": 76.9535
     },
-    "forms": {
-      "joinTallyUrl": "https://tally.so/r/6DR7dN",
-      "editRequestTallyUrl": "https://tally.so/r/0VLxEA",
-      "rideLogTallyUrl": "https://tally.so/r/VpV0Z6"
-    },
+    "intake_form_url": "https://tally.so/r/6DR7dN",
+    "edit_form_url": "https://tally.so/r/0VLxEA",
     "socials": {
       "youtube": "https://www.youtube.com/@royalriderskerala",
       "instagram": "https://www.instagram.com/royalriderskerala/",
@@ -38,14 +35,17 @@
     },
     "totalClubKm": 118,
     "totalRides": 1,
+    "signatureRidesCount": 0,
     "upcomingRidesCount": 0,
     "uniquePlaces": 3,
-    "approvedRidersCount": 0
+    "approvedRidersCount": 0,
+    "timelineSpan": "2012–2026"
   },
   "rides": [
     {
       "ride_id": "RIDE-001",
       "status": "Approved",
+      "is_signature": false,
       "title": "Inaugural Ascent — Technopark to Ponmudi",
       "date": "2012-12-23",
       "origin": "Technopark, Thiruvananthapuram",
@@ -70,6 +70,7 @@
       "album_url": "",
       "youtube_id": "",
       "youtube_url": "",
+      "social_url": "",
       "attendees": [],
       "rider_count": 0
     }

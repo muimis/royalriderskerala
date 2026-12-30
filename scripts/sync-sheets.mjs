@@ -1,29 +1,28 @@
 /**
  * Build-time Google Sheets -> Static JSON sync for Royal Riders Kerala.
  *
- * Fetches:
- *   - `Master_Routes` (Club rides; Approved + Upcoming)
- *   - `Submissions`   (Rider profiles; Approved + Public Display Consent = TRUE)
- *   - `Partners`      (Optional; hidden automatically when empty or missing)
- *
- * Strictly strips `email`, `edit_token`, `phone`, and any `Pending` rows.
+ * - Reads `src/data/club.config.json` (plus optional `GOOGLE_SHEET_ID` env var).
+ * - Pulls ONLY `Approved` / `Upcoming` rows from `Master_Routes`, `Master_Riders` / `Submissions`, and optional `Partners`.
+ * - Strips all private fields (`email`, `blood_group`, `phone`, `emergency_contact`, `edit_token`).
+ * - Validates output with Zod and runs a strict build-time privacy assertion (fails build on any leak).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { z } from 'zod';
 
 const ROOT = process.cwd();
-const CONFIG_PATH = path.join(ROOT, 'club.config.json');
+const CONFIG_PATH = path.join(ROOT, 'src', 'data', 'club.config.json');
 const SEED_PATH = path.join(ROOT, 'src', 'data', 'seed.json');
 const OUT_PATH = path.join(ROOT, 'src', 'data', 'club-data.json');
 
 const PRIVATE_FIELDS = new Set([
   'email',
-  'edit_token',
+  'blood_group',
   'phone',
   'phone_number',
   'emergency_contact',
-  'blood_group',
+  'edit_token',
   'whatsapp',
   'admin_notes',
 ]);
@@ -124,8 +123,8 @@ function extractYouTubeId(url) {
   return m ? m[1] : '';
 }
 
-function computeClubAge(foundingDateStr) {
-  const start = new Date(foundingDateStr);
+function computeClubAge(foundedDateStr) {
+  const start = new Date(foundedDateStr);
   const now = new Date();
   let years = now.getFullYear() - start.getFullYear();
   let months = now.getMonth() - start.getMonth();
@@ -145,15 +144,18 @@ function computeClubAge(foundingDateStr) {
 
 function normalizeRoute(r, idx, config) {
   const rideId = r.ride_id || `RIDE-${String(idx + 1).padStart(3, '0')}`;
-  const origin = r.origin || 'Thiruvananthapuram';
+  const origin = r.origin || config.originHub.name;
   const destination = r.destination || '';
   const albumUrl = String(r.album_url || '').trim();
   const ytUrl = String(r.youtube_url || '').trim();
+  const socialUrl = String(r.social_url || '').trim();
   const ytId = extractYouTubeId(ytUrl || albumUrl);
+  const rawStatus = String(r.status || 'Approved').trim().toLowerCase();
 
   return {
     ride_id: rideId,
-    status: String(r.status || 'Approved').trim(),
+    status: rawStatus === 'upcoming' ? 'Upcoming' : 'Approved',
+    is_signature: isTrue(r.is_signature),
     title: r.ride_name || r.title || `${origin} → ${destination}`,
     date: r.date || '',
     origin,
@@ -175,12 +177,14 @@ function normalizeRoute(r, idx, config) {
     album_url: albumUrl,
     youtube_id: ytId,
     youtube_url: ytUrl,
+    social_url: socialUrl,
     attendees: [],
     rider_count: 0,
+    ...(r.sample ? { sample: true } : {}),
   };
 }
 
-function normalizeSubmission(s) {
+function normalizeRider(s) {
   const attended = [
     ...splitList(s.rides_attended),
     ...splitList(s.other_not_listed),
@@ -204,7 +208,26 @@ function normalizeSubmission(s) {
     attended_ride_ids: [],
     rides_attended: 0,
     total_km: 0,
+    ...(s.sample ? { sample: true } : {}),
   };
+}
+
+function assertPublicPrivacy(output) {
+  const payload = {
+    rides: output.rides,
+    riders: output.riders,
+    partners: output.partners,
+    media: output.media,
+  };
+  const json = JSON.stringify(payload);
+  for (const key of PRIVATE_FIELDS) {
+    if (new RegExp(`"${key}"\\s*:`, 'i').test(json)) {
+      throw new Error(`PRIVACY VIOLATION: Private field "${key}" leaked into public output.`);
+    }
+  }
+  if (/"status"\s*:\s*"Pending"/i.test(json)) {
+    throw new Error('PRIVACY VIOLATION: "Pending" status row leaked into public output.');
+  }
 }
 
 async function main() {
@@ -217,41 +240,50 @@ async function main() {
   let usedSeed = false;
 
   if (sheetId) {
-    console.log(`[sync-sheets] Syncing Master_Routes & Submissions from Sheet: ${sheetId}`);
+    console.log(`[sync-sheets] Syncing Master_Routes & Master_Riders/Submissions from Sheet: ${sheetId}`);
     try {
-      const [rawRoutes, rawSubs, rawPartners] = await Promise.all([
+      const [rawRoutes, rawMasterRiders, rawSubs, rawPartners] = await Promise.all([
         fetchSheetTab(sheetId, 'Master_Routes'),
-        fetchSheetTab(sheetId, 'Submissions'),
+        fetchSheetTab(sheetId, 'Master_Riders').catch(() => []),
+        fetchSheetTab(sheetId, 'Submissions').catch(() => []),
         fetchSheetTab(sheetId, 'Partners').catch(() => []),
       ]);
+
+      const riderRows = rawMasterRiders.length > 0 ? rawMasterRiders : rawSubs;
 
       rides = rawRoutes
         .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))
         .map((r, i) => normalizeRoute(r, i, config));
 
-      riders = rawSubs
-        .filter((s) => String(s.status || '').toLowerCase() === 'approved')
-        .map((s) => normalizeSubmission(s))
+      riders = riderRows
+        .filter((s) => String(s.status || '').toLowerCase() === 'approved' && /^RRK-\d{4}$/i.test(String(s.rider_id || '').trim()))
+        .map((s) => normalizeRider(s))
         .filter((s) => s.consent_ok);
 
-      partners = rawPartners.filter(
-        (p) => String(p.status || 'approved').toLowerCase() === 'approved'
-      );
+      partners = rawPartners
+        .filter((p) => String(p.status || 'approved').toLowerCase() === 'approved' && p.name)
+        .map((p) => ({
+          name: p.name,
+          url: p.url || '',
+          logo_url: p.logo_url || '',
+          note: p.note || '',
+          status: 'Approved',
+        }));
     } catch (err) {
-      console.warn('[sync-sheets] Sheet tabs not ready yet, falling back to seed.json:', err.message);
+      console.warn('[sync-sheets] Sheet fetch failed, falling back to seed.json:', err.message);
     }
   }
 
   if (rides.length === 0 && riders.length === 0) {
-    console.log('[sync-sheets] Using src/data/seed.json');
+    console.log('[sync-sheets] Using sample fixtures from src/data/seed.json');
     const seed = loadJson(SEED_PATH);
-    rides = (seed.master_routes || seed.rides || [])
+    rides = (seed.master_routes || [])
       .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))
-      .map((r, i) => normalizeRoute(r, i, config));
+      .map((r, i) => normalizeRoute({ ...r, sample: true }, i, config));
 
-    riders = (seed.submissions || seed.riders || [])
+    riders = (seed.submissions || [])
       .filter((s) => String(s.status || '').toLowerCase() === 'approved')
-      .map((s) => normalizeSubmission(s));
+      .map((s) => normalizeRider({ ...s, sample: true }));
 
     partners = (seed.partners || []).filter(
       (p) => String(p.status || '').toLowerCase() === 'approved'
@@ -259,7 +291,6 @@ async function main() {
     usedSeed = true;
   }
 
-  // Link Riders <-> Master_Routes (matches "14", "RIDE-014", or ride name/destination)
   const rideAttendees = new Map(rides.map((r) => [r.ride_id, new Set()]));
   for (const rider of riders) {
     const matchedIds = new Set();
@@ -282,23 +313,21 @@ async function main() {
     rider.attended_ride_ids = Array.from(matchedIds);
     rider.rides_attended = rider.attended_ride_ids.length;
     rider.total_km = rider.attended_ride_ids.reduce((sum, id) => {
-      const ride = rides.find((r) => r.ride_id === id && r.status.toLowerCase() === 'approved');
+      const ride = rides.find((r) => r.ride_id === id && r.status === 'Approved');
       return sum + (ride ? ride.distance_km : 0);
     }, 0);
     delete rider.attended_raw;
+    delete rider.consent_ok;
   }
 
   rides = rides.map((ride) => {
     const list = Array.from(rideAttendees.get(ride.ride_id) || []);
-    return {
-      ...ride,
-      attendees: list,
-      rider_count: list.length,
-    };
+    return { ...ride, attendees: list, rider_count: list.length };
   });
 
-  const completedRides = rides.filter((r) => r.status.toLowerCase() === 'approved');
-  const upcomingRides = rides.filter((r) => r.status.toLowerCase() === 'upcoming');
+  const completedRides = rides.filter((r) => r.status === 'Approved');
+  const upcomingRides = rides.filter((r) => r.status === 'Upcoming');
+  const signatureRides = completedRides.filter((r) => r.is_signature);
 
   const uniquePlaces = new Set();
   completedRides.forEach((r) => {
@@ -307,16 +336,22 @@ async function main() {
   });
 
   const totalClubKm = completedRides.reduce((sum, r) => sum + (r.distance_km || 0), 0);
-  const clubAge = computeClubAge(config.foundingDate);
+  const clubAge = computeClubAge(config.founded_date);
+
+  const years = completedRides
+    .map((r) => Number(String(r.date || '').slice(0, 4)))
+    .filter((y) => y >= 2012);
+  const minYear = years.length ? Math.min(...years) : clubAge.sinceYear;
+  const maxYear = new Date().getFullYear();
 
   const media = rides
-    .filter((r) => r.youtube_id || r.album_url)
+    .filter((r) => r.youtube_id || r.album_url || r.social_url)
     .slice(0, 6)
     .map((r) => ({
       id: r.ride_id,
-      type: r.youtube_id ? 'youtube' : 'album',
+      type: r.youtube_id ? 'youtube' : r.social_url ? 'social' : 'album',
       youtube_id: r.youtube_id,
-      url: r.youtube_url || r.album_url,
+      url: r.youtube_url || r.album_url || r.social_url,
       title_or_caption: r.title,
       date: r.date,
     }));
@@ -324,14 +359,17 @@ async function main() {
   const output = {
     generatedAt: new Date().toISOString(),
     source: usedSeed ? 'seed' : 'google-sheets',
+    sample: usedSeed,
     config,
     stats: {
       clubAge,
       totalClubKm,
       totalRides: completedRides.length,
+      signatureRidesCount: signatureRides.length,
       upcomingRidesCount: upcomingRides.length,
       uniquePlaces: uniquePlaces.size,
       approvedRidersCount: riders.length,
+      timelineSpan: `${minYear}–${maxYear}`,
     },
     rides,
     riders,
@@ -340,10 +378,19 @@ async function main() {
     settings: {},
   };
 
+  // Validate schema & enforce zero-leak privacy assertion before writing
+  z.object({
+    stats: z.object({ totalClubKm: z.number().nonnegative() }),
+    rides: z.array(z.object({ ride_id: z.string() })),
+    riders: z.array(z.object({ rider_id: z.string().regex(/^RRK-\d{4}$/) })),
+  }).parse(output);
+
+  assertPublicPrivacy(output);
+
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(output, null, 2), 'utf8');
   console.log(
-    `[sync-sheets] Wrote ${OUT_PATH} (${completedRides.length} rides, ${riders.length} riders, ${totalClubKm} km)`
+    `[sync-sheets] Verified & wrote ${OUT_PATH} (${completedRides.length} rides, ${signatureRides.length} signature, ${riders.length} riders, ${totalClubKm} km)`
   );
 }
 

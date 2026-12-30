@@ -1,19 +1,19 @@
-name: Automatic Sheet Sync & Cloudflare Redeploy
+name: Nightly Sheet Sync & Cloudflare Deploy
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 jobs:
-  trigger-deploy:
+  sync-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudflare Pages Deploy Hook
         if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK != '' }}
         run: curl -fsSL -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
 
-      - name: Fallback Wrangler Deploy (if API token is configured)
+      - name: Checkout repository
         if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         uses: actions/checkout@v4
 
@@ -24,7 +24,7 @@ jobs:
           node-version: '22.23.4'
           cache: 'npm'
 
-      - name: Build & Deploy via Wrangler
+      - name: Sync Google Sheets & Build Astro
         if: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK == '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         env:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
