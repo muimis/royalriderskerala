@@ -45,6 +45,14 @@ function resolveYear(r: any): number {
   return 2025;
 }
 
+function formatShortMonthYear(dateStr: string, year: number): string {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})/);
+  if (!m) return String(year);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const idx = Math.max(0, Math.min(11, Number(m[2]) - 1));
+  return `${months[idx]} ${m[1]}`;
+}
+
 const enrichedRides = rides.map((r, idx) => {
   const rawPhotos = Array.isArray((r as any).photos) ? ((r as any).photos as string[]) : [];
   const originalPoster = rawPhotos.find((p) => p.includes('/rides/rides/')) || '';
@@ -66,6 +74,7 @@ const enrichedRides = rides.map((r, idx) => {
     ...r,
     shortNum: r.ride_id.replace('RIDE-', ''),
     year,
+    shortMonthYear: formatShortMonthYear(r.date || '', year),
     coverPhoto,
     originalPoster,
     dayGallery,
@@ -339,83 +348,109 @@ const howWeGo = [
 
     <!-- Foreground Year-Wise Timeline pulled cleanly over the sticky map -->
     <div class="relative z-10 -mt-[100svh] pb-20">
-      <!-- Continuous 2px glowing #FF4D00 vertical spine along the left edge -->
+      <!-- Beat 1: Zoomed-Out Overview (100svh — All India, Nepal & Bhutan lit up) -->
       <div
-        aria-hidden="true"
-        class="pointer-events-none absolute left-4 sm:left-8 top-0 bottom-36 w-[2px] bg-laser/75 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
-      ></div>
-
-      <div class="pt-14">
-        {yearBlocks.map((block) => (
-          <div
-            id={`year-${block.year}`}
-            data-year-block={block.year}
-            data-lat={block.cam.center[0]}
-            data-lng={block.cam.center[1]}
-            data-zoom={block.cam.zoom}
-            class="relative py-8 mb-12 space-y-6"
-          >
-            <!-- 1. Year Header + 2. All Place Names Inline (clears left spine & right tick rail) -->
-            <div class="mx-auto max-w-5xl pl-10 pr-10 sm:pl-16 sm:pr-14 space-y-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-3">
-                <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
-                  {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
-                </div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
-                  {block.cam.label}
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2.5 leading-relaxed">
-                {block.rides.map((r) => (
-                  <button
-                    type="button"
-                    data-open-drawer={r.ride_id}
-                    class={`text-left font-sans text-sm sm:text-base transition-colors cursor-pointer ${
-                      r.is_signature
-                        ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
-                        : 'text-chalk/80 hover:text-laser'
-                    }`}
-                  >
-                    <span class="font-mono text-[10px] text-smoke/70 mr-1">{r.shortNum}</span>
-                    {r.destination || r.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <!-- 3. One Key Ride Full-Bleed Edge-to-Edge (100vw) -->
-            {block.keyRide && (
-              <article
-                data-open-drawer={block.keyRide.ride_id}
-                class="relative w-full aspect-[16/10] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
-              >
-                <img
-                  src={block.keyRide.coverPhoto}
-                  alt={block.keyRide.title}
-                  loading={block.year <= 2013 ? 'eager' : 'lazy'}
-                  class="h-full w-full object-cover brightness-[0.55] group-hover:scale-105 group-hover:brightness-[0.72] transition-all duration-700"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/25 to-[#08090B]/85"></div>
-
-                <div class="absolute inset-x-0 bottom-0 pl-10 pr-10 sm:pl-16 sm:pr-14 pb-6 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                  <div>
-                    <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1">
-                      {block.keyRide.shortNum} · {block.keyRide.speciality}
-                    </div>
-                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
-                      {block.keyRide.title}
-                    </h2>
-                  </div>
-                  <div class="font-mono text-[11px] text-chalk/75 shrink-0">
-                    {block.keyRide.origin} → {block.keyRide.destination}
-                    {block.keyRide.distance_km ? ` · ${block.keyRide.distance_km} km` : ''}
-                  </div>
-                </div>
-              </article>
-            )}
+        id="beat-overview"
+        data-map-beat="overview"
+        data-lat="21.2"
+        data-lng="81.0"
+        data-zoom="4"
+        class="h-[100svh] min-h-[540px] flex flex-col justify-end px-6 sm:px-14 pb-16 pointer-events-none"
+      >
+        <div class="max-w-xl space-y-2">
+          <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] text-laser">
+            {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
           </div>
-        ))}
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-chalk">
+            {stats.totalRides}+ rides from one home beacon.
+          </h2>
+          <p class="font-mono text-xs text-smoke">
+            Scroll to dive into South Kerala and ride north through 14 years.
+          </p>
+        </div>
+      </div>
+
+      <!-- Continuous 2px glowing #FF4D00 vertical spine along the left edge (starts after Beat 1) -->
+      <div class="relative pt-8">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute left-4 sm:left-8 top-0 bottom-36 w-[2px] bg-laser/75 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
+        ></div>
+
+        <div>
+          {yearBlocks.map((block) => (
+            <div
+              id={`year-${block.year}`}
+              data-year-block={block.year}
+              data-lat={block.cam.center[0]}
+              data-lng={block.cam.center[1]}
+              data-zoom={block.cam.zoom}
+              class="relative py-8 mb-12 space-y-6"
+            >
+              <!-- 1. Year Header + 2. Monthly Spots (Place · Mon Year, no repeated starting point) -->
+              <div class="mx-auto max-w-5xl pl-10 pr-10 sm:pl-16 sm:pr-14 space-y-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-3">
+                  <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
+                    {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
+                  </div>
+                  <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
+                    {block.cam.label}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2.5 leading-relaxed">
+                  {block.rides.map((r, rIdx) => (
+                    <button
+                      type="button"
+                      data-open-drawer={r.ride_id}
+                      data-year-tag={block.year}
+                      style={`transition-delay: ${Math.min(rIdx * 35, 350)}ms;`}
+                      class={`ride-spot-tag text-left font-sans text-sm sm:text-base transition-all duration-300 cursor-pointer ${
+                        r.is_signature
+                          ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
+                          : 'text-chalk/80 hover:text-laser'
+                      }`}
+                    >
+                      <span>{r.destination || r.title}</span>
+                      <span class="font-mono text-[10px] text-smoke/75 ml-1.5">· {(r as any).shortMonthYear || block.year}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- 3. One Key Ride Full-Bleed Edge-to-Edge (100vw) -->
+              {block.keyRide && (
+                <article
+                  data-open-drawer={block.keyRide.ride_id}
+                  class="relative w-full aspect-[16/10] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
+                >
+                  <img
+                    src={block.keyRide.coverPhoto}
+                    alt={block.keyRide.title}
+                    loading={block.year <= 2013 ? 'eager' : 'lazy'}
+                    class="h-full w-full object-cover brightness-[0.55] group-hover:scale-105 group-hover:brightness-[0.72] transition-all duration-700"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/25 to-[#08090B]/85"></div>
+
+                  <div class="absolute inset-x-0 bottom-0 pl-10 pr-10 sm:pl-16 sm:pr-14 pb-6 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                      <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1">
+                        {block.keyRide.shortNum} · {block.keyRide.speciality}
+                      </div>
+                      <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+                        {block.keyRide.title}
+                      </h2>
+                    </div>
+                    <div class="font-mono text-[11px] text-chalk/75 shrink-0">
+                      {(block.keyRide as any).shortMonthYear || block.year}
+                      {block.keyRide.distance_km ? ` · ${block.keyRide.distance_km} km` : ''}
+                    </div>
+                  </div>
+                </article>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       <!-- Dotted Line Forward: Ride 153 -->
@@ -817,8 +852,8 @@ const howWeGo = [
         leafletMod = (await import('leaflet')).default;
         const L = leafletMod;
         bgMap = L.map('bg-radar-map', {
-          center: [8.65, 77.02],
-          zoom: 8,
+          center: [21.2, 81.0],
+          zoom: 4,
           zoomControl: false,
           attributionControl: false,
           dragging: false,
@@ -832,7 +867,18 @@ const howWeGo = [
         }).addTo(bgMap);
         bgRoutesLayer = L.layerGroup().addTo(bgMap);
 
-        // Draw faint baseline network across India, Nepal & Bhutan
+        // TVM Home Beacon
+        L.circleMarker([8.5112, 76.9535], {
+          radius: 7,
+          color: '#08090B',
+          weight: 2,
+          fillColor: '#FF4D00',
+          fillOpacity: 1,
+        })
+          .bindTooltip('TVM · Home Beacon', { permanent: false })
+          .addTo(bgMap);
+
+        // Draw faint baseline network + pulsing destination dots across India, Nepal & Bhutan
         for (const r of rides) {
           if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
           L.polyline(
@@ -840,8 +886,24 @@ const howWeGo = [
               [r.start_lat, r.start_lng],
               [r.end_lat, r.end_lng],
             ],
-            { color: '#FF4D00', weight: r.is_signature ? 1.8 : 0.8, opacity: r.is_signature ? 0.45 : 0.16 }
+            { color: '#FF4D00', weight: r.is_signature ? 1.8 : 0.8, opacity: r.is_signature ? 0.48 : 0.18 }
           ).addTo(bgMap);
+          L.circleMarker([r.end_lat, r.end_lng], {
+            radius: r.is_signature ? 4.5 : 2.5,
+            color: '#FF4D00',
+            weight: 1,
+            fillColor: '#FF4D00',
+            fillOpacity: 0.75,
+          }).addTo(bgMap);
+        }
+      }
+
+      function focusOverviewOnBgMap() {
+        if (activeYear === -1) return;
+        activeYear = -1;
+        if (bgMap && bgRoutesLayer) {
+          bgMap.flyTo([21.2, 81.0], 4, { duration: reduced ? 0 : 1.0 });
+          bgRoutesLayer.clearLayers();
         }
       }
 
@@ -857,9 +919,14 @@ const howWeGo = [
           t.classList.toggle('text-smoke/70', !match);
         });
 
+        // Fast-shift highlight pulse on that year's inline monthly ride tags
+        document.querySelectorAll(`[data-year-tag="${year}"]`).forEach((el) => {
+          el.classList.add('text-chalk');
+        });
+
         if (!bgMap || !bgRoutesLayer || !leafletMod) return;
         const L = leafletMod;
-        bgMap.flyTo([lat, lng], zoom, { duration: reduced ? 0 : 1.1 });
+        bgMap.flyTo([lat, lng], zoom, { duration: reduced ? 0 : 1.0 });
         bgRoutesLayer.clearLayers();
 
         const yearRides = rides.filter((r: any) => r.year === year);
@@ -873,7 +940,7 @@ const howWeGo = [
             { color: '#FF4D00', weight: 2.6, opacity: 0.9, className: 'rrk-glow-line' }
           ).addTo(bgRoutesLayer);
           L.circleMarker([r.end_lat, r.end_lng], {
-            radius: 5,
+            radius: 5.5,
             color: '#08090B',
             weight: 1.5,
             fillColor: '#FF4D00',
@@ -883,12 +950,16 @@ const howWeGo = [
       }
 
       initBgMap().then(() => {
+        const overviewEl = document.getElementById('beat-overview');
         const blocks = Array.from(document.querySelectorAll('[data-year-block]')) as HTMLElement[];
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              if (entry.isIntersecting) {
-                const el = entry.target as HTMLElement;
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.id === 'beat-overview') {
+                focusOverviewOnBgMap();
+              } else {
                 focusYearOnBgMap(
                   Number(el.dataset.yearBlock),
                   Number(el.dataset.lat),
@@ -900,6 +971,7 @@ const howWeGo = [
           },
           { rootMargin: '-35% 0px -45% 0px', threshold: 0.01 }
         );
+        if (overviewEl) observer.observe(overviewEl);
         blocks.forEach((b) => observer.observe(b));
       });
 
