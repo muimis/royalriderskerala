@@ -142,9 +142,14 @@ const {
           if (armed || !soundEnabled) return;
           armed = true;
           try {
-            const check = await fetch('/audio/bullet-idle.mp3', { method: 'HEAD' });
-            if (!check.ok) return; // Graceful silent fallback if file not present yet
-            audio = new Audio('/audio/bullet-idle.mp3');
+            let src = '/audio/bullet-idle.mp3';
+            const checkMp3 = await fetch(src, { method: 'HEAD' });
+            if (!checkMp3.ok) {
+              src = '/audio/bullet-idle.wav';
+              const checkWav = await fetch(src, { method: 'HEAD' });
+              if (!checkWav.ok) return;
+            }
+            audio = new Audio(src);
             audio.loop = true;
             audio.volume = 0;
             await audio.play();
