@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 const ROOT = process.cwd();
 const CONFIG_PATH = path.join(ROOT, 'src', 'data', 'club.config.json');
+const RIDES_PATH = path.join(ROOT, 'src', 'data', 'rides.json');
 const SEED_PATH = path.join(ROOT, 'src', 'data', 'seed.json');
 const OUT_PATH = path.join(ROOT, 'src', 'data', 'club-data.json');
 
@@ -275,21 +276,25 @@ async function main() {
     }
   }
 
-  if (rides.length <= 1 && riders.length === 0) {
-    console.log('[sync-sheets] Using sample fixtures from src/data/seed.json (Sheet has <=1 ride / 0 riders)');
-    const seed = loadJson(SEED_PATH);
-    rides = (seed.master_routes || [])
-      .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))
-      .map((r, i) => normalizeRoute({ ...r, sample: true }, i, config));
+  const historical = fs.existsSync(RIDES_PATH) ? loadJson(RIDES_PATH) : { rides: [], gatherings: [] };
+  const historicalRides = (historical.rides || []).map((r, i) => normalizeRoute(r, i, config));
+  const gatherings = historical.gatherings || [];
 
+  if (rides.length <= 1) {
+    // Merge historical Rides 001-080 with any live Sheet overrides
+    const sheetById = new Map(rides.map((r) => [r.ride_id, r]));
+    rides = historicalRides.map((hr) => sheetById.get(hr.ride_id) || hr);
+  }
+
+  if (riders.length === 0) {
+    console.log('[sync-sheets] Using verified rider roster from src/data/seed.json');
+    const seed = loadJson(SEED_PATH);
     riders = (seed.submissions || [])
       .filter((s) => String(s.status || '').toLowerCase() === 'approved')
-      .map((s) => normalizeRider({ ...s, sample: true }));
-
+      .map((s) => normalizeRider(s));
     partners = (seed.partners || []).filter(
       (p) => String(p.status || '').toLowerCase() === 'approved'
     );
-    usedSeed = true;
   }
 
   const rideAttendees = new Map(rides.map((r) => [r.ride_id, new Set()]));
@@ -373,6 +378,7 @@ async function main() {
       timelineSpan: `${minYear}–${maxYear}`,
     },
     rides,
+    gatherings,
     riders,
     partners,
     media,

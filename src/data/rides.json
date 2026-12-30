@@ -1,0 +1,1522 @@
+{
+  "rides": [
+    {
+      "ride_id": "RIDE-001",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Ponmudi (Inaugural Ride)",
+      "date": "2012-12-23",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Ponmudi",
+      "round_trip": true,
+      "distance_km": 118,
+      "terrain": "Ghats",
+      "notes": "First official RRK ride following the Dec 12 Shanghumukham meeting.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-1.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-002",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #002",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-2.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-003",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #003",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-3.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-004",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #004",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-4.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-005",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #005",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-5.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-006",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #006",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-6.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-007",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #007",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-7.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-008",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #008",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-8.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-009",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #009",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-9.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-010",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #010",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-10.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-011",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #011",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-11.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-012",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "1st Anniversary Ride",
+      "date": "2013-12-22",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Trivandrum",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "Celebrating one year of riding together.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-12.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-013",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #013",
+      "date": "",
+      "origin": "Technopark, Trivandrum",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-13.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-014",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "14th Club Ride",
+      "date": "2014-01-12",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-14.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-015",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #015",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-15.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-016",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Rameswaram & Dhanushkodi",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Rameswaram & Dhanushkodi",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Coast",
+      "notes": "Cross-state coastal run to Dhanushkodi.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-16.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-017",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "17th Club Ride",
+      "date": "2014-03-23",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-17.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-018",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #018",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-18.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-019",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #019",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-19.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-020",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #020",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-20.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-021",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #021",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-21.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-022",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #022",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-22.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-023",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Goa Expedition",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Goa",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Coast",
+      "notes": "Long-distance west coast highway run to Goa.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-23.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-024",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #024",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-24.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-025",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Silver Jubilee \u2014 Konni",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Konni",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Forest",
+      "notes": "25th milestone ride to Konni.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-25.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-026",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "26th Club Ride",
+      "date": "2014-11-30",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-26.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-027",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #027",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-27.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-028",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Republic Day Run \u2014 Kochi",
+      "date": "2015-01-26",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kochi",
+      "round_trip": true,
+      "distance_km": 412,
+      "terrain": "Coast",
+      "notes": "28th club ride to Kochi.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-28.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-029",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #029",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-29.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-030",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #030",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-30.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-031",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Baanatheertham Falls",
+      "date": "2015-04-12",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Baanatheertham",
+      "round_trip": true,
+      "distance_km": 176,
+      "terrain": "Forest",
+      "notes": "31st club ride to Baanatheertham.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-31.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-032",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "32nd Club Ride",
+      "date": "2015-05-09",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-32.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-033",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Ambanaadu Hills",
+      "date": "2015-06-14",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Ambanaadu Hills",
+      "round_trip": true,
+      "distance_km": 196,
+      "terrain": "Ghats",
+      "notes": "Monsoon climb up Ambanaadu Hills.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-33.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-034",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #034",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-34.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-035",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #035",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-35.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-036",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #036",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-36.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-037",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #037",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-37.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-038",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #038",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-38.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-039",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "3rd Anniversary Ride",
+      "date": "2015-12-20",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "Three years of Royal Riders Kerala.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-39.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-040",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "40th Club Ride",
+      "date": "2016-01-23",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-40.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-041",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #041",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-41.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-042",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Illikkal Kallu Ridge",
+      "date": "2016-03-20",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Illikkal Kallu",
+      "round_trip": true,
+      "distance_km": 348,
+      "terrain": "Ghats",
+      "notes": "42nd club ride to Illikkal Kallu.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-42.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-043",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "43rd Club Ride",
+      "date": "2016-04-17",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-43.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-044",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "44th Club Ride",
+      "date": "2016-05-22",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-44.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-045",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #045",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-45.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-046",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #046",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-46.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-047",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #047",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-47.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-048",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Ladakh Expedition",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Ladakh",
+      "round_trip": true,
+      "distance_km": 1840,
+      "terrain": "Himalayas",
+      "notes": "High-altitude Himalayan expedition across Ladakh and Umling La.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-48.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-049",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #049",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-49.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-050",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Golden Jubilee \u2014 Azheekkal",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Azheekkal",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Coast",
+      "notes": "50th milestone ride to Azheekkal.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-50.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-051",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "4th Anniversary Ride",
+      "date": "2016-12-18",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "Four years on the road.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-51.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-052",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #052",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-52.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-053",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #053",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-53.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-054",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #054",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-055",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #055",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-056",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #056",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-057",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #057",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-058",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #058",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-059",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #059",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-060",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Diamond Jubilee \u2014 Wayanad",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Wayanad",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "60th milestone ride to Wayanad.",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-061",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #061",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-062",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #062",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-063",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "5th Anniversary Ride",
+      "date": "2017-12-17",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "Five years of riding together.",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-064",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #064",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-065",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #065",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-066",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #066",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-067",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #067",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-068",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #068",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-069",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #069",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-070",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "Platinum Jubilee \u2014 Sambranicodi",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Sambranicodi",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Coast",
+      "notes": "70th milestone ride to Sambranicodi.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-70.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-071",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #071",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-71.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-072",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #072",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-72.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-073",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #073",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-73.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-074",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #074",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-74.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-075",
+      "status": "Approved",
+      "is_signature": true,
+      "ride_name": "6th Anniversary Ride",
+      "date": "2018-12-23",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "Six years of Royal Riders Kerala.",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-75.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-076",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #076",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-76.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-077",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #077",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-77.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-078",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #078",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-78.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-079",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #079",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-79.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    },
+    {
+      "ride_id": "RIDE-080",
+      "status": "Approved",
+      "is_signature": false,
+      "ride_name": "Club Ride #080",
+      "date": "",
+      "origin": "Manaveeyam Road, Thiruvananthapuram",
+      "destination": "Kerala",
+      "round_trip": true,
+      "distance_km": 0,
+      "terrain": "Ghats",
+      "notes": "",
+      "highlight_photos": [
+        "https://storage.googleapis.com/royalridersindia.appspot.com/rides/rides/ride-80.jpg"
+      ],
+      "album_url": "",
+      "youtube_url": "",
+      "social_url": ""
+    }
+  ],
+  "gatherings": [
+    {
+      "id": "GATH-001",
+      "date": "2012-12-12",
+      "title": "Shanghumukham Founding Meeting",
+      "location": "Shanghumukham, Thiruvananthapuram",
+      "notes": "First structuring meeting with 17 riders attending."
+    },
+    {
+      "id": "GATH-002",
+      "date": "",
+      "title": "Sana Iqbal Welcome Gathering",
+      "location": "Thiruvananthapuram",
+      "notes": "Club welcome gathering for solo rider Sana Iqbal."
+    },
+    {
+      "id": "GATH-003",
+      "date": "",
+      "title": "Monthly Museum Gatherings",
+      "location": "Museum Grounds, Thiruvananthapuram",
+      "notes": "Regular monthly meetups to plan routes and welcome new riders."
+    },
+    {
+      "id": "GATH-004",
+      "date": "2021-06",
+      "title": "Ramkumar Kedarkantha Session",
+      "location": "Community Session",
+      "notes": "June 2021 session sharing Kedarkantha high-altitude experience."
+    }
+  ]
+}

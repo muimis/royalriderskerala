@@ -7,9 +7,15 @@ import culturePhoto from '../assets/culture-camaraderie.jpg';
 import clubData from '../data/club-data.json';
 
 const { stats, config, rides, riders } = clubData;
+const gatherings = (clubData as any).gatherings || [];
 const nextRide = rides.find((r) => r.status === 'Upcoming');
 const approvedRides = rides.filter((r) => r.status === 'Approved');
 const defaultRide = approvedRides[0] || rides[0];
+const mainScrollRides = [
+  ...rides.filter((r) => r.is_signature),
+  ...rides.filter((r) => !r.is_signature).slice(-4),
+];
+const rideYears = [...new Set(rides.map((r) => String(r.date || '').slice(0, 4)).filter((y) => y.length === 4))].sort();
 
 const fallbackGallery = await Promise.all([
   getImage({ src: machineFormation, width: 900, format: 'webp' }),
@@ -95,8 +101,8 @@ const readinessItems = [
     </div>
   </section>
 
-  <!-- 2. SPLIT-HORIZON SHUTTER REVEAL + Z-DEPTH PARALLAX -->
-  <section id="horizon-reveal" class="relative h-[100svh] min-h-[600px] overflow-hidden bg-tarmac flex items-center justify-center">
+  <!-- 2. SPLIT-HORIZON SHUTTER REVEAL + Z-DEPTH PARALLAX (Zero dead gap) -->
+  <section id="horizon-reveal" class="relative h-[80svh] min-h-[520px] overflow-hidden bg-tarmac flex items-center justify-center">
     <Image
       src={machineFormation}
       alt="Royal Riders Kerala motorcycles lined up in the morning mist"
@@ -143,11 +149,11 @@ const readinessItems = [
             type="button"
             class="border border-laser bg-laser/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            Open Map &amp; Rides →
+            Explore All {rides.length} Rides →
           </button>
         </div>
 
-        {rides.map((ride, idx) => (
+        {mainScrollRides.map((ride, idx) => (
           ride.is_signature ? (
             <article class="relative -ml-8 sm:-ml-14 overflow-hidden min-h-[65vh] flex items-end p-8 sm:p-12 bg-tarmac border-y border-white/10">
               <Image
@@ -206,6 +212,29 @@ const readinessItems = [
       </div>
     </div>
   </section>
+
+  <!-- NON-RIDE MILESTONES & GATHERINGS -->
+  {gatherings.length > 0 && (
+    <section id="gatherings" class="py-20 bg-tarmac border-t border-white/10">
+      <div class="mx-auto max-w-5xl px-6 sm:px-12 space-y-8">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-smoke">OFF THE SADDLE</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-chalk mt-2">
+            Gatherings &amp; Milestones
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {gatherings.map((g: any) => (
+            <div class="border-l-2 border-laser pl-5 py-1 space-y-1">
+              <div class="font-mono text-[11px] text-laser">{g.date || 'MONTHLY'} · {g.location}</div>
+              <h3 class="font-display text-xl font-bold text-chalk">{g.title}</h3>
+              <p class="text-sm text-smoke">{g.notes}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- 4. EQUAL-TREATMENT RIDERS STRIP (Session-Shuffled, Zero "Featured") -->
   <section id="riders-reel" class="py-28 bg-tarmac border-t border-white/10">
@@ -294,15 +323,26 @@ const readinessItems = [
     class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-tarmac border-l border-white/15 transform translate-x-full transition-transform duration-300 overflow-y-auto p-6 sm:p-10 space-y-6"
     aria-hidden="true"
   >
-    <div class="flex items-center justify-between border-b border-white/10 pb-4">
-      <div class="flex items-center gap-2 font-mono text-xs">
-        <button type="button" data-map-filter="all" class="map-filter-btn bg-laser text-white px-3 py-1 font-bold uppercase cursor-pointer">All</button>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <button type="button" data-map-filter="all" class="map-filter-btn bg-laser text-white px-3 py-1 font-bold uppercase cursor-pointer">All ({rides.length})</button>
         <button type="button" data-map-filter="signature" class="map-filter-btn border border-white/20 text-smoke px-3 py-1 font-bold uppercase cursor-pointer">Signature</button>
+        <select id="drawer-year-filter" class="border border-white/20 bg-black/60 px-2.5 py-1 text-chalk text-xs">
+          <option value="all">All Years</option>
+          {rideYears.map((y) => <option value={y}>{y}</option>)}
+        </select>
       </div>
       <button id="close-drawer-btn" type="button" class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer">
         CLOSE [ESC]
       </button>
     </div>
+
+    <input
+      id="drawer-ride-search"
+      type="search"
+      placeholder="Search ride # or destination..."
+      class="w-full border border-white/20 bg-black/30 px-3.5 py-2 text-xs text-chalk placeholder:text-smoke focus:border-laser focus:outline-none"
+    />
 
     <!-- Interactive SVG Map of Kerala & Beyond -->
     <div class="border border-white/10 p-3 bg-black/30">
@@ -358,16 +398,18 @@ const readinessItems = [
 
       <p id="drw-notes" class="text-sm text-chalk/80 leading-relaxed">{defaultRide?.summary}</p>
 
-      <!-- Quick Ride Switcher Pills (Includes Out-of-Kerala Expeditions) -->
+      <!-- Quick Ride Switcher Pills (All 80 Rides) -->
       <div class="flex gap-2 overflow-x-auto pb-1">
         {rides.map((r) => (
           <button
             type="button"
             data-drawer-switch={r.ride_id}
             data-signature={String(Boolean(r.is_signature))}
+            data-year={String(r.date || '').slice(0, 4)}
+            data-search={`${r.ride_id} ${r.title} ${r.destination}`.toLowerCase()}
             class="drawer-switch-pill shrink-0 border border-white/15 px-3 py-1 font-mono text-[11px] text-smoke hover:border-laser hover:text-chalk transition-colors cursor-pointer"
           >
-            {r.destination}
+            {r.ride_id} · {r.destination}
           </button>
         ))}
       </div>
@@ -503,12 +545,12 @@ const readinessItems = [
         gsap.to('#shutter-top', {
           yPercent: -100,
           ease: 'none',
-          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 75%', end: 'center center', scrub: true },
+          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 98%', end: 'top 35%', scrub: true },
         });
         gsap.to('#shutter-bottom', {
           yPercent: 100,
           ease: 'none',
-          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 75%', end: 'center center', scrub: true },
+          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 98%', end: 'top 35%', scrub: true },
         });
 
         document.querySelectorAll('.z-depth-bg').forEach((bg) => {
@@ -632,21 +674,37 @@ const readinessItems = [
         });
       });
 
+      let drawerMode = 'all';
+      const yearSelect = document.getElementById('drawer-year-filter') as HTMLSelectElement | null;
+      const rideSearch = document.getElementById('drawer-ride-search') as HTMLInputElement | null;
+
+      function applyDrawerFilters() {
+        const y = yearSelect?.value || 'all';
+        const q = (rideSearch?.value || '').toLowerCase().trim();
+        document.querySelectorAll('.drawer-map-pin, .drawer-switch-pill').forEach((el) => {
+          const p = el as HTMLElement;
+          const okSig = drawerMode === 'all' || p.dataset.signature === 'true';
+          const okYear = y === 'all' || !p.dataset.year || p.dataset.year === y;
+          const okSearch = !q || !p.dataset.search || p.dataset.search.includes(q);
+          p.classList.toggle('hidden', !(okSig && okYear && okSearch));
+        });
+      }
+
+      if (yearSelect) yearSelect.addEventListener('change', applyDrawerFilters);
+      if (rideSearch) rideSearch.addEventListener('input', applyDrawerFilters);
+
       document.querySelectorAll('.map-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const mode = (btn as HTMLElement).dataset.mapFilter || 'all';
+          drawerMode = (btn as HTMLElement).dataset.mapFilter || 'all';
           document.querySelectorAll('.map-filter-btn').forEach((b) => {
-            const active = (b as HTMLElement).dataset.mapFilter === mode;
+            const active = (b as HTMLElement).dataset.mapFilter === drawerMode;
             b.classList.toggle('bg-laser', active);
             b.classList.toggle('text-white', active);
             b.classList.toggle('border', !active);
             b.classList.toggle('border-white/20', !active);
             b.classList.toggle('text-smoke', !active);
           });
-          document.querySelectorAll('.drawer-map-pin, .drawer-switch-pill').forEach((pin) => {
-            const p = pin as HTMLElement;
-            p.classList.toggle('hidden', !(mode === 'all' || p.dataset.signature === 'true'));
-          });
+          applyDrawerFilters();
         });
       });
 
