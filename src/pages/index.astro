@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import machineFormation from '../assets/machine-formation.jpg';
 import heroGhats from '../assets/hero-ghats.jpg';
@@ -10,6 +10,13 @@ const { stats, config, rides, riders } = clubData;
 const nextRide = rides.find((r) => r.status === 'Upcoming');
 const approvedRides = rides.filter((r) => r.status === 'Approved');
 const defaultRide = approvedRides[0] || rides[0];
+
+const fallbackGallery = await Promise.all([
+  getImage({ src: machineFormation, width: 900, format: 'webp' }),
+  getImage({ src: heroGhats, width: 900, format: 'webp' }),
+  getImage({ src: culturePhoto, width: 900, format: 'webp' }),
+]);
+const fallbackPhotoUrls = fallbackGallery.map((img) => img.src);
 
 function isKeralaCoord(lat: number, lng: number) {
   return lat >= 7.8 && lat <= 13.2 && lng >= 74.5 && lng <= 78.2;
@@ -27,10 +34,10 @@ function projectKerala(lat: number, lng: number) {
 const keralaRides = rides.filter((r) => isKeralaCoord(r.end_lat, r.end_lng));
 
 const clubCode = [
-  '01 / Full-face helmet mandatory on every roll-out.',
+  '01 / Full-face helmet mandatory on every ride.',
   '02 / Fitted crash guard and valid DL, RC, Insurance, PUC.',
-  '03 / Staggered formation—we ride together, never race.',
-  '04 / Zero intoxicants, zero ego, equal respect for all riders.',
+  '03 / Hold formation—we ride together, never race.',
+  '04 / Zero intoxicants, zero ego, equal respect for everyone.',
   '05 / People are more important than the machine.',
 ];
 
@@ -38,28 +45,27 @@ const readinessItems = [
   { id: 'helmet', label: 'Full-face helmet & riding gear' },
   { id: 'guard', label: 'Crash guard & tyres/brakes checked' },
   { id: 'docs', label: 'Valid DL, RC, Insurance & PUC' },
-  { id: 'code', label: 'Committed to the 5-line Club Code' },
+  { id: 'code', label: 'Ready to ride by the 5-line Club Code' },
 ];
 ---
 
 <BaseLayout>
-  <!-- 1. OPENING: THE THUMP OSCILLOSCOPE (#0D0E10 + #FF4D00 single-cylinder pulse) -->
-  <section id="oscilloscope" class="relative h-[100svh] min-h-[640px] flex flex-col justify-between overflow-hidden bg-tarmac px-6 py-20 sm:px-12">
+  <!-- 1. OPENING: THE THUMP WAVE -->
+  <section id="opening" class="relative h-[100svh] min-h-[640px] flex flex-col justify-between overflow-hidden bg-tarmac px-6 py-20 sm:px-12">
     <div class="pt-6 flex items-center justify-between font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-smoke">
-      <span>05:30 AM // TRIVANDRUM</span>
-      <span>EST. 23 DEC {stats.clubAge.sinceYear}</span>
+      <span>KERALA · SINCE {stats.clubAge.sinceYear}</span>
+      <span>WET TARMAC &amp; LONG MORNINGS</span>
     </div>
 
-    <!-- Centerpiece: Live Breathing Single-Cylinder Pulse + Title -->
     <div class="relative my-auto">
       <div class="max-w-5xl">
-        <h1 class="osc-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-tight leading-[0.9] text-chalk">
+        <h1 class="hero-main-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-tight leading-[0.9] text-chalk">
           ROYAL RIDERS<br />
           KERALA.
         </h1>
       </div>
 
-      <!-- Razor-Thin #FF4D00 Oscilloscope Waveform -->
+      <!-- Razor-Thin #FF4D00 Pulse Line -->
       <div class="mt-8 relative w-full h-24 flex items-center">
         <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="w-full h-full overflow-visible" aria-hidden="true">
           <path
@@ -75,15 +81,15 @@ const readinessItems = [
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-smoke">
         <span>"{config.ethos}"</span>
-        <span class="text-laser animate-pulse">SCROLL TO UNCOIL ROUTE ↓</span>
+        <span class="text-laser animate-pulse">SCROLL TO RIDE ↓</span>
       </div>
     </div>
 
     <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-smoke">
-      <span>{stats.totalRides} RIDES // {stats.totalClubKm.toLocaleString()} KM</span>
+      <span>{stats.totalRides} RIDES · {stats.totalClubKm.toLocaleString()} KM</span>
       {nextRide && (
         <button type="button" data-open-drawer={nextRide.ride_id} class="text-laser hover:underline cursor-pointer">
-          NEXT: {nextRide.destination} ({nextRide.date}) →
+          NEXT RIDE: {nextRide.destination} ({nextRide.date}) →
         </button>
       )}
     </div>
@@ -93,7 +99,7 @@ const readinessItems = [
   <section id="horizon-reveal" class="relative h-[100svh] min-h-[600px] overflow-hidden bg-tarmac flex items-center justify-center">
     <Image
       src={machineFormation}
-      alt="Royal Riders Kerala motorcycles lined up at dawn"
+      alt="Royal Riders Kerala motorcycles lined up in the morning mist"
       width={1920}
       height={1080}
       format="webp"
@@ -102,24 +108,22 @@ const readinessItems = [
     />
     <div class="absolute inset-0 bg-gradient-to-t from-tarmac via-tarmac/30 to-tarmac"></div>
 
-    <!-- Split Shutters (part on scroll) -->
     <div id="shutter-top" class="absolute top-0 inset-x-0 h-1/2 bg-tarmac z-20 border-b border-laser/50"></div>
     <div id="shutter-bottom" class="absolute bottom-0 inset-x-0 h-1/2 bg-tarmac z-20 border-t border-laser/50"></div>
 
     <div class="relative z-10 mx-auto max-w-4xl px-6 text-center z-depth-fg">
       <p class="font-mono text-xs uppercase tracking-[0.3em] text-laser mb-4">
-        {stats.clubAge.label.toUpperCase()} ON TARMAC
+        {stats.clubAge.years}+ YEARS ON THE ROAD
       </p>
       <h2 class="font-display text-4xl sm:text-7xl font-extrabold tracking-tight leading-[0.95] text-chalk">
-        No Ego. Just Miles.
+        Early fog, steep climbs, and coffee stops.
       </h2>
     </div>
   </section>
 
-  <!-- 3. CONTINUOUS ELASTIC SPINE & ALL CLUB RIDES -->
-  <section id="waypoints" class="relative py-28 bg-tarmac">
+  <!-- 3. THE RIDES REEL -->
+  <section id="rides-reel" class="relative py-28 bg-tarmac">
     <div class="mx-auto max-w-6xl px-6 sm:px-12 relative">
-      <!-- Continuous Vertical Laser Spine -->
       <div class="absolute left-6 sm:left-12 top-0 bottom-0 w-[2px] bg-white/10">
         <div id="elastic-spine" class="w-full h-0 bg-laser"></div>
       </div>
@@ -128,10 +132,10 @@ const readinessItems = [
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-laser">
-              {stats.timelineSpan} // {stats.uniquePlaces} DESTINATIONS
+              {stats.timelineSpan} · {stats.uniquePlaces} PLACES
             </span>
             <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk mt-2">
-              The Route Spine
+              Every Mile Together
             </h2>
           </div>
           <button
@@ -139,11 +143,10 @@ const readinessItems = [
             type="button"
             class="border border-laser bg-laser/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            Open Spatial Map Drawer →
+            Open Map &amp; Rides →
           </button>
         </div>
 
-        <!-- Ride Waypoints (Signature rides expand into full-bleed pauses) -->
         {rides.map((ride, idx) => (
           ride.is_signature ? (
             <article class="relative -ml-8 sm:-ml-14 overflow-hidden min-h-[65vh] flex items-end p-8 sm:p-12 bg-tarmac border-y border-white/10">
@@ -161,7 +164,7 @@ const readinessItems = [
               <div class="relative z-10 w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div class="max-w-2xl space-y-3">
                   <div class="font-mono text-xs uppercase tracking-[0.25em] text-laser">
-                    SIGNATURE RUN // {ride.date} // {ride.distance_km} KM
+                    SIGNATURE RIDE · {ride.date} · {ride.distance_km} KM
                   </div>
                   <h3 class="font-display text-3xl sm:text-5xl font-extrabold text-chalk">
                     {ride.title}
@@ -175,7 +178,7 @@ const readinessItems = [
                   data-open-drawer={ride.ride_id}
                   class="bg-laser px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-orange-500 transition-colors shrink-0 cursor-pointer"
                 >
-                  Inspect Stop →
+                  Open Ride Sheet →
                 </button>
               </div>
             </article>
@@ -184,21 +187,18 @@ const readinessItems = [
               <span class="absolute -left-[37px] sm:-left-[61px] top-9 h-2.5 w-2.5 rounded-full bg-chalk"></span>
               <div>
                 <div class="font-mono text-[11px] text-smoke">
-                  {ride.ride_id} · {ride.date} · {ride.status}
+                  {ride.date} · {ride.origin} → {ride.destination}
                 </div>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold text-chalk mt-1">
                   {ride.title}
                 </h3>
-                <div class="font-mono text-xs text-smoke mt-1">
-                  {ride.origin} → {ride.destination}
-                </div>
               </div>
               <button
                 type="button"
                 data-open-drawer={ride.ride_id}
                 class="font-mono text-xs font-bold uppercase tracking-widest text-laser hover:underline shrink-0 text-left cursor-pointer"
               >
-                {ride.distance_km} KM · Open →
+                {ride.distance_km} KM · Photos &amp; Notes →
               </button>
             </article>
           )
@@ -207,40 +207,49 @@ const readinessItems = [
     </div>
   </section>
 
-  <!-- 4. QUIET FILM END-CREDITS (Approved Riders) -->
-  <section id="credits" class="py-32 bg-tarmac border-t border-white/10">
-    <div class="mx-auto max-w-4xl px-6 sm:px-12 text-center space-y-14">
-      <div class="space-y-2">
-        <span class="font-mono text-[11px] uppercase tracking-[0.35em] text-smoke">END CREDITS</span>
-        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-chalk">
-          The Riders ({riders.length})
-        </h2>
+  <!-- 4. EQUAL-TREATMENT RIDERS STRIP (Session-Shuffled, Zero "Featured") -->
+  <section id="riders-reel" class="py-28 bg-tarmac border-t border-white/10">
+    <div class="mx-auto max-w-5xl px-6 sm:px-12 space-y-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-smoke">THE PEOPLE</span>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-chalk mt-2">
+            Showing Up Together
+          </h2>
+        </div>
+        <button
+          id="open-roster-btn"
+          type="button"
+          class="border border-laser bg-laser/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-chalk hover:bg-laser transition-colors cursor-pointer shrink-0"
+        >
+          Meet All {riders.length} Riders →
+        </button>
       </div>
 
-      <div class="space-y-8">
-        {riders.map((rider) => (
-          <div class="py-4 border-b border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-left">
+      <!-- Compact Session-Shuffled Rider Strip (Populated cleanly by JS on load) -->
+      <div id="shuffled-riders-strip" class="divide-y divide-white/10 border-y border-white/10">
+        {riders.slice(0, 5).map((rider) => (
+          <button
+            type="button"
+            data-open-rider={rider.rider_id}
+            class="w-full py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left hover:px-2 transition-all cursor-pointer"
+          >
             <div>
               <div class="font-display text-xl sm:text-2xl font-bold text-chalk">{rider.name}</div>
-              <div class="font-mono text-xs text-smoke">
-                {rider.bike_model} · {rider.district}
-              </div>
-              {rider.story && <p class="text-sm text-smoke/90 mt-1">{rider.story}</p>}
+              <div class="font-mono text-xs text-smoke">{rider.bike_model} · {rider.district}</div>
             </div>
-            <div class="font-mono text-xs font-bold text-laser shrink-0">
-              {rider.rider_id}
-            </div>
-          </div>
+            <span class="font-mono text-xs font-bold text-laser shrink-0">{rider.rider_id} →</span>
+          </button>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 5. THE END OF THE ROAD (5-Line Club Code + Readiness + Discreet Tally Intake) -->
-  <section id="end-of-road" class="py-28 bg-tarmac border-t border-white/10">
+  <!-- 5. RIDE WITH US (5-Line Club Code + Readiness + Discreet Tally Intake) -->
+  <section id="club-code" class="py-28 bg-tarmac border-t border-white/10">
     <div class="mx-auto max-w-5xl px-6 sm:px-12 grid grid-cols-1 lg:grid-cols-12 gap-14">
       <div class="lg:col-span-6 space-y-6">
-        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-laser">THE END OF THE ROAD</span>
+        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-laser">HOW WE RIDE</span>
         <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-chalk">Club Code</h2>
         <div class="space-y-3 font-mono text-xs sm:text-sm text-chalk/85">
           {clubCode.map((line) => (
@@ -254,14 +263,14 @@ const readinessItems = [
             rel="noopener noreferrer"
             class="inline-block border border-laser bg-laser px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-orange-500 transition-colors"
           >
-            Rider Intake Form ↗
+            Submit Rider Profile ↗
           </a>
         </div>
       </div>
 
       <div class="lg:col-span-6 space-y-5">
         <div class="flex items-center justify-between">
-          <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-smoke">FIRST RIDE READINESS</span>
+          <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-smoke">FIRST RIDE CHECK</span>
           <span id="end-ready-pct" class="font-mono text-xl font-bold text-laser">0%</span>
         </div>
         <div class="space-y-3">
@@ -276,7 +285,7 @@ const readinessItems = [
     </div>
   </section>
 
-  <!-- SLIDE-OVER SPATIAL KERALA MAP & STORY DRAWER -->
+  <!-- SLIDE-OVER RIDE SHEET & MAP DRAWER (Includes Swipeable Photo Gallery) -->
   <aside
     id="spatial-drawer"
     class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-tarmac border-l border-white/15 transform translate-x-full transition-transform duration-300 overflow-y-auto p-6 sm:p-10 space-y-6"
@@ -292,9 +301,9 @@ const readinessItems = [
       </button>
     </div>
 
-    <!-- Interactive SVG Spatial Map of Kerala & Beyond -->
+    <!-- Interactive SVG Map of Kerala & Beyond -->
     <div class="border border-white/10 p-3 bg-black/30">
-      <svg viewBox="0 0 400 520" class="w-full max-h-[340px] select-none" role="img" aria-label="Spatial map of Kerala routes">
+      <svg viewBox="0 0 400 520" class="w-full max-h-[280px] select-none" role="img" aria-label="Kerala route map">
         <path
           d="M 88 32 L 136 28 L 165 56 L 154 98 L 182 142 L 210 185 L 258 212 L 265 268 L 288 312 L 280 375 L 298 425 L 282 478 L 254 494 L 228 462 L 204 405 L 182 340 L 168 272 L 146 205 L 118 145 L 92 85 Z"
           fill="rgba(255,255,255,0.03)"
@@ -323,7 +332,7 @@ const readinessItems = [
       </svg>
     </div>
 
-    <!-- Selected Ride Dossier -->
+    <!-- Selected Ride Details + Swipeable Gallery -->
     <div class="space-y-4">
       <div class="flex items-center justify-between font-mono text-xs">
         <span id="drw-id" class="text-laser font-bold">{defaultRide?.ride_id}</span>
@@ -331,6 +340,19 @@ const readinessItems = [
       </div>
       <h3 id="drw-title" class="font-display text-3xl font-extrabold text-chalk">{defaultRide?.title}</h3>
       <p id="drw-route" class="font-mono text-xs text-smoke">{defaultRide?.origin} → {defaultRide?.destination} · {defaultRide?.distance_km} KM</p>
+
+      <!-- Swipeable Per-Ride Photo Gallery Strip -->
+      <div id="drw-gallery" class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
+        {(defaultRide?.photos?.length ? defaultRide.photos : fallbackPhotoUrls).map((url: string) => (
+          <img
+            src={url}
+            alt={defaultRide?.title || 'Ride photo'}
+            loading="lazy"
+            class="snap-start shrink-0 w-72 h-44 object-cover rounded-lg border border-white/10"
+          />
+        ))}
+      </div>
+
       <p id="drw-notes" class="text-sm text-chalk/80 leading-relaxed">{defaultRide?.summary}</p>
 
       <!-- YouTube Lite-Embed -->
@@ -366,7 +388,61 @@ const readinessItems = [
     </div>
   </aside>
 
+  <!-- FULL ROSTER DRAWER (Searchable, Sortable, Equal Weight for Everyone) -->
+  <aside
+    id="roster-drawer"
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-tarmac border-l border-white/15 transform translate-x-full transition-transform duration-300 overflow-y-auto p-6 sm:p-10 space-y-6"
+    aria-hidden="true"
+  >
+    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+      <span class="font-mono text-xs uppercase tracking-[0.22em] text-laser font-bold">
+        ALL {riders.length} RIDERS
+      </span>
+      <button id="close-roster-btn" type="button" class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer">
+        CLOSE [ESC]
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input
+        id="roster-search"
+        type="search"
+        placeholder="Search name, machine, or city..."
+        class="flex-1 border border-white/20 bg-black/30 px-4 py-2.5 text-sm text-chalk placeholder:text-smoke focus:border-laser focus:outline-none"
+      />
+      <select
+        id="roster-sort"
+        class="border border-white/20 bg-black/60 px-3 py-2.5 font-mono text-xs text-chalk focus:border-laser focus:outline-none"
+      >
+        <option value="name">Sort: Name</option>
+        <option value="chapter">Sort: Chapter</option>
+        <option value="year">Sort: Year Joined</option>
+      </select>
+    </div>
+
+    <!-- Selected Rider Sheet (Shown when tapping any rider) -->
+    <div id="rider-detail-box" class="hidden border border-laser/50 bg-black/40 p-5 space-y-3">
+      <div class="flex items-center justify-between font-mono text-xs">
+        <span id="rd-id" class="text-laser font-bold"></span>
+        <button id="rd-close" type="button" class="text-smoke hover:text-chalk cursor-pointer">Hide</button>
+      </div>
+      <div class="flex items-start gap-4">
+        <img id="rd-photo" src="" alt="" class="hidden w-20 h-20 object-cover rounded border border-white/15 shrink-0" />
+        <div>
+          <h4 id="rd-name" class="font-display text-2xl font-bold text-chalk"></h4>
+          <div id="rd-meta" class="font-mono text-xs text-smoke mt-0.5"></div>
+          <p id="rd-story" class="text-sm text-chalk/85 mt-2"></p>
+          <div id="rd-rides" class="font-mono text-[11px] text-laser mt-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="roster-list" class="divide-y divide-white/10"></div>
+  </aside>
+
   <script id="cinema-rides-json" type="application/json" set:html={JSON.stringify(rides)} />
+  <script id="cinema-riders-json" type="application/json" set:html={JSON.stringify(riders)} />
+  <script id="fallback-photos-json" type="application/json" set:html={JSON.stringify(fallbackPhotoUrls)} />
   <script>
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -374,13 +450,12 @@ const readinessItems = [
 
     gsap.registerPlugin(ScrollTrigger, SplitText);
 
-    function initThumpCinema() {
+    function initExperience() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 1. Live single-cylinder pulse waveform SVG
+      // 1. Live single-cylinder pulse wave
       const wavePath = document.getElementById('thump-wave');
       let phase = 0;
-      let animId = 0;
       function tickWave() {
         if (!wavePath) return;
         phase += 0.09;
@@ -388,26 +463,24 @@ const readinessItems = [
         for (let x = 0; x <= 1200; x += 15) {
           const norm = x / 1200;
           const envelope = Math.sin(norm * Math.PI);
-          // Sharp single-cylinder thump spike + harmonic decay
           const thump = Math.exp(-Math.pow((norm - 0.5) * 7, 2)) * Math.sin(phase * 2.2) * 34;
           const ripple = Math.sin(norm * 24 - phase) * 5 * envelope;
           const y = 50 + (reduced ? 0 : thump + ripple);
           d += ` L ${x} ${y.toFixed(1)}`;
         }
         wavePath.setAttribute('d', d);
-        if (!reduced) animId = requestAnimationFrame(tickWave);
+        if (!reduced) requestAnimationFrame(tickWave);
       }
       tickWave();
 
       if (!reduced) {
-        const title = document.querySelector('.osc-title');
+        const title = document.querySelector('.hero-main-title');
         if (title && !(title as HTMLElement).dataset.done) {
           (title as HTMLElement).dataset.done = '1';
           const split = new SplitText(title, { type: 'lines,words' });
           gsap.from(split.words, { y: 36, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out' });
         }
 
-        // Split-Horizon Shutter Reveal
         gsap.to('#shutter-top', {
           yPercent: -100,
           ease: 'none',
@@ -419,7 +492,6 @@ const readinessItems = [
           scrollTrigger: { trigger: '#horizon-reveal', start: 'top 75%', end: 'center center', scrub: true },
         });
 
-        // Z-Depth Parallax
         document.querySelectorAll('.z-depth-bg').forEach((bg) => {
           gsap.to(bg, {
             yPercent: 14,
@@ -429,11 +501,10 @@ const readinessItems = [
           });
         });
 
-        // Continuous Elastic Spine
         gsap.to('#elastic-spine', {
           height: '100%',
           ease: 'none',
-          scrollTrigger: { trigger: '#waypoints', start: 'top center', end: 'bottom center', scrub: true },
+          scrollTrigger: { trigger: '#rides-reel', start: 'top center', end: 'bottom center', scrub: true },
         });
       } else {
         const st = document.getElementById('shutter-top');
@@ -442,12 +513,12 @@ const readinessItems = [
         if (sb) sb.style.display = 'none';
       }
 
-      // 2. Slide-over Spatial Kerala Map Drawer
+      // 2. Slide-over Ride Sheet & Map Drawer (with Swipeable Per-Ride Gallery)
       const drawer = document.getElementById('spatial-drawer');
       const closeBtn = document.getElementById('close-drawer-btn');
       const openMapBtn = document.getElementById('open-map-drawer-btn');
-      const ridesEl = document.getElementById('cinema-rides-json');
-      const rides = JSON.parse(ridesEl?.textContent || '[]');
+      const rides = JSON.parse(document.getElementById('cinema-rides-json')?.textContent || '[]');
+      const fallbackPhotos = JSON.parse(document.getElementById('fallback-photos-json')?.textContent || '[]');
       const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
 
       function openDrawer(rideId?: string) {
@@ -473,6 +544,17 @@ const readinessItems = [
         set('drw-title', ride.title);
         set('drw-route', `${ride.origin} → ${ride.destination} · ${ride.distance_km} KM`);
         set('drw-notes', ride.summary || '');
+
+        const galleryEl = document.getElementById('drw-gallery');
+        if (galleryEl) {
+          const imgs = ride.photos && ride.photos.length ? ride.photos : fallbackPhotos;
+          galleryEl.innerHTML = imgs
+            .map(
+              (url: string) =>
+                `<img src="${url}" alt="${ride.title}" loading="lazy" class="snap-start shrink-0 w-72 h-44 object-cover rounded-lg border border-white/10" />`
+            )
+            .join('');
+        }
 
         const album = document.getElementById('drw-album') as HTMLAnchorElement | null;
         if (album) {
@@ -500,8 +582,6 @@ const readinessItems = [
 
       if (openMapBtn) openMapBtn.addEventListener('click', () => openDrawer());
       if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
-
       document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
         btn.addEventListener('click', () => openDrawer((btn as HTMLElement).dataset.openDrawer));
       });
@@ -527,7 +607,137 @@ const readinessItems = [
         });
       });
 
-      // 3. localStorage Readiness Check
+      // 3. Equal-Treatment Riders: Session-Shuffled Strip + Searchable/Sortable Full Roster Drawer
+      const riders = JSON.parse(document.getElementById('cinema-riders-json')?.textContent || '[]');
+      const riderById = new Map(riders.map((r: any) => [r.rider_id, r]));
+
+      function shuffle(arr: any[]) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      const stripEl = document.getElementById('shuffled-riders-strip');
+      if (stripEl && riders.length > 0) {
+        const sampleRiders = shuffle(riders).slice(0, 5);
+        stripEl.innerHTML = sampleRiders
+          .map(
+            (r: any) => `
+          <button type="button" data-open-rider="${r.rider_id}" class="w-full py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left hover:px-2 transition-all cursor-pointer">
+            <div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-chalk">${r.name}</div>
+              <div class="font-mono text-xs text-smoke">${r.bike_model} · ${r.district}</div>
+            </div>
+            <span class="font-mono text-xs font-bold text-laser shrink-0">${r.rider_id} →</span>
+          </button>`
+          )
+          .join('');
+      }
+
+      const rosterDrawer = document.getElementById('roster-drawer');
+      const openRosterBtn = document.getElementById('open-roster-btn');
+      const closeRosterBtn = document.getElementById('close-roster-btn');
+      const searchInput = document.getElementById('roster-search') as HTMLInputElement | null;
+      const sortSelect = document.getElementById('roster-sort') as HTMLSelectElement | null;
+      const rosterList = document.getElementById('roster-list');
+      const detailBox = document.getElementById('rider-detail-box');
+      const rdClose = document.getElementById('rd-close');
+
+      function showRiderDetail(riderId: string) {
+        const r: any = riderById.get(riderId);
+        if (!r || !detailBox) return;
+        detailBox.classList.remove('hidden');
+        const set = (id: string, val: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set('rd-id', r.rider_id);
+        set('rd-name', r.name);
+        set('rd-meta', `${r.bike_model} · ${r.district} · Since ${r.member_since}`);
+        set('rd-story', r.story || '');
+        set('rd-rides', `${r.rides_attended || 0} Club Rides`);
+        const photo = document.getElementById('rd-photo') as HTMLImageElement | null;
+        if (photo) {
+          if (r.photo_url) {
+            photo.src = r.photo_url;
+            photo.classList.remove('hidden');
+          } else {
+            photo.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderRoster() {
+        if (!rosterList) return;
+        const q = (searchInput?.value || '').toLowerCase().trim();
+        const sortBy = sortSelect?.value || 'name';
+        const filtered = riders
+          .filter(
+            (r: any) =>
+              !q ||
+              r.name.toLowerCase().includes(q) ||
+              r.district.toLowerCase().includes(q) ||
+              r.bike_model.toLowerCase().includes(q) ||
+              r.rider_id.toLowerCase().includes(q)
+          )
+          .sort((a: any, b: any) => {
+            if (sortBy === 'chapter') return a.district.localeCompare(b.district);
+            if (sortBy === 'year') return String(a.member_since).localeCompare(String(b.member_since));
+            return a.name.localeCompare(b.name);
+          });
+
+        rosterList.innerHTML = filtered
+          .map(
+            (r: any) => `
+          <button type="button" data-roster-pick="${r.rider_id}" class="w-full py-4 flex items-center justify-between gap-4 text-left hover:bg-white/5 px-2 transition-colors cursor-pointer">
+            <div>
+              <div class="font-display text-lg font-bold text-chalk">${r.name}</div>
+              <div class="font-mono text-xs text-smoke">${r.bike_model} · ${r.district} · ${r.member_since}</div>
+            </div>
+            <span class="font-mono text-xs font-bold text-laser shrink-0">${r.rider_id}</span>
+          </button>`
+          )
+          .join('');
+
+        rosterList.querySelectorAll('[data-roster-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => showRiderDetail((btn as HTMLElement).dataset.rosterPick || ''));
+        });
+      }
+
+      function openRoster(riderId?: string) {
+        if (!rosterDrawer) return;
+        rosterDrawer.classList.remove('translate-x-full');
+        rosterDrawer.setAttribute('aria-hidden', 'false');
+        renderRoster();
+        if (riderId) showRiderDetail(riderId);
+      }
+      function closeRoster() {
+        if (!rosterDrawer) return;
+        rosterDrawer.classList.add('translate-x-full');
+        rosterDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      if (openRosterBtn) openRosterBtn.addEventListener('click', () => openRoster());
+      if (closeRosterBtn) closeRosterBtn.addEventListener('click', closeRoster);
+      if (rdClose && detailBox) rdClose.addEventListener('click', () => detailBox.classList.add('hidden'));
+      if (searchInput) searchInput.addEventListener('input', renderRoster);
+      if (sortSelect) sortSelect.addEventListener('change', renderRoster);
+
+      document.querySelectorAll('[data-open-rider]').forEach((btn) => {
+        btn.addEventListener('click', () => openRoster((btn as HTMLElement).dataset.openRider));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          closeRoster();
+        }
+      });
+
+      // 4. First Ride Readiness Check
       const checks = document.querySelectorAll('.end-ready-check') as NodeListOf<HTMLInputElement>;
       const pctEl = document.getElementById('end-ready-pct');
       const saved = JSON.parse(localStorage.getItem('rrk_readiness_v1') || '{}');
@@ -548,10 +758,10 @@ const readinessItems = [
       syncReady();
     }
 
-    initThumpCinema();
+    initExperience();
     document.addEventListener('astro:after-swap', () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
-      initThumpCinema();
+      initExperience();
     });
   </script>
 </BaseLayout>

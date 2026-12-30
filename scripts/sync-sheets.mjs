@@ -178,6 +178,7 @@ function normalizeRoute(r, idx, config) {
     youtube_id: ytId,
     youtube_url: ytUrl,
     social_url: socialUrl,
+    photos: splitList(r.highlight_photos || r.photos),
     attendees: [],
     rider_count: 0,
     ...(r.sample ? { sample: true } : {}),

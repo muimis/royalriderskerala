@@ -34,7 +34,7 @@ const {
     <ClientRouter />
   </head>
   <body class="min-h-screen bg-tarmac text-chalk selection:bg-laser selection:text-white">
-    <!-- Minimal Floating Corner HUD (No Navbar, No Footer Wall) -->
+    <!-- Minimal Floating Corner HUD -->
     <header class="fixed top-0 inset-x-0 z-50 pointer-events-none">
       <div class="flex items-center justify-between px-5 py-5 sm:px-10">
         <a
@@ -51,10 +51,10 @@ const {
           <button
             id="ambient-toggle"
             type="button"
-            aria-pressed="false"
-            class="hover:text-chalk transition-colors cursor-pointer"
+            aria-pressed="true"
+            class="border border-laser/60 bg-laser/10 px-2.5 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            <span id="ambient-label">SOUND: OFF</span>
+            <span id="ambient-label">MUTE</span>
           </button>
           <button
             id="index-open-btn"
@@ -74,17 +74,17 @@ const {
       aria-hidden="true"
     >
       <div class="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-smoke">
-        <span>ROYAL RIDERS KERALA // {clubData.stats.timelineSpan}</span>
+        <span>ROYAL RIDERS KERALA · {clubData.stats.timelineSpan}</span>
         <button id="index-close-btn" type="button" class="text-chalk hover:text-laser cursor-pointer">
           CLOSE [ESC]
         </button>
       </div>
 
       <nav class="space-y-4">
-        <a href="/#oscilloscope" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Ignition</a>
-        <a href="/#waypoints" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. The Rides</a>
-        <a href="/#credits" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">03. The People</a>
-        <a href="/#end-of-road" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. Join &amp; Code</a>
+        <a href="/#opening" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Start</a>
+        <a href="/#rides-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. The Rides</a>
+        <a href="/#riders-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">03. The Riders</a>
+        <a href="/#club-code" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. Ride With Us</a>
       </nav>
 
       <div class="flex flex-wrap justify-between gap-4 font-mono text-xs text-smoke">
@@ -128,55 +128,61 @@ const {
           if (e.key === 'Escape') toggleOverlay(false);
         });
 
-        // Muted-by-default WebAudio thump & rain-on-tarmac ambient soundscape
+        // Vintage Bullet Thump — ON by default, arms on first tap/scroll, graceful silent fallback
         const btn = document.getElementById('ambient-toggle');
         const label = document.getElementById('ambient-label');
         if (!btn || btn.dataset.bound === '1') return;
         btn.dataset.bound = '1';
 
-        let ctx: AudioContext | null = null;
-        let masterGain: GainNode | null = null;
-        let active = false;
+        let soundEnabled = true;
+        let audio: HTMLAudioElement | null = null;
+        let armed = false;
 
-        btn.addEventListener('click', () => {
-          if (!ctx) {
-            const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-            ctx = new AudioCtx();
-            masterGain = ctx.createGain();
-            masterGain.gain.value = 0.0;
-            masterGain.connect(ctx.destination);
-
-            const bufferSize = ctx.sampleRate * 2;
-            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const output = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
-            const noise = ctx.createBufferSource();
-            noise.buffer = noiseBuffer;
-            noise.loop = true;
-
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 260;
-            noise.connect(filter);
-            filter.connect(masterGain);
-            noise.start();
-
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.value = 46;
-            const oscGain = ctx.createGain();
-            oscGain.gain.value = 0.16;
-            osc.connect(oscGain);
-            oscGain.connect(masterGain);
-            osc.start();
+        async function armAudio() {
+          if (armed || !soundEnabled) return;
+          armed = true;
+          try {
+            const check = await fetch('/audio/bullet-idle.mp3', { method: 'HEAD' });
+            if (!check.ok) return; // Graceful silent fallback if file not present yet
+            audio = new Audio('/audio/bullet-idle.mp3');
+            audio.loop = true;
+            audio.volume = 0;
+            await audio.play();
+            // Smooth fade-in
+            const fade = setInterval(() => {
+              if (!audio || !soundEnabled) { clearInterval(fade); return; }
+              if (audio.volume < 0.24) {
+                audio.volume = Math.min(0.25, audio.volume + 0.03);
+              } else {
+                clearInterval(fade);
+              }
+            }, 80);
+          } catch {
+            // Silent fallback if browser blocks or file missing
           }
-          if (ctx.state === 'suspended') ctx.resume();
-          active = !active;
-          if (masterGain && ctx) {
-            masterGain.gain.setTargetAtTime(active ? 0.07 : 0.0, ctx.currentTime, 0.25);
+        }
+
+        const firstGesture = () => {
+          armAudio();
+          window.removeEventListener('pointerdown', firstGesture);
+          window.removeEventListener('scroll', firstGesture);
+        };
+        window.addEventListener('pointerdown', firstGesture, { once: true, passive: true });
+        window.addEventListener('scroll', firstGesture, { once: true, passive: true });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          soundEnabled = !soundEnabled;
+          btn.setAttribute('aria-pressed', String(soundEnabled));
+          if (label) label.textContent = soundEnabled ? 'MUTE' : 'SOUND: OFF';
+          btn.classList.toggle('border-laser/60', soundEnabled);
+          btn.classList.toggle('bg-laser/10', soundEnabled);
+          if (!soundEnabled && audio) {
+            audio.pause();
+          } else if (soundEnabled) {
+            if (audio) audio.play().catch(() => {});
+            else armAudio();
           }
-          btn.setAttribute('aria-pressed', String(active));
-          if (label) label.textContent = active ? 'SOUND: ON' : 'SOUND: OFF';
         });
       }
 
