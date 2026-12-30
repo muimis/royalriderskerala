@@ -54,7 +54,7 @@ const {
             aria-pressed="true"
             class="border border-laser/60 bg-laser/10 px-2.5 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            <span id="ambient-label">MUTE</span>
+            <span id="ambient-label">Thump: On</span>
           </button>
           <button
             id="index-open-btn"
@@ -179,7 +179,7 @@ const {
           e.stopPropagation();
           soundEnabled = !soundEnabled;
           btn.setAttribute('aria-pressed', String(soundEnabled));
-          if (label) label.textContent = soundEnabled ? 'MUTE' : 'SOUND: OFF';
+          if (label) label.textContent = soundEnabled ? 'Thump: On' : 'Muted';
           btn.classList.toggle('border-laser/60', soundEnabled);
           btn.classList.toggle('bg-laser/10', soundEnabled);
           if (!soundEnabled && audio) {
