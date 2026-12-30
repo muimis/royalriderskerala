@@ -1,24 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #070809;
-  --color-charcoal: #101215;
-  --color-stone: #1b1e23;
-  --color-signal: #e61919;
-  --color-amber: #e5a93c;
-  --color-ivory: #f4f1ea;
-  --color-ash: #9499a3;
+  --color-parchment: #f3efe6;
+  --color-contour: #e2ddd2;
+  --color-carbon: #141414;
+  --color-safety: #ff4d00;
+  --color-graphite: #52504a;
 
-  --font-display: "Syne", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Oswald", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: var(--color-obsidian);
-    color: var(--color-ivory);
+    background-color: var(--color-parchment);
+    color: var(--color-carbon);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -26,37 +23,14 @@
 
   body {
     overflow-x: hidden;
+    background-color: var(--color-parchment);
+    /* Ultra-thin topographic contour lines */
+    background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 80 Q 80 30 160 80 T 320 80 M0 160 Q 90 210 180 150 T 320 170 M0 250 Q 70 210 150 260 T 320 240' fill='none' stroke='%23E2DDD2' stroke-width='1'/%3E%3C/svg%3E");
   }
 }
 
-/* 35mm film grain */
-.film-grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.038;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Subtle warm tungsten pointer glow on desktop */
-#headlight-glow {
-  position: fixed;
-  width: 520px;
-  height: 520px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 5;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(229, 169, 60, 0.09) 0%, rgba(230, 25, 25, 0.03) 40%, transparent 70%);
-  transition: opacity 0.4s ease;
-}
-
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  #headlight-glow {
-    display: none;
-  }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

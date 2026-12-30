@@ -7,89 +7,84 @@ const partners = clubData.partners || [];
 const terrains = ['All', ...new Set(rides.map((r) => r.terrain).filter(Boolean))];
 
 const clubCode = [
-  { num: '01', title: 'Full-Face Helmet', desc: 'Mandatory for every rider on every roll-out, strongly recommended for pillions.' },
-  { num: '02', title: 'Crash Guard & Docs', desc: 'Fitted crash guard and up-to-date DL, RC, Insurance, and PUC on every motorcycle.' },
-  { num: '03', title: 'Ride Together, Never Race', desc: 'We hold staggered formation, respect the Lead and Sweep, and wait at every turn.' },
+  { num: '01', title: 'Full-Face Helmet', desc: 'Mandatory for every rider on every roll-out; strongly recommended for pillions.' },
+  { num: '02', title: 'Crash Guard & Docs', desc: 'Fitted crash guard and valid DL, RC, Insurance, and PUC on every motorcycle.' },
+  { num: '03', title: 'Ride Together, Never Race', desc: 'Hold staggered formation, respect Lead and Sweep, and wait at every turn.' },
   { num: '04', title: 'Zero Intoxicants, Zero Ego', desc: 'Alcohol and narcotics are strictly prohibited. Respect every rider equally.' },
-  { num: '05', title: 'People Over Machine', desc: 'Apolitical, secular, and welcoming—especially to first-time and women riders.' },
+  { num: '05', title: 'People Over Machine', desc: 'Apolitical, secular, and inclusive—welcoming first-time and women riders.' },
 ];
 
 const readinessItems = [
   { id: 'gear', label: 'Full-face helmet, riding jacket/gloves, and sturdy boots' },
   { id: 'bike', label: 'Crash guard fitted, tyres, chain, and brakes checked' },
   { id: 'docs', label: 'Valid Driving Licence, RC, Insurance, and PUC carried' },
-  { id: 'code', label: 'Read and agree to the 5-rule RRK Club Code above' },
+  { id: 'code', label: 'Read and agree to the 5-rule RRK Club Code' },
 ];
 ---
 
 <BaseLayout title={`Join & First Ride — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-5 pt-28 pb-12 sm:px-8">
-    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">
-      New Rider Orientation · Est. {clubData.stats.clubAge.sinceYear}
+  <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8 border-b border-carbon/15">
+    <span class="font-mono text-xs font-bold uppercase tracking-widest text-safety">
+      DISPATCH BRIEFING // EST. {clubData.stats.clubAge.sinceYear}
     </span>
-    <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight mt-2 text-ivory">
-      Ride With Us
+    <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-carbon">
+      First Ride &amp; Join
     </h1>
-    <p class="mt-3 max-w-2xl text-base text-ash leading-relaxed">
-      No racing, no hierarchy, no membership fees. Check our five ground rules, run through your pre-ride check, and introduce yourself when you're ready.
+    <p class="mt-3 max-w-2xl text-base text-graphite">
+      No racing, no hierarchy, no membership fees. Check our five ground rules and run through your pre-ride readiness below.
     </p>
   </section>
 
   <!-- 5-Rule Club Code -->
-  <section class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ivory mb-6">The Club Code</h2>
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+    <h2 class="font-display text-2xl font-bold uppercase text-carbon mb-5">5-Rule Club Code</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       {clubCode.map((rule) => (
-        <div class="rounded-2xl bg-charcoal p-5 space-y-2">
-          <div class="font-mono text-xs text-signal">{rule.num}</div>
-          <h3 class="font-display text-lg font-bold text-ivory">{rule.title}</h3>
-          <p class="text-sm text-ash leading-relaxed">{rule.desc}</p>
+        <div class="border border-carbon/20 bg-parchment p-5 space-y-2">
+          <div class="font-mono text-xs font-bold text-safety">{rule.num}</div>
+          <h3 class="font-display text-lg font-bold uppercase text-carbon">{rule.title}</h3>
+          <p class="text-sm text-graphite leading-relaxed">{rule.desc}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- Interactive Readiness Check (localStorage) + Route Finder -->
-  <section class="mx-auto max-w-6xl px-5 pb-20 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-    <div class="lg:col-span-6 rounded-2xl bg-charcoal p-6 sm:p-8 space-y-5">
-      <div class="flex items-center justify-between">
+  <!-- Readiness Check + Route Finder + Intake Link -->
+  <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-6 border-2 border-carbon bg-parchment p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-carbon/15 pb-3">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">Saved on Your Phone</span>
-          <h2 class="font-display text-2xl font-bold text-ivory mt-1">First Ride Readiness</h2>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-safety font-bold">SAVED ON DEVICE</span>
+          <h2 class="font-display text-2xl font-bold uppercase text-carbon">First Ride Readiness</h2>
         </div>
-        <span id="join-ready-pct" class="font-mono text-2xl font-bold text-amber">0%</span>
+        <span id="join-ready-pct" class="font-mono text-2xl font-bold text-safety">0%</span>
       </div>
 
       <div class="space-y-3">
         {readinessItems.map((item) => (
-          <label class="flex items-start gap-3 rounded-xl bg-obsidian/70 p-4 cursor-pointer hover:bg-obsidian transition-colors">
-            <input
-              type="checkbox"
-              data-ready-id={item.id}
-              class="join-ready-check mt-1 h-4 w-4 accent-[#e61919] cursor-pointer"
-            />
-            <span class="text-sm text-ivory/90 leading-relaxed">{item.label}</span>
+          <label class="flex items-start gap-3 border border-carbon/15 p-3.5 cursor-pointer hover:border-carbon transition-colors">
+            <input type="checkbox" data-ready-id={item.id} class="join-ready-check mt-1 h-4 w-4 accent-[#FF4D00] cursor-pointer" />
+            <span class="text-sm text-carbon">{item.label}</span>
           </label>
         ))}
       </div>
 
-      <div id="join-ready-msg" class="text-xs text-ash pt-1">
-        Tick all four items before your first Sunday roll-out.
+      <div id="join-ready-msg" class="font-mono text-xs text-graphite">
+        Tick all four items before your first dawn roll-out.
       </div>
     </div>
 
-    <!-- Visitor Route Finder + Discreet Rider Intake Link -->
     <div class="lg:col-span-6 space-y-6">
-      <div class="rounded-2xl bg-charcoal p-6 sm:p-8 space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-amber">Route Finder</span>
-        <h2 class="font-display text-2xl font-bold text-ivory">Pick a Club-Tested Route</h2>
+      <div class="border border-carbon/20 bg-parchment p-6 space-y-4">
+        <span class="font-mono text-[10px] uppercase tracking-widest text-safety font-bold">ROUTE FINDER</span>
+        <h2 class="font-display text-2xl font-bold uppercase text-carbon">Club-Tested Routes</h2>
         <div class="flex flex-wrap gap-2">
           {terrains.map((t, idx) => (
             <button
               type="button"
               data-terrain={t}
-              class={`jf-terrain-btn rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                idx === 0 ? 'bg-signal text-white' : 'bg-obsidian text-ash hover:text-ivory'
+              class={`jf-terrain-btn px-3 py-1 font-mono text-xs font-bold uppercase cursor-pointer ${
+                idx === 0 ? 'bg-carbon text-parchment' : 'border border-carbon/25 text-carbon'
               }`}
             >
               {t}
@@ -97,36 +92,29 @@ const readinessItems = [
           ))}
         </div>
 
-        <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+        <div class="divide-y divide-carbon/15 border-t border-carbon/15 max-h-56 overflow-y-auto">
           {rides.map((r) => (
-            <a
-              href={`/rides/${r.ride_id}`}
-              data-terrain={r.terrain}
-              class="jf-ride-item flex items-center justify-between rounded-xl bg-obsidian/70 px-4 py-3 hover:bg-obsidian transition-colors"
-            >
+            <a href={`/rides/${r.ride_id}`} data-terrain={r.terrain} class="jf-ride-item flex items-center justify-between py-3 hover:bg-carbon/5 px-1">
               <div>
-                <div class="text-sm font-semibold text-ivory">{r.origin} → {r.destination}</div>
-                <div class="text-xs text-ash">{r.terrain} · {r.date}</div>
+                <div class="font-display text-base font-bold uppercase text-carbon">{r.origin} → {r.destination}</div>
+                <div class="font-mono text-[11px] text-graphite">{r.terrain} · {r.date}</div>
               </div>
-              <span class="font-mono text-xs text-amber">{r.distance_km} km</span>
+              <span class="font-mono text-xs font-bold text-safety">{r.distance_km} KM</span>
             </a>
           ))}
         </div>
       </div>
 
-      <!-- Discreet Rider Intake Box -->
-      <div class="rounded-2xl bg-charcoal p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="border-2 border-safety bg-parchment p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 class="font-display text-xl font-bold text-ivory">Already riding with us?</h3>
-          <p class="text-sm text-ash mt-1">
-            Submit your profile once to receive your permanent RRK Rider ID.
-          </p>
+          <h3 class="font-display text-xl font-bold uppercase text-carbon">Already riding with RRK?</h3>
+          <p class="text-sm text-graphite mt-1">Submit your rider profile once to receive your permanent RRK Rider ID.</p>
         </div>
         <a
           href={clubData.config.intake_form_url}
           target="_blank"
           rel="noopener noreferrer"
-          class="rounded-full bg-signal px-6 py-3 text-xs font-semibold text-white hover:bg-red-500 transition-colors shrink-0 text-center"
+          class="bg-safety px-6 py-3 font-mono text-xs font-bold uppercase text-white hover:bg-orange-600 transition-colors shrink-0 text-center"
         >
           Rider Intake Form ↗
         </a>
@@ -134,14 +122,13 @@ const readinessItems = [
     </div>
   </section>
 
-  <!-- Auto-hidden Partners Strip -->
   {partners.length > 0 && (
-    <section class="mx-auto max-w-6xl px-5 pb-20 sm:px-8 border-t border-white/10 pt-14">
-      <h2 class="font-display text-2xl font-bold text-ivory mb-6">Community Partners</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
+    <section class="mx-auto max-w-6xl px-4 pb-16 sm:px-8 border-t border-carbon/15 pt-12">
+      <h2 class="font-display text-2xl font-bold uppercase text-carbon mb-6">Community Partners</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
         {partners.map((p: any) => (
-          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="rounded-xl bg-charcoal p-5 text-center hover:bg-stone transition-colors">
-            <div class="font-display font-bold text-ivory">{p.name}</div>
+          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="border border-carbon/20 p-4 text-center font-display font-bold uppercase text-carbon hover:border-safety">
+            {p.name}
           </a>
         ))}
       </div>
@@ -174,9 +161,7 @@ const readinessItems = [
         if (pctEl) pctEl.textContent = `${pct}%`;
         if (msgEl) {
           msgEl.textContent =
-            pct === 100
-              ? 'You are ready for your first RRK roll-out. See you at dawn.'
-              : `${checks.length - count} item(s) left before your first roll-out.`;
+            pct === 100 ? 'CLEARED FOR ROLL-OUT.' : `${checks.length - count} item(s) remaining.`;
         }
       }
 
@@ -194,10 +179,11 @@ const readinessItems = [
           const t = (btn as HTMLElement).dataset.terrain || 'All';
           document.querySelectorAll('.jf-terrain-btn').forEach((b) => {
             const active = (b as HTMLElement).dataset.terrain === t;
-            b.classList.toggle('bg-signal', active);
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('bg-obsidian', !active);
-            b.classList.toggle('text-ash', !active);
+            b.classList.toggle('bg-carbon', active);
+            b.classList.toggle('text-parchment', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-carbon/25', !active);
+            b.classList.toggle('text-carbon', !active);
           });
           document.querySelectorAll('.jf-ride-item').forEach((el) => {
             const item = el as HTMLElement;
@@ -206,7 +192,6 @@ const readinessItems = [
         });
       });
     }
-
     initJoinPage();
     document.addEventListener('astro:after-swap', initJoinPage);
   </script>
