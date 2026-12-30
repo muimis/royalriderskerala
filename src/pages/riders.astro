@@ -7,47 +7,47 @@ const partners = clubData.partners || [];
 ---
 
 <BaseLayout title={`The Garage — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8 border-b border-carbon/15">
-    <span class="font-mono text-xs font-bold uppercase tracking-widest text-safety">
+  <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8 border-b border-white/15/15">
+    <span class="font-mono text-xs font-bold uppercase tracking-widest text-laser">
       THE GARAGE // EST. {clubData.stats.clubAge.sinceYear}
     </span>
-    <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-carbon">
+    <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-chalk">
       Riders &amp; Machines
     </h1>
-    <p class="mt-3 max-w-2xl text-base text-graphite leading-relaxed">
-      Apolitical, secular, and zero ego. Every approved member carries a permanent <code class="font-mono text-carbon font-bold">RRK-XXXX</code> ID.
+    <p class="mt-3 max-w-2xl text-base text-smoke leading-relaxed">
+      Apolitical, secular, and zero ego. Every approved member carries a permanent <code class="font-mono text-chalk font-bold">RRK-XXXX</code> ID.
     </p>
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-12 sm:px-8">
     {riders.length === 0 ? (
-      <div class="border border-carbon/20 p-10 text-center space-y-4">
-        <p class="text-base text-graphite">
+      <div class="border border-white/15/20 p-10 text-center space-y-4">
+        <p class="text-base text-smoke">
           Rider profiles are currently being reviewed and approved.
         </p>
-        <a href="/join" class="inline-block bg-safety px-6 py-3 font-mono text-xs font-bold uppercase text-white">
+        <a href="/join" class="inline-block bg-laser px-6 py-3 font-mono text-xs font-bold uppercase text-white">
           Register as Rider →
         </a>
       </div>
     ) : (
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {riders.map((rider) => (
-          <a href={`/riders/${rider.rider_id}`} class="border border-carbon/20 bg-parchment p-5 hover:border-safety transition-colors flex flex-col justify-between space-y-4">
+          <a href={`/riders/${rider.rider_id}`} class="border border-white/15/20 bg-tarmac p-5 hover:border-laser transition-colors flex flex-col justify-between space-y-4">
             <div>
               {rider.photo_url && (
-                <div class="aspect-[4/3] overflow-hidden mb-4 border border-carbon/10">
+                <div class="aspect-[4/3] overflow-hidden mb-4 border border-white/15/10">
                   <img src={rider.photo_url} alt={rider.name} loading="lazy" class="h-full w-full object-cover" />
                 </div>
               )}
-              <div class="flex items-center justify-between font-mono text-xs text-graphite">
+              <div class="flex items-center justify-between font-mono text-xs text-smoke">
                 <span>{rider.district}</span>
-                <span class="font-bold text-carbon">{rider.rider_id}</span>
+                <span class="font-bold text-chalk">{rider.rider_id}</span>
               </div>
-              <h2 class="font-display text-2xl font-bold uppercase text-carbon mt-2">{rider.name}</h2>
-              <div class="font-mono text-xs text-safety mt-0.5">{rider.bike_model}</div>
-              {rider.story && <p class="text-sm text-graphite mt-2">{rider.story}</p>}
+              <h2 class="font-display text-2xl font-bold uppercase text-chalk mt-2">{rider.name}</h2>
+              <div class="font-mono text-xs text-laser mt-0.5">{rider.bike_model}</div>
+              {rider.story && <p class="text-sm text-smoke mt-2">{rider.story}</p>}
             </div>
-            <div class="font-mono text-[11px] text-graphite pt-3 border-t border-carbon/10">
+            <div class="font-mono text-[11px] text-smoke pt-3 border-t border-white/15/10">
               SINCE {rider.member_since} · {rider.rides_attended} RIDES · {rider.total_km} KM
             </div>
           </a>
@@ -57,11 +57,11 @@ const partners = clubData.partners || [];
   </section>
 
   {partners.length > 0 && (
-    <section class="mx-auto max-w-6xl px-4 pb-16 sm:px-8 border-t border-carbon/15 pt-12">
-      <h2 class="font-display text-2xl font-bold uppercase text-carbon mb-6">Club Partners</h2>
+    <section class="mx-auto max-w-6xl px-4 pb-16 sm:px-8 border-t border-white/15/15 pt-12">
+      <h2 class="font-display text-2xl font-bold uppercase text-chalk mb-6">Club Partners</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
         {partners.map((p: any) => (
-          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="border border-carbon/20 p-4 text-center font-display font-bold uppercase text-carbon hover:border-safety">
+          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="border border-white/15/20 p-4 text-center font-display font-bold uppercase text-chalk hover:border-laser">
             {p.name}
           </a>
         ))}

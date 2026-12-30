@@ -285,6 +285,9 @@ const readinessItems = [
     </div>
   </section>
 
+  <!-- DRAWER BACKDROP -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm"></div>
+
   <!-- SLIDE-OVER RIDE SHEET & MAP DRAWER (Includes Swipeable Photo Gallery) -->
   <aside
     id="spatial-drawer"
@@ -354,6 +357,20 @@ const readinessItems = [
       </div>
 
       <p id="drw-notes" class="text-sm text-chalk/80 leading-relaxed">{defaultRide?.summary}</p>
+
+      <!-- Quick Ride Switcher Pills (Includes Out-of-Kerala Expeditions) -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        {rides.map((r) => (
+          <button
+            type="button"
+            data-drawer-switch={r.ride_id}
+            data-signature={String(Boolean(r.is_signature))}
+            class="drawer-switch-pill shrink-0 border border-white/15 px-3 py-1 font-mono text-[11px] text-smoke hover:border-laser hover:text-chalk transition-colors cursor-pointer"
+          >
+            {r.destination}
+          </button>
+        ))}
+      </div>
 
       <!-- YouTube Lite-Embed -->
       <div id="drw-yt-wrap" class={defaultRide?.youtube_id ? '' : 'hidden'}>
@@ -453,11 +470,12 @@ const readinessItems = [
     function initExperience() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // 1. Live single-cylinder pulse wave
+      // 1. Live single-cylinder pulse wave (with cleanup on page swap)
       const wavePath = document.getElementById('thump-wave');
       let phase = 0;
+      let rafId = 0;
       function tickWave() {
-        if (!wavePath) return;
+        if (!wavePath || !document.body.contains(wavePath)) return;
         phase += 0.09;
         let d = 'M 0 50';
         for (let x = 0; x <= 1200; x += 15) {
@@ -469,9 +487,10 @@ const readinessItems = [
           d += ` L ${x} ${y.toFixed(1)}`;
         }
         wavePath.setAttribute('d', d);
-        if (!reduced) requestAnimationFrame(tickWave);
+        if (!reduced) rafId = requestAnimationFrame(tickWave);
       }
       tickWave();
+      document.addEventListener('astro:before-swap', () => cancelAnimationFrame(rafId), { once: true });
 
       if (!reduced) {
         const title = document.querySelector('.hero-main-title');
@@ -513,7 +532,8 @@ const readinessItems = [
         if (sb) sb.style.display = 'none';
       }
 
-      // 2. Slide-over Ride Sheet & Map Drawer (with Swipeable Per-Ride Gallery)
+      // 2. Slide-over Ride Sheet & Map Drawer (with Swipeable Per-Ride Gallery & Backdrop)
+      const backdrop = document.getElementById('drawer-backdrop');
       const drawer = document.getElementById('spatial-drawer');
       const closeBtn = document.getElementById('close-drawer-btn');
       const openMapBtn = document.getElementById('open-map-drawer-btn');
@@ -521,8 +541,15 @@ const readinessItems = [
       const fallbackPhotos = JSON.parse(document.getElementById('fallback-photos-json')?.textContent || '[]');
       const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
 
+      function setBackdrop(show: boolean) {
+        if (backdrop) backdrop.classList.toggle('hidden', !show);
+        document.body.style.overflow = show ? 'hidden' : '';
+      }
+
       function openDrawer(rideId?: string) {
         if (!drawer) return;
+        closeRoster();
+        setBackdrop(true);
         drawer.classList.remove('translate-x-full');
         drawer.setAttribute('aria-hidden', 'false');
         if (rideId) populateDrawer(rideId);
@@ -531,6 +558,19 @@ const readinessItems = [
         if (!drawer) return;
         drawer.classList.add('translate-x-full');
         drawer.setAttribute('aria-hidden', 'true');
+        if (rosterDrawer?.classList.contains('translate-x-full')) setBackdrop(false);
+      }
+
+      // Wire YouTube Lite-Embed Play Button inside Drawer
+      const drwYtBtn = document.getElementById('drw-yt-btn') as HTMLElement | null;
+      if (drwYtBtn && drwYtBtn.dataset.bound !== '1') {
+        drwYtBtn.dataset.bound = '1';
+        drwYtBtn.addEventListener('click', () => {
+          const ytId = drwYtBtn.dataset.ytId;
+          const wrap = document.getElementById('drw-yt-wrap');
+          if (!ytId || !wrap) return;
+          wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1" class="w-full aspect-video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        });
       }
       function populateDrawer(rideId: string) {
         const ride: any = byId.get(rideId);
@@ -585,8 +625,11 @@ const readinessItems = [
       document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
         btn.addEventListener('click', () => openDrawer((btn as HTMLElement).dataset.openDrawer));
       });
-      document.querySelectorAll('.drawer-map-pin').forEach((pin) => {
-        pin.addEventListener('click', () => populateDrawer((pin as HTMLElement).dataset.rideId || ''));
+      document.querySelectorAll('.drawer-map-pin, .drawer-switch-pill').forEach((pin) => {
+        pin.addEventListener('click', () => {
+          const id = (pin as HTMLElement).dataset.rideId || (pin as HTMLElement).dataset.drawerSwitch || '';
+          populateDrawer(id);
+        });
       });
 
       document.querySelectorAll('.map-filter-btn').forEach((btn) => {
@@ -600,7 +643,7 @@ const readinessItems = [
             b.classList.toggle('border-white/20', !active);
             b.classList.toggle('text-smoke', !active);
           });
-          document.querySelectorAll('.drawer-map-pin').forEach((pin) => {
+          document.querySelectorAll('.drawer-map-pin, .drawer-switch-pill').forEach((pin) => {
             const p = pin as HTMLElement;
             p.classList.toggle('hidden', !(mode === 'all' || p.dataset.signature === 'true'));
           });
@@ -709,6 +752,8 @@ const readinessItems = [
 
       function openRoster(riderId?: string) {
         if (!rosterDrawer) return;
+        closeDrawer();
+        setBackdrop(true);
         rosterDrawer.classList.remove('translate-x-full');
         rosterDrawer.setAttribute('aria-hidden', 'false');
         renderRoster();
@@ -718,6 +763,14 @@ const readinessItems = [
         if (!rosterDrawer) return;
         rosterDrawer.classList.add('translate-x-full');
         rosterDrawer.setAttribute('aria-hidden', 'true');
+        if (drawer?.classList.contains('translate-x-full')) setBackdrop(false);
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener('click', () => {
+          closeDrawer();
+          closeRoster();
+        });
       }
 
       if (openRosterBtn) openRosterBtn.addEventListener('click', () => openRoster());

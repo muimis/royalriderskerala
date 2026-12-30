@@ -9,21 +9,21 @@ const rides = clubData.rides;
 
 <BaseLayout title={`Our Rides — ${clubData.config.name}`}>
   <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-carbon/15 pb-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/15/15 pb-8">
       <div>
-        <span class="font-mono text-xs font-bold uppercase tracking-widest text-safety">
+        <span class="font-mono text-xs font-bold uppercase tracking-widest text-laser">
           {clubData.stats.totalRides} RIDES // {clubData.stats.totalClubKm.toLocaleString()} KM LOGGED
         </span>
-        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-carbon">
+        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-chalk">
           Club Ride Logbook
         </h1>
       </div>
 
       <div class="flex items-center gap-2 font-mono text-xs shrink-0">
-        <button type="button" data-ride-filter="all" class="ride-filter-btn bg-carbon text-parchment px-4 py-2 font-bold uppercase cursor-pointer">
+        <button type="button" data-ride-filter="all" class="ride-filter-btn bg-white/10 text-tarmac px-4 py-2 font-bold uppercase cursor-pointer">
           All Rides ({rides.length})
         </button>
-        <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-carbon/25 text-carbon px-4 py-2 font-bold uppercase hover:border-safety cursor-pointer">
+        <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-white/15/25 text-chalk px-4 py-2 font-bold uppercase hover:border-laser cursor-pointer">
           Signature ({rides.filter((r) => r.is_signature).length})
         </button>
       </div>
@@ -35,10 +35,10 @@ const rides = clubData.rides;
       {rides.map((ride) => (
         <article
           data-signature={String(Boolean(ride.is_signature))}
-          class="ride-story-card border border-carbon/20 bg-parchment flex flex-col justify-between"
+          class="ride-story-card border border-white/15/20 bg-tarmac flex flex-col justify-between"
         >
           <a href={`/rides/${ride.ride_id}`} class="group block">
-            <div class="aspect-[4/3] overflow-hidden bg-carbon relative">
+            <div class="aspect-[4/3] overflow-hidden bg-white/10 relative">
               <Image
                 src={heroGhats}
                 alt={ride.title}
@@ -47,32 +47,32 @@ const rides = clubData.rides;
                 format="webp"
                 class="h-full w-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
               />
-              <div class="absolute top-3 left-3 bg-carbon text-parchment px-2.5 py-1 font-mono text-[10px] font-bold uppercase">
+              <div class="absolute top-3 left-3 bg-white/10 text-tarmac px-2.5 py-1 font-mono text-[10px] font-bold uppercase">
                 {ride.ride_id} {ride.is_signature ? '// SIGNATURE' : ''}
               </div>
-              <div class="absolute bottom-3 right-3 bg-safety text-white px-2.5 py-1 font-mono text-[11px] font-bold">
+              <div class="absolute bottom-3 right-3 bg-laser text-white px-2.5 py-1 font-mono text-[11px] font-bold">
                 {ride.distance_km} KM
               </div>
             </div>
 
             <div class="p-5">
-              <div class="font-mono text-[11px] text-graphite">{ride.date} · {ride.origin} → {ride.destination}</div>
-              <h2 class="font-display text-2xl font-bold uppercase text-carbon mt-1 group-hover:text-safety transition-colors">
+              <div class="font-mono text-[11px] text-smoke">{ride.date} · {ride.origin} → {ride.destination}</div>
+              <h2 class="font-display text-2xl font-bold uppercase text-chalk mt-1 group-hover:text-laser transition-colors">
                 {ride.title}
               </h2>
-              {ride.summary && <p class="text-sm text-graphite mt-2 line-clamp-2">{ride.summary}</p>}
+              {ride.summary && <p class="text-sm text-smoke mt-2 line-clamp-2">{ride.summary}</p>}
             </div>
           </a>
 
           {(ride.album_url || ride.youtube_url) && (
             <div class="px-5 pb-5 flex flex-wrap gap-4 font-mono text-xs font-bold uppercase">
               {ride.album_url && (
-                <a href={ride.album_url} target="_blank" rel="noopener noreferrer" class="text-safety hover:underline">
+                <a href={ride.album_url} target="_blank" rel="noopener noreferrer" class="text-laser hover:underline">
                   Open Full Album ↗
                 </a>
               )}
               {ride.youtube_url && (
-                <a href={ride.youtube_url} target="_blank" rel="noopener noreferrer" class="text-carbon hover:underline">
+                <a href={ride.youtube_url} target="_blank" rel="noopener noreferrer" class="text-chalk hover:underline">
                   Watch Video ↗
                 </a>
               )}
@@ -94,11 +94,11 @@ const rides = clubData.rides;
           const mode = (btn as HTMLElement).dataset.rideFilter || 'all';
           btns.forEach((b) => {
             const active = (b as HTMLElement).dataset.rideFilter === mode;
-            b.classList.toggle('bg-carbon', active);
-            b.classList.toggle('text-parchment', active);
+            b.classList.toggle('bg-white/10', active);
+            b.classList.toggle('text-tarmac', active);
             b.classList.toggle('border', !active);
-            b.classList.toggle('border-carbon/25', !active);
-            b.classList.toggle('text-carbon', !active);
+            b.classList.toggle('border-white/15/25', !active);
+            b.classList.toggle('text-chalk', !active);
           });
           cards.forEach((c) => {
             const el = c as HTMLElement;

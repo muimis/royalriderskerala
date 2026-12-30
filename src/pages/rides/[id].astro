@@ -16,46 +16,46 @@ const attendedRiders = (ride.attendees || []).map((id: string) => riderMap.get(i
 
 <BaseLayout title={`${ride.title} — ${clubData.config.name}`}>
   <article class="mx-auto max-w-4xl px-4 py-12 sm:px-8">
-    <a href="/rides" class="font-mono text-xs font-bold uppercase tracking-widest text-graphite hover:text-safety">
+    <a href="/rides" class="font-mono text-xs font-bold uppercase tracking-widest text-smoke hover:text-laser">
       ← Back to Logbook
     </a>
 
-    <div class="mt-6 border-2 border-carbon bg-parchment p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-carbon/15 pb-3">
-        <span class="font-mono text-xs font-bold text-safety">{ride.ride_id} {ride.is_signature ? '// SIGNATURE' : ''}</span>
-        <span class="font-mono text-xs uppercase text-graphite">{ride.status} · {ride.date}</span>
+    <div class="mt-6 border-2 border-white/15 bg-tarmac p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15/15 pb-3">
+        <span class="font-mono text-xs font-bold text-laser">{ride.ride_id} {ride.is_signature ? '// SIGNATURE' : ''}</span>
+        <span class="font-mono text-xs uppercase text-smoke">{ride.status} · {ride.date}</span>
       </div>
 
-      <h1 class="font-display text-4xl sm:text-6xl font-bold uppercase text-carbon">{ride.title}</h1>
-      {ride.summary && <p class="text-base text-graphite leading-relaxed">{ride.summary}</p>}
+      <h1 class="font-display text-4xl sm:text-6xl font-bold uppercase text-chalk">{ride.title}</h1>
+      {ride.summary && <p class="text-base text-smoke leading-relaxed">{ride.summary}</p>}
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-carbon/15 py-5 font-mono">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-white/15/15 py-5 font-mono">
         <div>
-          <div class="text-[10px] uppercase text-graphite">Distance</div>
-          <div class="text-xl font-bold text-carbon">{ride.distance_km} KM</div>
+          <div class="text-[10px] uppercase text-smoke">Distance</div>
+          <div class="text-xl font-bold text-chalk">{ride.distance_km} KM</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase text-graphite">Duration</div>
-          <div class="text-xl font-bold text-carbon">{ride.duration_text || '—'}</div>
+          <div class="text-[10px] uppercase text-smoke">Duration</div>
+          <div class="text-xl font-bold text-chalk">{ride.duration_text || '—'}</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase text-graphite">Terrain</div>
-          <div class="text-xl font-bold text-safety">{ride.terrain}</div>
+          <div class="text-[10px] uppercase text-smoke">Terrain</div>
+          <div class="text-xl font-bold text-laser">{ride.terrain}</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase text-graphite">Pack</div>
-          <div class="text-xl font-bold text-carbon">{attendedRiders.length} Riders</div>
+          <div class="text-[10px] uppercase text-smoke">Pack</div>
+          <div class="text-xl font-bold text-chalk">{attendedRiders.length} Riders</div>
         </div>
       </div>
 
-      <div class="font-mono text-xs text-graphite space-y-1">
-        <div>ORIGIN: <span class="text-carbon font-bold">{ride.origin}</span></div>
-        <div>DESTINATION: <span class="text-carbon font-bold">{ride.destination}</span></div>
+      <div class="font-mono text-xs text-smoke space-y-1">
+        <div>ORIGIN: <span class="text-chalk font-bold">{ride.origin}</span></div>
+        <div>DESTINATION: <span class="text-chalk font-bold">{ride.destination}</span></div>
       </div>
 
       <div class="flex flex-wrap gap-3 pt-2">
         {ride.album_url && (
-          <a href={ride.album_url} target="_blank" rel="noopener noreferrer" class="bg-safety px-5 py-2.5 font-mono text-xs font-bold uppercase text-white hover:bg-orange-600">
+          <a href={ride.album_url} target="_blank" rel="noopener noreferrer" class="bg-laser px-5 py-2.5 font-mono text-xs font-bold uppercase text-white hover:bg-orange-600">
             Open Full Album ↗
           </a>
         )}
@@ -67,7 +67,7 @@ const attendedRiders = (ride.attendees || []).map((id: string) => riderMap.get(i
           data-date={ride.date}
           data-origin={ride.origin}
           data-dest={ride.destination}
-          class="border border-carbon px-4 py-2.5 font-mono text-xs font-bold uppercase text-carbon hover:bg-carbon hover:text-parchment cursor-pointer"
+          class="border border-white/15 px-4 py-2.5 font-mono text-xs font-bold uppercase text-chalk hover:bg-white/10 hover:text-chalk cursor-pointer"
         >
           Add to Calendar (.ics) ↓
         </button>
