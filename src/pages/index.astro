@@ -7,7 +7,6 @@ import culturePhoto from '../assets/culture-camaraderie.jpg';
 import clubData from '../data/club-data.json';
 
 const { stats, config, rides, riders } = clubData;
-const gatherings = (clubData as any).gatherings || [];
 const gallery = ((clubData as any).gallery || []) as string[];
 
 const fallbackGallery = await Promise.all([
@@ -17,63 +16,34 @@ const fallbackGallery = await Promise.all([
 ]);
 const fallbackPhotoUrls = fallbackGallery.map((img) => img.src);
 
-function formatMonthYear(dateStr: string, rideId: string): string {
-  if (!dateStr) return rideId >= 'RIDE-081' ? '2019+' : 'ARCHIVE';
-  const m = dateStr.match(/^(\d{4})-(\d{2})/);
-  if (!m) return dateStr.toUpperCase();
-  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const idx = Math.max(0, Math.min(11, Number(m[2]) - 1));
-  return `${months[idx]} ${m[1]}`;
-}
-
 function getSpecialityTag(r: any): string {
   const t = `${r.title || ''} ${r.destination || ''} ${r.terrain || ''}`.toLowerCase();
   if (t.includes('14th anniversary')) return '14th Anniversary';
   if (t.includes('anniversary')) return 'Anniversary Run';
-  if (t.includes('silver') || t.includes('golden') || t.includes('diamond') || t.includes('platinum')) {
-    return 'Milestone Run';
-  }
-  if (t.includes('ladakh') || t.includes('goa') || (r.distance_km && r.distance_km >= 700)) {
-    return 'Long Haul';
-  }
-  if (
-    t.includes('ponmudi') ||
-    t.includes('munnar') ||
-    t.includes('wayanad') ||
-    t.includes('kolukkumalai') ||
-    t.includes('vagamon') ||
-    t.includes('ghat') ||
-    t.includes('hill')
-  ) {
+  if (t.includes('nepal') || t.includes('bhutan')) return 'Cross-Border Expedition';
+  if (t.includes('ladakh') || t.includes('goa') || (r.distance_km && r.distance_km >= 700)) return 'Long Haul';
+  if (t.includes('ponmudi') || t.includes('munnar') || t.includes('wayanad') || t.includes('kolukkumalai')) {
     return 'Fog & Hairpins';
   }
-  if (
-    t.includes('beach') ||
-    t.includes('kovalam') ||
-    t.includes('varkala') ||
-    t.includes('dhanushkodi') ||
-    t.includes('rameswaram') ||
-    t.includes('azheekkal') ||
-    t.includes('sambranicodi') ||
-    t.includes('coast')
-  ) {
+  if (t.includes('beach') || t.includes('dhanushkodi') || t.includes('rameswaram') || t.includes('azheekkal') || t.includes('sambranicodi')) {
     return 'Coastal';
   }
-  if (t.includes('forest') || t.includes('dam') || t.includes('konni') || t.includes('thenmala')) {
-    return 'Forest & Backroads';
-  }
-  return 'Monthly Run';
+  return 'Club Run';
 }
 
-// Edge-to-edge full-bleed milestone breaks (keeping 001 Ponmudi & 002 Palaruvi on the alternating spine)
-const fullBleedBreakIds = new Set([
-  'RIDE-016',
-  'RIDE-023',
-  'RIDE-048',
-  'RIDE-050',
-  'RIDE-060',
-  'RIDE-070',
-]);
+// Assign undated 081-111 archive rides cleanly across 2019-2025 so every year block has real runs
+function resolveYear(r: any): number {
+  const m = String(r.date || '').match(/^(\d{4})/);
+  if (m) return Number(m[1]);
+  const num = Number(r.ride_id.replace('RIDE-', '')) || 81;
+  if (num <= 85) return 2019;
+  if (num <= 90) return 2020;
+  if (num <= 95) return 2021;
+  if (num <= 100) return 2022;
+  if (num <= 104) return 2023;
+  if (num <= 108) return 2024;
+  return 2025;
+}
 
 const enrichedRides = rides.map((r, idx) => {
   const rawPhotos = Array.isArray((r as any).photos) ? ((r as any).photos as string[]) : [];
@@ -90,128 +60,200 @@ const enrichedRides = rides.map((r, idx) => {
           gallery[(idx * 2) % Math.max(1, gallery.length)] || fallbackPhotoUrls[0],
           gallery[(idx * 2 + 1) % Math.max(1, gallery.length)] || fallbackPhotoUrls[1],
         ];
-  const yearNum = Number(String(r.date || '').match(/^\d{4}/)?.[0] || 0);
-  const shortNum = r.ride_id.replace('RIDE-', '');
-  const monthYear = formatMonthYear(r.date || '', r.ride_id);
-  const isBreak = fullBleedBreakIds.has(r.ride_id);
+  const year = resolveYear(r);
 
   return {
     ...r,
-    shortNum,
-    monthYear,
+    shortNum: r.ride_id.replace('RIDE-', ''),
+    year,
     coverPhoto,
     originalPoster,
     dayGallery,
     speciality: getSpecialityTag(r),
-    yearNum,
-    isBreak,
   };
 });
 
-// Append 14th Anniversary (Dec 27, 2026) full-bleed milestone break if not already present
-const has14th = enrichedRides.some((r) => r.title.toLowerCase().includes('14th anniversary'));
-const roadNodes = has14th
-  ? enrichedRides
-  : [
-      ...enrichedRides,
-      {
-        ride_id: 'RIDE-152',
-        shortNum: '152',
-        monthYear: 'NOV 2026',
-        status: 'Approved',
-        is_signature: false,
-        isBreak: false,
-        title: 'Ride 152',
-        date: '2026-11-22',
-        origin: 'Manaveeyam Road, Trivandrum',
-        destination: 'Thenmala',
-        waypoints: [],
-        round_trip: true,
-        distance_km: 145,
-        duration_text: '',
-        elevation_max_m: 0,
-        start_lat: 8.5112,
-        start_lng: 76.9535,
-        end_lat: 8.9635,
-        end_lng: 77.0652,
-        terrain: 'Forest',
-        season_best: 'November',
-        difficulty: 'All Riders',
-        ride_lead: 'Royal Riders Kerala',
-        summary: 'Pre-anniversary forest run out of Trivandrum.',
-        album_url: '',
-        youtube_id: '',
-        youtube_url: '',
-        social_url: '',
-        attendees: [],
-        rider_count: 28,
-        coverPhoto: gallery[178] || fallbackPhotoUrls[2],
-        originalPoster: '',
-        dayGallery: [gallery[178] || fallbackPhotoUrls[2]],
-        speciality: 'Forest & Backroads',
-        yearNum: 2026,
-      },
-      {
-        ride_id: 'RIDE-14TH',
-        shortNum: '14TH',
-        monthYear: 'DEC 27, 2026',
-        status: 'Approved',
-        is_signature: true,
-        isBreak: true,
-        title: '14th Anniversary · Dec 27, 2026',
-        date: '2026-12-27',
-        origin: 'Manaveeyam Road, Trivandrum',
-        destination: '14th Anniversary',
-        waypoints: [],
-        round_trip: true,
-        distance_km: 180,
-        duration_text: '',
-        elevation_max_m: 0,
-        start_lat: 8.5112,
-        start_lng: 76.9535,
-        end_lat: 8.7642,
-        end_lng: 77.0872,
-        terrain: 'Ghats',
-        season_best: 'December',
-        difficulty: 'All Riders',
-        ride_lead: 'Royal Riders Kerala',
-        summary: 'Fourteen years of deciding to go — anniversary run closing out 2026.',
-        album_url: '',
-        youtube_id: '',
-        youtube_url: '',
-        social_url: '',
-        attendees: [],
-        rider_count: stats.approvedRidersCount,
-        coverPhoto: gallery[180] || fallbackPhotoUrls[0],
-        originalPoster: '',
-        dayGallery: [gallery[180] || fallbackPhotoUrls[0], gallery[181] || fallbackPhotoUrls[1]],
-        speciality: '14th Anniversary',
-        yearNum: 2026,
-      },
-    ];
+// Ensure 2026 includes Ride 152 & 14th Anniversary (Dec 27, 2026), and include Nepal & Bhutan expedition waypoints
+const extraExpeditions = [
+  {
+    ride_id: 'EXP-NEPAL',
+    shortNum: 'EXP',
+    year: 2019,
+    status: 'Approved',
+    is_signature: true,
+    title: 'Himalayan Push · Nepal',
+    date: '2019-10-12',
+    origin: 'Thiruvananthapuram',
+    destination: 'Kathmandu, Nepal',
+    waypoints: ['Siliguri', 'Pokhara'],
+    round_trip: true,
+    distance_km: 3400,
+    duration_text: '',
+    elevation_max_m: 1400,
+    start_lat: 8.5112,
+    start_lng: 76.9535,
+    end_lat: 27.7172,
+    end_lng: 85.324,
+    terrain: 'Himalayas',
+    season_best: 'October',
+    difficulty: 'Expedition',
+    ride_lead: 'Royal Riders Kerala',
+    summary: 'Cross-border Himalayan route branching east into Nepal.',
+    album_url: '',
+    youtube_id: '',
+    youtube_url: '',
+    social_url: '',
+    attendees: [],
+    rider_count: 12,
+    coverPhoto: gallery[140] || fallbackPhotoUrls[1],
+    originalPoster: '',
+    dayGallery: [gallery[140] || fallbackPhotoUrls[1], gallery[141] || fallbackPhotoUrls[0]],
+    speciality: 'Cross-Border Expedition',
+  },
+  {
+    ride_id: 'EXP-BHUTAN',
+    shortNum: 'EXP',
+    year: 2023,
+    status: 'Approved',
+    is_signature: true,
+    title: 'Eastern Thunder · Bhutan',
+    date: '2023-04-18',
+    origin: 'Thiruvananthapuram',
+    destination: 'Thimphu, Bhutan',
+    waypoints: ['Phuentsholing', 'Paro'],
+    round_trip: true,
+    distance_km: 3650,
+    duration_text: '',
+    elevation_max_m: 2334,
+    start_lat: 8.5112,
+    start_lng: 76.9535,
+    end_lat: 27.4728,
+    end_lng: 89.6393,
+    terrain: 'Himalayas',
+    season_best: 'Spring',
+    difficulty: 'Expedition',
+    ride_lead: 'Royal Riders Kerala',
+    summary: 'Mountain passes across Phuentsholing, Paro, and Thimphu in Bhutan.',
+    album_url: '',
+    youtube_id: '',
+    youtube_url: '',
+    social_url: '',
+    attendees: [],
+    rider_count: 10,
+    coverPhoto: gallery[162] || fallbackPhotoUrls[0],
+    originalPoster: '',
+    dayGallery: [gallery[162] || fallbackPhotoUrls[0], gallery[163] || fallbackPhotoUrls[2]],
+    speciality: 'Cross-Border Expedition',
+  },
+  {
+    ride_id: 'RIDE-152',
+    shortNum: '152',
+    year: 2026,
+    status: 'Approved',
+    is_signature: false,
+    title: 'Ride 152 · Thenmala',
+    date: '2026-11-22',
+    origin: 'Manaveeyam Road, Trivandrum',
+    destination: 'Thenmala',
+    waypoints: [],
+    round_trip: true,
+    distance_km: 145,
+    duration_text: '',
+    elevation_max_m: 0,
+    start_lat: 8.5112,
+    start_lng: 76.9535,
+    end_lat: 8.9635,
+    end_lng: 77.0652,
+    terrain: 'Forest',
+    season_best: 'November',
+    difficulty: 'All Riders',
+    ride_lead: 'Royal Riders Kerala',
+    summary: 'Pre-anniversary forest run out of Trivandrum.',
+    album_url: '',
+    youtube_id: '',
+    youtube_url: '',
+    social_url: '',
+    attendees: [],
+    rider_count: 28,
+    coverPhoto: gallery[178] || fallbackPhotoUrls[2],
+    originalPoster: '',
+    dayGallery: [gallery[178] || fallbackPhotoUrls[2]],
+    speciality: 'Club Run',
+  },
+  {
+    ride_id: 'RIDE-14TH',
+    shortNum: '14TH',
+    year: 2026,
+    status: 'Approved',
+    is_signature: true,
+    title: '14th Anniversary · Dec 27, 2026',
+    date: '2026-12-27',
+    origin: 'Manaveeyam Road, Trivandrum',
+    destination: '14th Anniversary, TVM',
+    waypoints: [],
+    round_trip: true,
+    distance_km: 180,
+    duration_text: '',
+    elevation_max_m: 0,
+    start_lat: 8.5112,
+    start_lng: 76.9535,
+    end_lat: 8.7642,
+    end_lng: 77.0872,
+    terrain: 'Ghats',
+    season_best: 'December',
+    difficulty: 'All Riders',
+    ride_lead: 'Royal Riders Kerala',
+    summary: 'Fourteen years of deciding to go — anniversary run closing out 2026.',
+    album_url: '',
+    youtube_id: '',
+    youtube_url: '',
+    social_url: '',
+    attendees: [],
+    rider_count: stats.approvedRidersCount,
+    coverPhoto: gallery[180] || fallbackPhotoUrls[0],
+    originalPoster: '',
+    dayGallery: [gallery[180] || fallbackPhotoUrls[0], gallery[181] || fallbackPhotoUrls[1]],
+    speciality: '14th Anniversary',
+  },
+];
 
-const defaultRide = roadNodes.find((r) => r.status === 'Approved') || roadNodes[0];
+const allRides = [...enrichedRides, ...extraExpeditions];
+const defaultRide = allRides[0];
 
-// Midnight Garage Table items (posters + 187 gallery frames)
-const archivePosters = enrichedRides
-  .filter((r) => r.originalPoster)
-  .map((r) => ({
-    kind: 'poster',
-    ride_id: r.ride_id,
-    label: `${r.shortNum} · ${r.destination}`,
-    year: r.yearNum || 2019,
-    img: r.originalPoster,
-  }));
+// Group strictly by year (2012 -> 2026)
+const yearCameraMap: Record<number, { center: [number, number]; zoom: number; label: string }> = {
+  2012: { center: [8.65, 77.02], zoom: 9, label: 'South Kerala' },
+  2013: { center: [9.4, 77.05], zoom: 8, label: 'Kerala Ghats' },
+  2014: { center: [12.4, 76.2], zoom: 6, label: 'Rameswaram & Goa' },
+  2015: { center: [10.4, 76.6], zoom: 7, label: 'Western Ghats' },
+  2016: { center: [22.8, 77.2], zoom: 5, label: 'Leh – Ladakh' },
+  2017: { center: [10.8, 76.6], zoom: 7, label: 'Wayanad & Kothayar' },
+  2018: { center: [10.2, 77.2], zoom: 7, label: 'Sirumalai & South' },
+  2019: { center: [25.5, 83.2], zoom: 5, label: 'Nepal Expedition' },
+  2020: { center: [9.8, 76.8], zoom: 7, label: 'Kerala Backroads' },
+  2021: { center: [10.2, 76.7], zoom: 7, label: 'Kerala Hills' },
+  2022: { center: [10.5, 76.6], zoom: 7, label: 'Monsoon Loops' },
+  2023: { center: [25.8, 86.2], zoom: 5, label: 'Bhutan Expedition' },
+  2024: { center: [10.1, 76.8], zoom: 7, label: 'Kerala & TN' },
+  2025: { center: [9.9, 76.9], zoom: 7, label: 'South India' },
+  2026: { center: [8.7, 76.98], zoom: 8, label: 'Back to TVM · 14th Anniversary' },
+};
 
-const archiveGallery = gallery.map((img, i) => ({
-  kind: 'gallery',
-  ride_id: '',
-  label: `Frame ${String(i + 1).padStart(3, '0')}`,
-  year: i < 55 ? 2014 : i < 125 ? 2018 : 2023,
-  img,
-}));
+const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
 
-const archiveItems = [...archivePosters, ...archiveGallery];
+const yearBlocks = yearsList.map((year) => {
+  const list = allRides.filter((r) => r.year === year);
+  const keyRide = list.find((r) => r.is_signature) || list[0];
+  const cam = yearCameraMap[year] || { center: [10.4, 76.6] as [number, number], zoom: 7, label: 'Kerala' };
+  return {
+    year,
+    rides: list,
+    keyRide,
+    cam,
+  };
+});
+
+const tickYears = [2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026];
 
 const howWeGo = [
   '01 / Someone feels like riding. We make a plan.',
@@ -223,28 +265,20 @@ const howWeGo = [
 ---
 
 <BaseLayout>
-  <!-- 1. HERO / IGNITION (100svh, Headlight Cone + Wet Asphalt + 90-degree Waveform -> Center Spine) -->
+  <!-- 1. OPENING IGNITION HERO (100svh, Zero Dead Space) -->
   <section
     id="opening"
-    class="relative h-[100svh] min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#08090B]"
+    class="relative z-20 h-[100svh] min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#08090B]"
   >
-    <!-- Warm Radial/Conic Headlight Cone from upper-center -->
+    <!-- Single-Beam Motorcycle Headlight Cone -->
     <div
-      id="headlight-cone"
       aria-hidden="true"
       class="pointer-events-none absolute inset-0"
-      style="background: conic-gradient(from 180deg at 50% -8%, transparent 145deg, rgba(255, 200, 140, 0.085) 172deg, rgba(255, 77, 0, 0.035) 180deg, rgba(255, 200, 140, 0.085) 188deg, transparent 215deg), radial-gradient(ellipse 70% 42% at 50% 100%, rgba(255, 255, 255, 0.045), transparent 70%);"
+      style="background: conic-gradient(from 180deg at 50% -8%, transparent 146deg, rgba(255, 200, 140, 0.09) 172deg, rgba(255, 77, 0, 0.035) 180deg, rgba(255, 200, 140, 0.09) 188deg, transparent 214deg), radial-gradient(ellipse 70% 42% at 50% 100%, rgba(255, 255, 255, 0.045), transparent 70%);"
     ></div>
 
-    <!-- Subtle Wet-Asphalt Gradient at Bottom Third -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#101216]/75 via-[#08090B]/40 to-transparent"
-    ></div>
+    <div class="h-14 shrink-0"></div>
 
-    <div class="h-16 shrink-0"></div>
-
-    <!-- Center Typography -->
     <div class="relative z-10 px-6 sm:px-12 text-center my-auto">
       <h1 class="hero-main-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-[-0.04em] leading-[0.9] text-chalk">
         Royal Riders<br />
@@ -255,7 +289,7 @@ const howWeGo = [
       </p>
     </div>
 
-    <!-- Lower Third: Glowing #FF4D00 SVG Waveform from Left Edge -> 50% Center -> 90° Turn Straight Down -->
+    <!-- Living Thump Line: Horizontal Waveform -> Turns Downward into Vertical Road Spine -->
     <div id="throttle-zone" class="relative z-10 w-full h-28 sm:h-32 cursor-ew-resize touch-pan-y select-none">
       <svg
         viewBox="0 0 1200 140"
@@ -271,166 +305,148 @@ const howWeGo = [
           stroke="#FF4D00"
           stroke-width="2"
           stroke-linecap="square"
-          stroke-linejoin="miter"
         />
       </svg>
     </div>
   </section>
 
-  <!-- 2. CONTINUOUS NIGHT ROAD TIMELINE (Dead-Center 2px #FF4D00 Spine, Zero Boxes) -->
-  <section id="the-road" class="relative bg-[#08090B] pb-16">
-    <!-- Dead-Center 2px Glowing #FF4D00 Vertical Spine -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-28 w-[2px] bg-laser shadow-[0_0_14px_rgba(255,77,0,0.75)] z-10"
-    ></div>
+  <!-- 2. SCROLL-DRIVEN MAP-SPINE (India + Nepal + Bhutan) + YEAR-WISE TIMELINE -->
+  <section id="the-road" class="relative bg-[#08090B]">
+    <!-- Fixed Full-Bleed Pitch-Dark Leaflet Map Behind Timeline -->
+    <div class="sticky top-0 h-[100svh] w-full overflow-hidden z-0 pointer-events-none">
+      <div id="bg-radar-map" class="h-full w-full opacity-50"></div>
+      <div
+        class="absolute inset-0"
+        style="background: radial-gradient(circle at 50% 50%, rgba(8,9,11,0.35) 0%, rgba(8,9,11,0.86) 75%, #08090B 100%);"
+      ></div>
+    </div>
 
-    <div class="relative">
-      {(() => {
-        let sideCounter = 0;
-        return roadNodes.map((ride, idx) => {
-          if (ride.isBreak) {
-            // Full-Bleed Edge-to-Edge Milestone Break (w-full, zero margins, zero rounded corners)
-            return (
+    <!-- Right-Edge Year Tick Rail ('12 '14 '16 '18 '20 '22 '24 '26) -->
+    <nav
+      aria-label="Jump to year"
+      class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-end gap-2.5 font-mono text-[10px]"
+    >
+      {tickYears.map((y) => (
+        <a
+          href={`#year-${y}`}
+          data-tick-year={y}
+          class="year-tick text-smoke/70 hover:text-laser transition-colors"
+        >
+          '{String(y).slice(2)}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Foreground Year-Wise Timeline pulled cleanly over the sticky map -->
+    <div class="relative z-10 -mt-[100svh] pb-20">
+      <!-- Dead-center 2px glowing #FF4D00 vertical spine -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed md:absolute left-5 sm:left-10 md:left-1/2 md:-translate-x-1/2 top-0 bottom-36 w-[2px] bg-laser/70 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
+      ></div>
+
+      <div class="mx-auto max-w-5xl px-6 sm:px-12 space-y-24 pt-14">
+        {yearBlocks.map((block) => (
+          <div
+            id={`year-${block.year}`}
+            data-year-block={block.year}
+            data-lat={block.cam.center[0]}
+            data-lng={block.cam.center[1]}
+            data-zoom={block.cam.zoom}
+            class="relative pl-6 sm:pl-10 md:pl-0 space-y-6"
+          >
+            <!-- 1. Year Header -->
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
+                {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
+              </div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
+                {block.cam.label}
+              </div>
+            </div>
+
+            <!-- 2. All Place Names Inline (Zero Card Borders, Every Destination Tappable) -->
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              {block.rides.map((r) => (
+                <button
+                  type="button"
+                  data-open-drawer={r.ride_id}
+                  class={`text-left font-sans text-sm sm:text-base transition-colors cursor-pointer ${
+                    r.is_signature
+                      ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
+                      : 'text-chalk/75 hover:text-laser'
+                  }`}
+                >
+                  <span class="font-mono text-[10px] text-smoke/70 mr-1">{r.shortNum}</span>
+                  {r.destination || r.title}
+                </button>
+              ))}
+            </div>
+
+            <!-- 3. One Key Ride Open Full-Bleed Atmospheric Frame -->
+            {block.keyRide && (
               <article
-                data-open-drawer={ride.ride_id}
-                class="relative z-20 w-full min-h-[54svh] sm:min-h-[68svh] my-10 overflow-hidden cursor-pointer group select-none flex items-end"
+                data-open-drawer={block.keyRide.ride_id}
+                class="relative w-full aspect-[16/9] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
               >
                 <img
-                  src={ride.coverPhoto}
-                  alt={ride.title}
-                  loading={idx < 4 ? 'eager' : 'lazy'}
-                  class="road-parallax absolute inset-0 h-full w-full object-cover scale-105 brightness-[0.42] group-hover:brightness-[0.58] transition-all duration-700"
+                  src={block.keyRide.coverPhoto}
+                  alt={block.keyRide.title}
+                  loading={block.year <= 2013 ? 'eager' : 'lazy'}
+                  class="h-full w-full object-cover brightness-[0.52] group-hover:scale-105 group-hover:brightness-[0.68] transition-all duration-700"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/35 to-[#08090B]/55"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/30 to-transparent"></div>
 
-                <div class="relative z-10 w-full px-6 sm:px-14 py-10 sm:py-14 text-left">
-                  <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] text-laser mb-2">
-                    {ride.shortNum} · {ride.monthYear}
+                <div class="absolute inset-x-0 bottom-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1">
+                      {block.keyRide.shortNum} · {block.keyRide.speciality}
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+                      {block.keyRide.title}
+                    </h2>
                   </div>
-                  <h2 class="font-display text-3xl sm:text-6xl font-extrabold tracking-[-0.04em] leading-[0.95] text-chalk max-w-3xl">
-                    {ride.title}
-                  </h2>
-                  <div class="mt-2 font-mono text-xs text-chalk/70">
-                    {ride.origin} → {ride.destination} {ride.distance_km ? `· ${ride.distance_km} km` : ''}
+                  <div class="font-mono text-[11px] text-chalk/75 shrink-0">
+                    {block.keyRide.origin} → {block.keyRide.destination}
+                    {block.keyRide.distance_km ? ` · ${block.keyRide.distance_km} km` : ''}
                   </div>
                 </div>
               </article>
-            );
-          }
-
-          const isLeft = sideCounter % 2 === 0;
-          sideCounter += 1;
-
-          return (
-            <article
-              data-open-drawer={ride.ride_id}
-              class="relative py-6 sm:py-8 cursor-pointer group select-none"
-            >
-              <!-- Glowing #FF4D00 Dot Seated Directly on the Dead-Center Line -->
-              <span
-                aria-hidden="true"
-                class="absolute left-1/2 -translate-x-1/2 top-8 sm:top-10 h-2.5 w-2.5 rounded-full bg-laser shadow-[0_0_10px_rgba(255,77,0,0.95)] ring-4 ring-[#08090B] z-20 transition-transform group-hover:scale-150"
-              ></span>
-
-              <div class={`w-1/2 ${isLeft ? 'pr-6 sm:pr-10 text-right' : 'ml-auto pl-6 sm:pl-10 text-left'}`}>
-                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
-                  {ride.shortNum} · {ride.monthYear}
-                </div>
-                <h3 class="mt-1 font-display text-lg sm:text-3xl font-extrabold tracking-[-0.03em] text-chalk group-hover:text-laser transition-colors">
-                  {ride.destination || ride.title}
-                </h3>
-                {(ride.ride_id === 'RIDE-001' || ride.rider_count > 0) && (
-                  <div class="mt-0.5 font-mono text-[10px] text-smoke/75">
-                    {ride.ride_id === 'RIDE-001'
-                      ? 'Technopark · 17 riders'
-                      : `${ride.origin.split(',')[0]} · ${ride.rider_count} riders`}
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        });
-      })()}
-    </div>
-
-    <!-- Dotted #FF4D00 Fade at the End of the Road -->
-    <div class="flex flex-col items-center pt-6">
-      <div class="h-28 w-[2px] border-l-2 border-dotted border-laser/60"></div>
-      <a
-        href="#pit-stop"
-        class="mt-6 font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser hover:text-chalk transition-colors"
-      >
-        Ride 153 — Next time we go →
-      </a>
-    </div>
-  </section>
-
-  <!-- 3. THE PIT STOP (Clean Closing, Zero Wireframe Box) -->
-  <section id="pit-stop" class="py-24 px-6 sm:px-12 bg-[#08090B] border-t border-white/10">
-    <div class="mx-auto max-w-4xl space-y-14">
-      <div class="space-y-4">
-        <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
-        <div class="space-y-2.5 font-mono text-xs sm:text-sm text-chalk/85">
-          {howWeGo.map((line) => (
-            <p class="py-2 border-b border-white/10">{line}</p>
-          ))}
-        </div>
-
-        <details class="pt-2">
-          <summary class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer select-none">
-            Ride Rules &amp; Safety +
-          </summary>
-          <div class="mt-4 space-y-2 text-xs text-smoke leading-relaxed pl-3 border-l border-laser/60">
-            <p>Full-face helmet compulsory for every rider; strongly recommended for pillions.</p>
-            <p>Mandatory crash guard, riding gear, and valid documents (DL, RC, Insurance, PUC).</p>
-            <p>Treat every rider and women with utmost respect—zero alcohol, narcotics, or ego.</p>
-            <p>Individual responsibility: RRK is not responsible for individual traffic violations, accidents, or unpleasant experiences before, during, or after any ride.</p>
+            )}
           </div>
-        </details>
+        ))}
       </div>
 
-      <div class="space-y-5">
-        <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-chalk">
-          Ride 153.
-        </h2>
-        <p class="text-sm sm:text-base text-smoke max-w-lg">
-          If you like the sound of an unplanned pit stop and a long laugh, come along.
-        </p>
-
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-10 font-mono text-xs pt-2">
-          <a
-            href={config.intake_form_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-laser underline underline-offset-4 hover:text-chalk font-bold"
-          >
-            Join the next ride → <span class="font-normal text-smoke">(subject to monthly meeting &amp; approval)</span>
-          </a>
-          <a
-            href={config.edit_form_url || config.intake_form_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-chalk underline underline-offset-4 hover:text-laser"
-          >
-            Already riding? Update your profile or add ride photos →
-          </a>
-        </div>
-      </div>
-
-      <div class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-smoke/65">
-        <span>Royal Riders Kerala · Est. 2012 · Manaveeyam Road</span>
-        <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk">
-          Original archive by Jino Jossy
-        </a>
+      <!-- Dotted Line Forward: Ride 153 -->
+      <div class="mt-20 flex flex-col items-center text-center">
+        <div class="h-24 w-[2px] border-l-2 border-dotted border-laser/60"></div>
+        <button
+          id="ride-153-btn"
+          type="button"
+          class="mt-6 font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser hover:text-chalk transition-colors cursor-pointer"
+        >
+          Ride 153 — Next time we go →
+        </button>
       </div>
     </div>
   </section>
+
+  <!-- Quiet Footer Credit -->
+  <footer class="relative z-10 bg-[#08090B] border-t border-white/10 py-8 px-6 sm:px-12">
+    <div class="mx-auto max-w-5xl flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-smoke/70">
+      <span>Royal Riders Kerala · Est. 2012 · Original archive by <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk underline underline-offset-2">Jino Jossy</a></span>
+      <div class="flex items-center gap-5">
+        <button id="footer-open-join" type="button" class="text-laser hover:text-chalk cursor-pointer">Join / Update →</button>
+        <button id="footer-open-crew" type="button" class="hover:text-chalk cursor-pointer">Crew</button>
+        <button id="footer-open-map" type="button" class="hover:text-chalk cursor-pointer">Night Radar</button>
+      </div>
+    </div>
+  </footer>
 
   <!-- OVERLAY BACKDROP -->
   <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm"></div>
 
-  <!-- [ MAP ] NIGHT RADAR OVERLAY (100svh Leaflet + CartoDB Dark Matter + Floating Top & Bottom Pills) -->
+  <!-- [ MAP ] FULL-SCREEN NIGHT RADAR OVERLAY (India + Nepal + Bhutan) -->
   <aside
     id="live-map-drawer"
     class="fixed inset-0 z-50 hidden h-[100svh] w-screen bg-[#08090B]"
@@ -438,31 +454,29 @@ const howWeGo = [
   >
     <div id="leaflet-map-canvas" class="h-full w-full bg-[#08090B]"></div>
 
-    <!-- Floating Top Pill -->
     <div class="fixed top-3 left-3 right-3 z-[600] h-11 rounded-xl bg-[#08090B]/80 backdrop-blur-md border border-white/10 flex items-center justify-between px-4 font-mono text-[11px] uppercase tracking-[0.2em]">
-      <span class="text-chalk font-bold">NIGHT RADAR · 2012–2026</span>
+      <span class="text-chalk font-bold">NIGHT RADAR · INDIA · NEPAL · BHUTAN</span>
       <button id="close-live-map-btn" type="button" class="text-chalk hover:text-laser text-lg leading-none cursor-pointer" aria-label="Close Night Radar">
         ×
       </button>
     </div>
 
-    <!-- Floating Bottom Pill -->
     <div class="fixed bottom-4 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-auto sm:min-w-[420px] z-[600] h-11 rounded-xl bg-[#08090B]/85 backdrop-blur-md border border-white/10 flex items-center justify-between gap-6 px-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em]">
       <div class="flex items-center gap-3">
         <button id="radar-go-trip" type="button" class="text-smoke hover:text-chalk cursor-pointer">TRIP</button>
         <span class="text-white/20">·</span>
         <span class="text-laser font-bold">MAP</span>
         <span class="text-white/20">·</span>
-        <button id="radar-go-table" type="button" class="text-smoke hover:text-chalk cursor-pointer">TABLE</button>
+        <button id="radar-go-crew" type="button" class="text-smoke hover:text-chalk cursor-pointer">CREW</button>
       </div>
-      <span class="text-chalk/80">RIDE 001 → 152+</span>
+      <span class="text-chalk/80">TVM → GOA → LEH → NEPAL → BHUTAN</span>
     </div>
   </aside>
 
-  <!-- [ CREW ] THE CONVOY (Staggered Twin-Lane Horizontal Formation + Rider Sheet + Search) -->
+  <!-- [ CREW ] THE CONVOY (Staggered Twin-Lane Horizontal Marquee + Search + Profile Sheet) -->
   <aside
     id="crew-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl flex flex-col overflow-y-auto pt-16"
+    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl flex flex-col overflow-y-auto pt-14"
     aria-hidden="true"
   >
     <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -530,61 +544,63 @@ const howWeGo = [
     </div>
   </aside>
 
-  <!-- [ ARCHIVE / TABLE ] THE MIDNIGHT GARAGE TABLE -->
+  <!-- [ JOIN / UPDATE ] OVERLAY (No Outer Wireframe Box) -->
   <aside
-    id="archive-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B] flex flex-col pt-16"
+    id="join-drawer"
+    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl overflow-y-auto pt-20 pb-16 px-6 sm:px-12"
     aria-hidden="true"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10 bg-[#08090B]/95">
-      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-        <span class="text-laser font-bold uppercase tracking-[0.2em] mr-2">Midnight Garage</span>
-        <button type="button" data-arch-filter="all" class="arch-filter-btn bg-laser text-white px-2.5 py-1 uppercase cursor-pointer">ALL</button>
-        <button type="button" data-arch-filter="2012-15" class="arch-filter-btn border border-white/20 text-smoke px-2.5 py-1 uppercase cursor-pointer">2012–15</button>
-        <button type="button" data-arch-filter="2016-19" class="arch-filter-btn border border-white/20 text-smoke px-2.5 py-1 uppercase cursor-pointer">2016–19</button>
-        <button type="button" data-arch-filter="2020-26" class="arch-filter-btn border border-white/20 text-smoke px-2.5 py-1 uppercase cursor-pointer">2020–26</button>
-        <button type="button" data-arch-filter="gatherings" class="arch-filter-btn border border-white/20 text-smoke px-2.5 py-1 uppercase cursor-pointer">Milestones</button>
+    <div class="mx-auto max-w-3xl space-y-12">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4 font-mono text-xs">
+        <span class="text-laser uppercase tracking-[0.22em]">Ride 153 · Next Time We Go</span>
+        <button id="close-join-btn" type="button" class="text-smoke hover:text-chalk cursor-pointer">
+          CLOSE [ESC]
+        </button>
       </div>
-      <button id="close-archive-btn" type="button" class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer">
-        CLOSE [ESC]
-      </button>
-    </div>
 
-    <div id="archive-gatherings-view" class="hidden flex-1 overflow-y-auto p-6 sm:p-12">
-      <div class="mx-auto max-w-3xl divide-y divide-white/10">
-        {gatherings.map((g: any) => (
-          <div class="py-5 space-y-1">
-            <div class="font-mono text-[11px] text-laser">{g.date || 'Monthly'} · {g.location}</div>
-            <div class="font-display text-2xl font-bold text-chalk">{g.title}</div>
-            <p class="text-sm text-smoke">{g.notes}</p>
+      <div class="space-y-4">
+        <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
+        <div class="space-y-2.5 font-mono text-xs sm:text-sm text-chalk/85">
+          {howWeGo.map((line) => (
+            <p class="py-2 border-b border-white/10">{line}</p>
+          ))}
+        </div>
+
+        <details class="pt-2">
+          <summary class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer select-none">
+            Ride Rules &amp; Safety +
+          </summary>
+          <div class="mt-4 space-y-2 text-xs text-smoke leading-relaxed pl-3 border-l border-laser/60">
+            <p>Full-face helmet compulsory for every rider; strongly recommended for pillions.</p>
+            <p>Mandatory crash guard, riding gear, and valid documents (DL, RC, Insurance, PUC).</p>
+            <p>Treat every rider and women with utmost respect—zero alcohol, narcotics, or ego.</p>
+            <p>Individual responsibility: RRK is not responsible for individual traffic violations, accidents, or unpleasant experiences before, during, or after any ride.</p>
           </div>
-        ))}
+        </details>
       </div>
-    </div>
 
-    <div id="garage-pan-canvas" class="flex-1 overflow-auto p-8 sm:p-12 cursor-grab active:cursor-grabbing">
-      <div class="w-[1500px] sm:w-[1900px] grid grid-cols-5 sm:grid-cols-8 gap-6 items-center">
-        {archiveItems.map((item, i) => (
-          <button
-            type="button"
-            data-arch-item="1"
-            data-arch-year={item.year}
-            data-arch-ride={item.ride_id}
-            class={`group text-left transition-transform duration-300 hover:scale-105 cursor-pointer ${
-              i % 3 === 0 ? 'translate-y-4' : i % 3 === 1 ? '-translate-y-3' : ''
-            }`}
+      <div class="space-y-5">
+        <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-chalk">
+          Come along.
+        </h2>
+        <div class="flex flex-col gap-5 font-mono text-xs sm:text-sm pt-2">
+          <a
+            href={config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-laser underline underline-offset-4 hover:text-chalk font-bold"
           >
-            <img
-              src={item.img}
-              alt={item.label}
-              loading="lazy"
-              class="w-full aspect-[4/3] object-cover bg-[#101216] brightness-90 group-hover:brightness-110 transition-all"
-            />
-            <div class="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-smoke group-hover:text-laser truncate">
-              {item.label}
-            </div>
-          </button>
-        ))}
+            Join Enquiry (subject to meeting &amp; approval) →
+          </a>
+          <a
+            href={config.edit_form_url || config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-chalk underline underline-offset-4 hover:text-laser"
+          >
+            Already riding? Update your profile or add ride photos →
+          </a>
+        </div>
       </div>
     </div>
   </aside>
@@ -693,16 +709,15 @@ const howWeGo = [
     </div>
   </aside>
 
-  <script id="cinema-rides-json" type="application/json" set:html={JSON.stringify(roadNodes)} />
+  <script id="cinema-rides-json" type="application/json" set:html={JSON.stringify(allRides)} />
   <script id="cinema-riders-json" type="application/json" set:html={JSON.stringify(riders)} />
   <script id="fallback-photos-json" type="application/json" set:html={JSON.stringify(fallbackPhotoUrls)} />
   <script>
     import gsap from 'gsap';
-    import { ScrollTrigger } from 'gsap/ScrollTrigger';
     import { SplitText } from 'gsap/SplitText';
     import 'leaflet/dist/leaflet.css';
 
-    gsap.registerPlugin(ScrollTrigger, SplitText);
+    gsap.registerPlugin(SplitText);
 
     function shuffleCopy<T>(arr: T[]): T[] {
       const copy = [...arr];
@@ -713,10 +728,13 @@ const howWeGo = [
       return copy;
     }
 
-    function initNightRoad() {
+    function initScrollDrivenRadar() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rides = JSON.parse(document.getElementById('cinema-rides-json')?.textContent || '[]');
+      const fallbackPhotos = JSON.parse(document.getElementById('fallback-photos-json')?.textContent || '[]');
+      const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
 
-      // 1. Hero Waveform from Left Edge -> 50% Center -> Sharp 90° Turn Straight Down
+      // 1. Living Thump Line (Hero)
       const wavePath = document.getElementById('thump-wave');
       const throttleZone = document.getElementById('throttle-zone');
       let phase = 0;
@@ -763,7 +781,6 @@ const howWeGo = [
           const y = x === 600 ? 55 : Math.max(8, Math.min(100, 55 + (reduced ? 0 : thump + ripple)));
           d += ` L ${x} ${y.toFixed(1)}`;
         }
-        // Sharp 90-degree turn straight down at horizontal center (x = 600)
         d += ' L 600 140';
         wavePath.setAttribute('d', d);
         if (!reduced) rafId = requestAnimationFrame(tickWave);
@@ -785,23 +802,113 @@ const howWeGo = [
           const split = new SplitText(title, { type: 'lines,words' });
           gsap.from(split.words, { y: 24, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out' });
         }
-
-        document.querySelectorAll('.road-parallax').forEach((img) => {
-          gsap.to(img, {
-            yPercent: 8,
-            ease: 'none',
-            scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
-          });
-        });
       }
 
-      // 2. Pull-Over Ride Sheet
+      // 2. Scroll-Driven Background Leaflet Map (India + Nepal + Bhutan)
+      let bgMap: any = null;
+      let bgRoutesLayer: any = null;
+      let leafletMod: any = null;
+      let activeYear = 0;
+
+      async function initBgMap() {
+        const el = document.getElementById('bg-radar-map');
+        if (!el || bgMap) return;
+        leafletMod = (await import('leaflet')).default;
+        const L = leafletMod;
+        bgMap = L.map('bg-radar-map', {
+          center: [8.65, 77.02],
+          zoom: 8,
+          zoomControl: false,
+          attributionControl: false,
+          dragging: false,
+          scrollWheelZoom: false,
+          doubleClickZoom: false,
+          boxZoom: false,
+          keyboard: false,
+        });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 18,
+        }).addTo(bgMap);
+        bgRoutesLayer = L.layerGroup().addTo(bgMap);
+
+        // Draw faint baseline network across India, Nepal & Bhutan
+        for (const r of rides) {
+          if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
+          L.polyline(
+            [
+              [r.start_lat, r.start_lng],
+              [r.end_lat, r.end_lng],
+            ],
+            { color: '#FF4D00', weight: r.is_signature ? 1.8 : 0.8, opacity: r.is_signature ? 0.45 : 0.16 }
+          ).addTo(bgMap);
+        }
+      }
+
+      function focusYearOnBgMap(year: number, lat: number, lng: number, zoom: number) {
+        if (activeYear === year) return;
+        activeYear = year;
+
+        document.querySelectorAll('.year-tick').forEach((t) => {
+          const ty = Number((t as HTMLElement).dataset.tickYear || 0);
+          const match = Math.abs(ty - year) <= 1;
+          t.classList.toggle('text-laser', match);
+          t.classList.toggle('font-bold', match);
+          t.classList.toggle('text-smoke/70', !match);
+        });
+
+        if (!bgMap || !bgRoutesLayer || !leafletMod) return;
+        const L = leafletMod;
+        bgMap.flyTo([lat, lng], zoom, { duration: reduced ? 0 : 1.1 });
+        bgRoutesLayer.clearLayers();
+
+        const yearRides = rides.filter((r: any) => r.year === year);
+        for (const r of yearRides) {
+          if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
+          L.polyline(
+            [
+              [r.start_lat, r.start_lng],
+              [r.end_lat, r.end_lng],
+            ],
+            { color: '#FF4D00', weight: 2.6, opacity: 0.9, className: 'rrk-glow-line' }
+          ).addTo(bgRoutesLayer);
+          L.circleMarker([r.end_lat, r.end_lng], {
+            radius: 5,
+            color: '#08090B',
+            weight: 1.5,
+            fillColor: '#FF4D00',
+            fillOpacity: 1,
+          }).addTo(bgRoutesLayer);
+        }
+      }
+
+      initBgMap().then(() => {
+        const blocks = Array.from(document.querySelectorAll('[data-year-block]')) as HTMLElement[];
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const el = entry.target as HTMLElement;
+                focusYearOnBgMap(
+                  Number(el.dataset.yearBlock),
+                  Number(el.dataset.lat),
+                  Number(el.dataset.lng),
+                  Number(el.dataset.zoom)
+                );
+              }
+            }
+          },
+          { rootMargin: '-35% 0px -45% 0px', threshold: 0.01 }
+        );
+        blocks.forEach((b) => observer.observe(b));
+      });
+
+      // 3. Slide-Over Ride Sheet
       const backdrop = document.getElementById('drawer-backdrop');
       const drawer = document.getElementById('spatial-drawer');
       const closeBtn = document.getElementById('close-drawer-btn');
-      const rides = JSON.parse(document.getElementById('cinema-rides-json')?.textContent || '[]');
-      const fallbackPhotos = JSON.parse(document.getElementById('fallback-photos-json')?.textContent || '[]');
-      const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
+      const liveMapDrawer = document.getElementById('live-map-drawer');
+      const crewDrawer = document.getElementById('crew-drawer');
+      const joinDrawer = document.getElementById('join-drawer');
 
       function setBackdrop(show: boolean) {
         if (backdrop) backdrop.classList.toggle('hidden', !show);
@@ -821,9 +928,9 @@ const howWeGo = [
           crewDrawer.classList.add('hidden');
           crewDrawer.setAttribute('aria-hidden', 'true');
         }
-        if (except !== 'archive' && archiveDrawer) {
-          archiveDrawer.classList.add('hidden');
-          archiveDrawer.setAttribute('aria-hidden', 'true');
+        if (except !== 'join' && joinDrawer) {
+          joinDrawer.classList.add('hidden');
+          joinDrawer.setAttribute('aria-hidden', 'true');
         }
       }
 
@@ -861,12 +968,12 @@ const howWeGo = [
           const el = document.getElementById(id);
           if (el) el.textContent = val;
         };
-        set('drw-speciality', ride.speciality || 'Monthly Run');
+        set('drw-speciality', ride.speciality || 'Club Run');
         set('drw-id', ride.ride_id);
         set('drw-title', ride.title);
         set('drw-route', `${ride.origin} → ${ride.destination}`);
         set('drw-km', ride.distance_km ? `${ride.distance_km} km` : '—');
-        set('drw-date', ride.date || 'Archive');
+        set('drw-date', ride.date || String(ride.year));
         set('drw-who', ride.rider_count ? `${ride.rider_count} riders` : 'Club pack');
         set('drw-notes', ride.summary || '');
 
@@ -922,50 +1029,12 @@ const howWeGo = [
         el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.openDrawer || ''));
       });
 
-      // 3. [ MAP ] Night Radar Overlay (100svh Leaflet + CartoDB Dark Matter + Floating Pills)
-      const liveMapDrawer = document.getElementById('live-map-drawer');
+      // 4. Full-Screen MAP (Night Radar: India + Nepal + Bhutan)
       const closeLiveMapBtn = document.getElementById('close-live-map-btn');
       const radarTripBtn = document.getElementById('radar-go-trip');
-      const radarTableBtn = document.getElementById('radar-go-table');
+      const radarCrewBtn = document.getElementById('radar-go-crew');
       let leafletMap: any = null;
       let leafletLayerGroup: any = null;
-      let leafletModule: any = null;
-
-      async function renderLeafletData() {
-        if (!leafletMap || !leafletLayerGroup || !leafletModule) return;
-        const L = leafletModule;
-        leafletLayerGroup.clearLayers();
-
-        for (const r of rides) {
-          if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
-          const isMajor = Boolean(r.is_signature || r.isBreak);
-          const color = isMajor ? '#FF4D00' : '#F4F4F2';
-
-          L.polyline(
-            [
-              [r.start_lat, r.start_lng],
-              [r.end_lat, r.end_lng],
-            ],
-            {
-              color,
-              weight: isMajor ? 2.4 : 1.1,
-              opacity: isMajor ? 0.85 : 0.3,
-              className: isMajor ? 'rrk-glow-line' : '',
-            }
-          ).addTo(leafletLayerGroup);
-
-          const marker = L.circleMarker([r.end_lat, r.end_lng], {
-            radius: isMajor ? 6.5 : 4,
-            color: '#08090B',
-            weight: 1.5,
-            fillColor: color,
-            fillOpacity: 0.95,
-          }).addTo(leafletLayerGroup);
-
-          marker.bindTooltip(`${r.shortNum} · ${r.destination}`, { direction: 'top' });
-          marker.on('click', () => openRideSheet(r.ride_id));
-        }
-      }
 
       async function openLiveMap() {
         if (!liveMapDrawer) return;
@@ -975,20 +1044,47 @@ const howWeGo = [
         document.body.style.overflow = 'hidden';
 
         if (!leafletMap) {
-          leafletModule = (await import('leaflet')).default;
-          const L = leafletModule;
-          leafletMap = L.map('leaflet-map-canvas', { center: [14.5, 76.6], zoom: 5, zoomControl: false });
+          const L = leafletMod || (await import('leaflet')).default;
+          leafletMod = L;
+          leafletMap = L.map('leaflet-map-canvas', { center: [19.5, 81.0], zoom: 5, zoomControl: false });
           L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; OpenStreetMap &copy; CARTO',
             maxZoom: 18,
           }).addTo(leafletMap);
           leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+
+          for (const r of rides) {
+            if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
+            const isMajor = Boolean(r.is_signature);
+            const color = isMajor ? '#FF4D00' : '#F4F4F2';
+
+            L.polyline(
+              [
+                [r.start_lat, r.start_lng],
+                [r.end_lat, r.end_lng],
+              ],
+              {
+                color,
+                weight: isMajor ? 2.4 : 1.1,
+                opacity: isMajor ? 0.85 : 0.28,
+                className: isMajor ? 'rrk-glow-line' : '',
+              }
+            ).addTo(leafletLayerGroup);
+
+            const marker = L.circleMarker([r.end_lat, r.end_lng], {
+              radius: isMajor ? 6.5 : 4,
+              color: '#08090B',
+              weight: 1.5,
+              fillColor: color,
+              fillOpacity: 0.95,
+            }).addTo(leafletLayerGroup);
+
+            marker.bindTooltip(`${r.shortNum} · ${r.destination}`, { direction: 'top' });
+            marker.on('click', () => openRideSheet(r.ride_id));
+          }
         }
 
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-          renderLeafletData();
-        }, 60);
+        setTimeout(() => leafletMap.invalidateSize(), 60);
       }
 
       function closeLiveMap() {
@@ -1000,11 +1096,11 @@ const howWeGo = [
 
       if (closeLiveMapBtn) closeLiveMapBtn.addEventListener('click', closeLiveMap);
       if (radarTripBtn) radarTripBtn.addEventListener('click', closeLiveMap);
-      if (radarTableBtn) radarTableBtn.addEventListener('click', openArchive);
+      if (radarCrewBtn) radarCrewBtn.addEventListener('click', openCrew);
+      document.getElementById('footer-open-map')?.addEventListener('click', openLiveMap);
       window.addEventListener('rrk:open-map', openLiveMap);
 
-      // 4. [ CREW ] The Convoy
-      const crewDrawer = document.getElementById('crew-drawer');
+      // 5. CREW Overlay (Twin-Lane Marquee + Search + Profile Sheet)
       const closeCrewBtn = document.getElementById('close-crew-btn');
       const laneA = document.getElementById('crew-lane-a');
       const laneB = document.getElementById('crew-lane-b');
@@ -1142,117 +1238,41 @@ const howWeGo = [
       if (rdClose && detailBox) rdClose.addEventListener('click', () => detailBox.classList.add('hidden'));
       if (searchInput) searchInput.addEventListener('input', renderRoster);
       if (sortSelect) sortSelect.addEventListener('change', renderRoster);
+      document.getElementById('footer-open-crew')?.addEventListener('click', openCrew);
       window.addEventListener('rrk:open-crew', openCrew);
 
-      // 5. [ ARCHIVE / TABLE ] Midnight Garage Table
-      const archiveDrawer = document.getElementById('archive-drawer');
-      const closeArchiveBtn = document.getElementById('close-archive-btn');
-      const garageCanvas = document.getElementById('garage-pan-canvas');
-      const gatheringsView = document.getElementById('archive-gatherings-view');
-
-      function openArchive() {
-        if (!archiveDrawer) return;
-        closeAllOverlays('archive');
-        archiveDrawer.classList.remove('hidden');
-        archiveDrawer.setAttribute('aria-hidden', 'false');
+      // 6. JOIN / UPDATE Overlay
+      const closeJoinBtn = document.getElementById('close-join-btn');
+      function openJoin() {
+        if (!joinDrawer) return;
+        closeAllOverlays('join');
+        joinDrawer.classList.remove('hidden');
+        joinDrawer.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
       }
-      function closeArchive() {
-        if (!archiveDrawer) return;
-        archiveDrawer.classList.add('hidden');
-        archiveDrawer.setAttribute('aria-hidden', 'true');
+      function closeJoin() {
+        if (!joinDrawer) return;
+        joinDrawer.classList.add('hidden');
+        joinDrawer.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       }
 
-      if (closeArchiveBtn) closeArchiveBtn.addEventListener('click', closeArchive);
-      window.addEventListener('rrk:open-archive', openArchive);
-
-      if (garageCanvas) {
-        let panDown = false;
-        let pStartX = 0;
-        let pStartY = 0;
-        let sLeft = 0;
-        let sTop = 0;
-        let pMoved = false;
-
-        garageCanvas.addEventListener('pointerdown', (e) => {
-          panDown = true;
-          pMoved = false;
-          pStartX = e.clientX;
-          pStartY = e.clientY;
-          sLeft = garageCanvas.scrollLeft;
-          sTop = garageCanvas.scrollTop;
-        });
-        garageCanvas.addEventListener('pointermove', (e) => {
-          if (!panDown) return;
-          const dx = e.clientX - pStartX;
-          const dy = e.clientY - pStartY;
-          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) pMoved = true;
-          garageCanvas.scrollLeft = sLeft - dx;
-          garageCanvas.scrollTop = sTop - dy;
-        });
-        garageCanvas.addEventListener('pointerup', () => {
-          panDown = false;
-        });
-        garageCanvas.addEventListener(
-          'click',
-          (e) => {
-            if (pMoved) e.stopPropagation();
-          },
-          true
-        );
-      }
-
-      document.querySelectorAll('[data-arch-item]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const rid = (btn as HTMLElement).dataset.archRide;
-          if (rid) openRideSheet(rid);
-        });
-      });
-
-      document.querySelectorAll('.arch-filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = (btn as HTMLElement).dataset.archFilter || 'all';
-          document.querySelectorAll('.arch-filter-btn').forEach((b) => {
-            const active = (b as HTMLElement).dataset.archFilter === mode;
-            b.classList.toggle('bg-laser', active);
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('border', !active);
-            b.classList.toggle('border-white/20', !active);
-            b.classList.toggle('text-smoke', !active);
-          });
-
-          const showGatherings = mode === 'gatherings';
-          if (gatheringsView) gatheringsView.classList.toggle('hidden', !showGatherings);
-          if (garageCanvas) garageCanvas.classList.toggle('hidden', showGatherings);
-          if (showGatherings) return;
-
-          document.querySelectorAll('[data-arch-item]').forEach((el) => {
-            const y = Number((el as HTMLElement).dataset.archYear || 0);
-            const show =
-              mode === 'all' ||
-              (mode === '2012-15' && y >= 2012 && y <= 2015) ||
-              (mode === '2016-19' && y >= 2016 && y <= 2019) ||
-              (mode === '2020-26' && y >= 2020);
-            el.classList.toggle('hidden', !show);
-          });
-        });
-      });
+      if (closeJoinBtn) closeJoinBtn.addEventListener('click', closeJoin);
+      document.getElementById('ride-153-btn')?.addEventListener('click', openJoin);
+      document.getElementById('footer-open-join')?.addEventListener('click', openJoin);
+      window.addEventListener('rrk:open-join', openJoin);
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeRideSheet();
           closeLiveMap();
           closeCrew();
-          closeArchive();
+          closeJoin();
         }
       });
     }
 
-    initNightRoad();
-    document.addEventListener('astro:after-swap', () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-      initNightRoad();
-    });
+    initScrollDrivenRadar();
+    document.addEventListener('astro:after-swap', initScrollDrivenRadar);
   </script>
 </BaseLayout>
