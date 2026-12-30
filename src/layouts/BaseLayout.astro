@@ -34,17 +34,17 @@ const {
     <ClientRouter />
   </head>
   <body class="min-h-screen bg-tarmac text-chalk selection:bg-laser selection:text-white">
-    <!-- Minimal Floating Corner HUD -->
-    <header class="fixed top-0 inset-x-0 z-50 pointer-events-none">
-      <div class="flex items-center justify-between px-5 py-5 sm:px-10">
+    <!-- Frosted Top HUD -->
+    <header class="fixed top-0 inset-x-0 z-50 bg-[#0D0E10]/85 backdrop-blur-md border-b border-white/5">
+      <div class="flex items-center justify-between px-5 py-3.5 sm:px-10">
         <a
           href="/"
-          class="pointer-events-auto font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors"
+          class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors"
         >
           RRK
         </a>
 
-        <div class="pointer-events-auto flex items-center gap-4 sm:gap-6 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-smoke">
+        <div class="flex items-center gap-3 sm:gap-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-smoke">
           <span class="hidden sm:inline text-chalk/85">
             {clubData.stats.clubAge.years}+ YRS · {clubData.stats.totalClubKm.toLocaleString()} KM
           </span>
@@ -81,10 +81,11 @@ const {
       </div>
 
       <nav class="space-y-4">
-        <a href="/#opening" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Start</a>
-        <a href="/#rides-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. The Rides</a>
-        <a href="/#riders-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">03. The Riders</a>
-        <a href="/#club-code" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. Ride With Us</a>
+        <a href="/#opening" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Ignition</a>
+        <a href="/#road-track" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. Road Track</a>
+        <button id="idx-open-map-btn" type="button" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors text-left cursor-pointer">03. Live Map</button>
+        <a href="/#riders-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. The Riders</a>
+        <a href="/#club-code" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">05. Ride With Us</a>
       </nav>
 
       <div class="flex flex-wrap justify-between gap-4 font-mono text-xs text-smoke">
@@ -124,6 +125,14 @@ const {
         document.querySelectorAll('.idx-link').forEach((a) => {
           a.addEventListener('click', () => toggleOverlay(false));
         });
+        const idxMapBtn = document.getElementById('idx-open-map-btn');
+        if (idxMapBtn && idxMapBtn.dataset.bound !== '1') {
+          idxMapBtn.dataset.bound = '1';
+          idxMapBtn.addEventListener('click', () => {
+            toggleOverlay(false);
+            window.dispatchEvent(new CustomEvent('rrk:open-map'));
+          });
+        }
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') toggleOverlay(false);
         });
