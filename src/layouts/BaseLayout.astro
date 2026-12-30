@@ -1,7 +1,5 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { Image } from 'astro:assets';
-import logoImg from '../assets/rrk-logo.png';
 import '../styles/global.css';
 import clubData from '../data/club-data.json';
 
@@ -11,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = `${clubData.config.name} — Rally Roadbook & Club Log`,
+  title = `${clubData.config.name} — Est. ${clubData.stats.clubAge.sinceYear}`,
   description = clubData.config.description,
 } = Astro.props;
 ---
@@ -30,74 +28,160 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
     <ClientRouter />
   </head>
-  <body class="min-h-screen bg-parchment text-carbon pb-20 selection:bg-safety selection:text-white">
-    <!-- Top Roadbook Telemetry Strip -->
-    <header class="sticky top-0 z-40 border-b border-carbon/15 bg-parchment/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-8">
-        <a href="/" class="flex items-center gap-3 group" aria-label="Royal Riders Kerala Home">
-          <Image
-            src={logoImg}
-            alt="Royal Riders Kerala Crest"
-            width={88}
-            height={40}
-            format="webp"
-            class="h-6 w-auto object-contain grayscale contrast-125"
-          />
-          <span class="font-display text-sm font-bold uppercase tracking-wider text-carbon">
-            Royal Riders Kerala
-          </span>
+  <body class="min-h-screen bg-tarmac text-chalk selection:bg-laser selection:text-white">
+    <!-- Minimal Floating Corner HUD (No Navbar, No Footer Wall) -->
+    <header class="fixed top-0 inset-x-0 z-50 pointer-events-none">
+      <div class="flex items-center justify-between px-5 py-5 sm:px-10">
+        <a
+          href="/"
+          class="pointer-events-auto font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors"
+        >
+          RRK
         </a>
 
-        <div class="hidden md:block font-mono text-[11px] uppercase tracking-widest text-graphite">
-          EST. {clubData.stats.clubAge.sinceYear} // KERALA, IN // {clubData.stats.clubAge.years} YEARS // {clubData.stats.totalClubKm.toLocaleString()} KM LOGGED
+        <div class="pointer-events-auto flex items-center gap-4 sm:gap-6 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-smoke">
+          <span class="hidden sm:inline text-chalk/85">
+            {clubData.stats.clubAge.years}+ YRS · {clubData.stats.totalClubKm.toLocaleString()} KM
+          </span>
+          <button
+            id="ambient-toggle"
+            type="button"
+            aria-pressed="false"
+            class="hover:text-chalk transition-colors cursor-pointer"
+          >
+            <span id="ambient-label">SOUND: OFF</span>
+          </button>
+          <button
+            id="index-open-btn"
+            type="button"
+            class="border border-white/20 px-3 py-1 text-chalk hover:border-laser hover:text-laser transition-colors cursor-pointer"
+          >
+            INDEX
+          </button>
         </div>
-
-        <nav class="hidden sm:flex items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-carbon">
-          <a href="/rides" class="hover:text-safety transition-colors">Rides</a>
-          <a href="/riders" class="hover:text-safety transition-colors">Garage</a>
-          <a href="/moments" class="hover:text-safety transition-colors">Moments</a>
-          <a href="/join" class="rounded bg-carbon px-3 py-1 text-parchment hover:bg-safety transition-colors">Join</a>
-        </nav>
       </div>
     </header>
+
+    <!-- Full-Screen Navigation Overlay -->
+    <div
+      id="index-overlay"
+      class="fixed inset-0 z-50 hidden bg-tarmac/95 backdrop-blur-xl flex flex-col justify-between p-8 sm:p-14"
+      aria-hidden="true"
+    >
+      <div class="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-smoke">
+        <span>ROYAL RIDERS KERALA // {clubData.stats.timelineSpan}</span>
+        <button id="index-close-btn" type="button" class="text-chalk hover:text-laser cursor-pointer">
+          CLOSE [ESC]
+        </button>
+      </div>
+
+      <nav class="space-y-4">
+        <a href="/#oscilloscope" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Ignition</a>
+        <a href="/#waypoints" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. The Rides</a>
+        <a href="/#credits" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">03. The People</a>
+        <a href="/#end-of-road" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. Join &amp; Code</a>
+      </nav>
+
+      <div class="flex flex-wrap justify-between gap-4 font-mono text-xs text-smoke">
+        <span>"{clubData.config.motto}" — {clubData.config.ethos}</span>
+        <div class="flex gap-5">
+          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">YouTube</a>
+          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Instagram</a>
+          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Facebook</a>
+        </div>
+      </div>
+    </div>
 
     <main>
       <slot />
     </main>
 
-    <footer class="border-t border-carbon/15 bg-parchment py-12 mt-16">
-      <div class="mx-auto max-w-7xl px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
-        <div>
-          <p class="font-display text-2xl font-bold uppercase tracking-tight text-carbon">{clubData.config.name}</p>
-          <p class="mt-1 text-sm text-graphite">
-            "{clubData.config.motto}" — {clubData.config.ethos}
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-5 font-mono text-xs uppercase tracking-wider text-graphite">
-          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-safety">YouTube</a>
-          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-safety">Instagram</a>
-          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-safety">Facebook</a>
-          <a href="/timeline" class="hover:text-safety">Timeline</a>
-        </div>
-      </div>
-    </footer>
+    <script>
+      function initMinimalHud() {
+        const overlay = document.getElementById('index-overlay');
+        const openBtn = document.getElementById('index-open-btn');
+        const closeBtn = document.getElementById('index-close-btn');
 
-    <!-- Sticky Thumb-Zone HUD (Matte Carbon #141414) -->
-    <nav
-      aria-label="Thumb-Zone Quick Navigation"
-      class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md rounded-full bg-carbon text-parchment shadow-2xl border border-white/10 px-2 py-2"
-    >
-      <div class="grid grid-cols-4 gap-1 text-center font-mono text-[11px] font-bold uppercase tracking-widest">
-        <a href="/#basecamp" class="rounded-full py-2 hover:bg-white/10 transition-colors">[CLUB]</a>
-        <a href="/rides" class="rounded-full py-2 hover:bg-white/10 transition-colors">[RIDES]</a>
-        <a href="/#logbook" class="rounded-full py-2 hover:bg-white/10 transition-colors">[LOGS]</a>
-        <a href="/join" class="rounded-full bg-safety text-white py-2 hover:bg-orange-500 transition-colors">[JOIN]</a>
-      </div>
-    </nav>
+        const toggleOverlay = (show: boolean) => {
+          if (!overlay) return;
+          overlay.classList.toggle('hidden', !show);
+          overlay.setAttribute('aria-hidden', String(!show));
+        };
+
+        if (openBtn && openBtn.dataset.bound !== '1') {
+          openBtn.dataset.bound = '1';
+          openBtn.addEventListener('click', () => toggleOverlay(true));
+        }
+        if (closeBtn && closeBtn.dataset.bound !== '1') {
+          closeBtn.dataset.bound = '1';
+          closeBtn.addEventListener('click', () => toggleOverlay(false));
+        }
+        document.querySelectorAll('.idx-link').forEach((a) => {
+          a.addEventListener('click', () => toggleOverlay(false));
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') toggleOverlay(false);
+        });
+
+        // Muted-by-default WebAudio thump & rain-on-tarmac ambient soundscape
+        const btn = document.getElementById('ambient-toggle');
+        const label = document.getElementById('ambient-label');
+        if (!btn || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        let ctx: AudioContext | null = null;
+        let masterGain: GainNode | null = null;
+        let active = false;
+
+        btn.addEventListener('click', () => {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 0.0;
+            masterGain.connect(ctx.destination);
+
+            const bufferSize = ctx.sampleRate * 2;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+            const noise = ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            noise.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 260;
+            noise.connect(filter);
+            filter.connect(masterGain);
+            noise.start();
+
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 46;
+            const oscGain = ctx.createGain();
+            oscGain.gain.value = 0.16;
+            osc.connect(oscGain);
+            oscGain.connect(masterGain);
+            osc.start();
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+          active = !active;
+          if (masterGain && ctx) {
+            masterGain.gain.setTargetAtTime(active ? 0.07 : 0.0, ctx.currentTime, 0.25);
+          }
+          btn.setAttribute('aria-pressed', String(active));
+          if (label) label.textContent = active ? 'SOUND: ON' : 'SOUND: OFF';
+        });
+      }
+
+      initMinimalHud();
+      document.addEventListener('astro:after-swap', initMinimalHud);
+    </script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T07:15:45.298Z",
-  "source": "google-sheets",
-  "sample": false,
+  "generatedAt": "2026-12-30T07:25:07.460Z",
+  "source": "seed",
+  "sample": true,
   "config": {
     "name": "Royal Riders Kerala",
     "shortName": "RRK",
@@ -33,19 +33,19 @@
       "exactLabel": "14y 0m",
       "sinceYear": 2012
     },
-    "totalClubKm": 118,
-    "totalRides": 1,
-    "signatureRidesCount": 0,
-    "upcomingRidesCount": 0,
-    "uniquePlaces": 3,
-    "approvedRidersCount": 0,
+    "totalClubKm": 3090,
+    "totalRides": 6,
+    "signatureRidesCount": 2,
+    "upcomingRidesCount": 1,
+    "uniquePlaces": 20,
+    "approvedRidersCount": 20,
     "timelineSpan": "2012–2026"
   },
   "rides": [
     {
       "ride_id": "RIDE-001",
       "status": "Approved",
-      "is_signature": false,
+      "is_signature": true,
       "title": "Inaugural Ascent — Technopark to Ponmudi",
       "date": "2012-12-23",
       "origin": "Technopark, Thiruvananthapuram",
@@ -57,7 +57,7 @@
       "round_trip": true,
       "distance_km": 118,
       "duration_text": "3h 30m",
-      "elevation_max_m": 0,
+      "elevation_max_m": 1100,
       "start_lat": 8.5581,
       "start_lng": 76.8816,
       "end_lat": 8.7599,
@@ -66,17 +66,602 @@
       "season_best": "All Year",
       "difficulty": "Moderate",
       "ride_lead": "",
-      "summary": "Inaugural club ride.",
+      "summary": "Inaugural official RRK club ride following the Dec 12 Shanghumukham meeting.",
       "album_url": "",
       "youtube_id": "",
       "youtube_url": "",
       "social_url": "",
-      "attendees": [],
-      "rider_count": 0
+      "attendees": [
+        "RRK-0001",
+        "RRK-0002",
+        "RRK-0003",
+        "RRK-0020"
+      ],
+      "rider_count": 4,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-028",
+      "status": "Approved",
+      "is_signature": false,
+      "title": "Republic Day Run — Trivandrum to Kochi",
+      "date": "2015-01-26",
+      "origin": "Thiruvananthapuram",
+      "destination": "Kochi",
+      "waypoints": [
+        "Kollam",
+        "Alappuzha"
+      ],
+      "round_trip": true,
+      "distance_km": 412,
+      "duration_text": "9h 40m",
+      "elevation_max_m": 15,
+      "start_lat": 8.5112,
+      "start_lng": 76.9535,
+      "end_lat": 9.9312,
+      "end_lng": 76.2673,
+      "terrain": "Coast",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "28th official RRK club ride along the coastal corridor to Kochi.",
+      "album_url": "",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0004",
+        "RRK-0005",
+        "RRK-0006",
+        "RRK-0008"
+      ],
+      "rider_count": 4,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-031",
+      "status": "Approved",
+      "is_signature": false,
+      "title": "Baanatheertham Falls Ride",
+      "date": "2015-04-12",
+      "origin": "Thiruvananthapuram",
+      "destination": "Baanatheertham",
+      "waypoints": [
+        "Nedumangad",
+        "Thenmala"
+      ],
+      "round_trip": true,
+      "distance_km": 176,
+      "duration_text": "4h 50m",
+      "elevation_max_m": 650,
+      "start_lat": 8.5112,
+      "start_lng": 76.9535,
+      "end_lat": 8.6502,
+      "end_lng": 77.3198,
+      "terrain": "Forest",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "31st RRK club ride across the southern Western Ghats foothills.",
+      "album_url": "",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0007",
+        "RRK-0009",
+        "RRK-0010"
+      ],
+      "rider_count": 3,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-033",
+      "status": "Approved",
+      "is_signature": false,
+      "title": "Ambanaadu Hills Monsoon Climb",
+      "date": "2015-06-14",
+      "origin": "Thiruvananthapuram",
+      "destination": "Ambanaadu Hills",
+      "waypoints": [
+        "Kottarakkara",
+        "Punalur",
+        "Aryankavu"
+      ],
+      "round_trip": true,
+      "distance_km": 196,
+      "duration_text": "5h 20m",
+      "elevation_max_m": 850,
+      "start_lat": 8.5112,
+      "start_lng": 76.9535,
+      "end_lat": 9.0165,
+      "end_lng": 77.0894,
+      "terrain": "Ghats",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "June monsoon ride up the tea estates of Ambanaadu.",
+      "album_url": "",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0011",
+        "RRK-0018",
+        "RRK-0019"
+      ],
+      "rider_count": 3,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-042",
+      "status": "Approved",
+      "is_signature": false,
+      "title": "Illikkal Kallu Ridge Run",
+      "date": "2016-03-20",
+      "origin": "Thiruvananthapuram",
+      "destination": "Illikkal Kallu",
+      "waypoints": [
+        "Kottayam",
+        "Erattupetta",
+        "Teekoy"
+      ],
+      "round_trip": true,
+      "distance_km": 348,
+      "duration_text": "8h 30m",
+      "elevation_max_m": 1040,
+      "start_lat": 8.5112,
+      "start_lng": 76.9535,
+      "end_lat": 9.7662,
+      "end_lng": 76.8224,
+      "terrain": "Ghats",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "42nd RRK club ride up the steep switchbacks to Illikkal Kallu.",
+      "album_url": "",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0012",
+        "RRK-0013",
+        "RRK-0014",
+        "RRK-0015",
+        "RRK-0016",
+        "RRK-0017"
+      ],
+      "rider_count": 6,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-058",
+      "status": "Approved",
+      "is_signature": true,
+      "title": "Himalayan Odyssey — Ladakh & Umling La",
+      "date": "2024-07-12",
+      "origin": "Manali",
+      "destination": "Umling La",
+      "waypoints": [
+        "Keylong",
+        "Leh",
+        "Hanle"
+      ],
+      "round_trip": true,
+      "distance_km": 1840,
+      "duration_text": "14 Days",
+      "elevation_max_m": 5798,
+      "start_lat": 32.2432,
+      "start_lng": 77.1892,
+      "end_lat": 32.6964,
+      "end_lng": 79.2845,
+      "terrain": "Himalayas",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "High-altitude RRK expedition across Leh, Zanskar, and Umling La.",
+      "album_url": "https://www.youtube.com/@royalriderskerala",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0001",
+        "RRK-0004"
+      ],
+      "rider_count": 2,
+      "sample": true
+    },
+    {
+      "ride_id": "RIDE-065",
+      "status": "Upcoming",
+      "is_signature": true,
+      "title": "Wayanad Mist & Thamarassery Churam",
+      "date": "2027-01-17",
+      "origin": "Kozhikode",
+      "destination": "Kalpetta",
+      "waypoints": [
+        "Adivaram",
+        "Lakkidi View Point"
+      ],
+      "round_trip": true,
+      "distance_km": 152,
+      "duration_text": "4h 10m",
+      "elevation_max_m": 850,
+      "start_lat": 11.2588,
+      "start_lng": 75.7804,
+      "end_lat": 11.6085,
+      "end_lng": 76.0825,
+      "terrain": "Ghats",
+      "season_best": "All Year",
+      "difficulty": "Moderate",
+      "ride_lead": "",
+      "summary": "Early-morning roll-out up the 9 hairpins of Thamarassery Churam.",
+      "album_url": "",
+      "youtube_id": "",
+      "youtube_url": "",
+      "social_url": "",
+      "attendees": [
+        "RRK-0011"
+      ],
+      "rider_count": 1,
+      "sample": true
     }
   ],
-  "riders": [],
+  "riders": [
+    {
+      "rider_id": "RRK-0001",
+      "status": "Approved",
+      "name": "Manu A.R",
+      "district": "Trivandrum",
+      "member_since": "2012",
+      "bike_model": "Standard 350",
+      "photo_url": "",
+      "story": "Started with Ride #1 to Ponmudi on 23 Dec 2012.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-001",
+        "RIDE-058"
+      ],
+      "rides_attended": 2,
+      "total_km": 1958,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0002",
+      "status": "Approved",
+      "name": "Aslam S",
+      "district": "Thiruvananthapuram",
+      "member_since": "2013",
+      "bike_model": "Royal Enfield Electra",
+      "photo_url": "",
+      "story": "Riding with RRK since August 2013.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-001"
+      ],
+      "rides_attended": 1,
+      "total_km": 118,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0003",
+      "status": "Approved",
+      "name": "Anand Vinod",
+      "district": "Trivandrum",
+      "member_since": "2013",
+      "bike_model": "Classic 350",
+      "photo_url": "",
+      "story": "On the road with the pack since September 2013.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-001"
+      ],
+      "rides_attended": 1,
+      "total_km": 118,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0004",
+      "status": "Approved",
+      "name": "Muhaimin AS",
+      "district": "Trivandrum",
+      "member_since": "2014",
+      "bike_model": "Thunderbird 350",
+      "photo_url": "",
+      "story": "First ride with RRK: 14th Ride on 12 Jan 2014.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-028",
+        "RIDE-058"
+      ],
+      "rides_attended": 2,
+      "total_km": 2252,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0005",
+      "status": "Approved",
+      "name": "Vinod R",
+      "district": "Trivandrum",
+      "member_since": "2014",
+      "bike_model": "Standard 350",
+      "photo_url": "",
+      "story": "Joined on Ride #17 in March 2014.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-028"
+      ],
+      "rides_attended": 1,
+      "total_km": 412,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0006",
+      "status": "Approved",
+      "name": "Aswin J",
+      "district": "Attingal",
+      "member_since": "2014",
+      "bike_model": "Classic 350",
+      "photo_url": "",
+      "story": "First ride with RRK in September 2014.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-028"
+      ],
+      "rides_attended": 1,
+      "total_km": 412,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0007",
+      "status": "Approved",
+      "name": "Jayagopan V",
+      "district": "Trivandrum",
+      "member_since": "2014",
+      "bike_model": "Classic 350",
+      "photo_url": "",
+      "story": "First rolled out on the 26th Ride in November 2014.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-031"
+      ],
+      "rides_attended": 1,
+      "total_km": 176,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0008",
+      "status": "Approved",
+      "name": "Anu L.R",
+      "district": "Ulloor",
+      "member_since": "2015",
+      "bike_model": "Continental GT",
+      "photo_url": "",
+      "story": "28th Ride to Kochi on 26 Jan 2015.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-028"
+      ],
+      "rides_attended": 1,
+      "total_km": 412,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0009",
+      "status": "Approved",
+      "name": "Sarath Sivarajan",
+      "district": "Trivandrum",
+      "member_since": "2015",
+      "bike_model": "Classic 350 Silver 2015",
+      "photo_url": "",
+      "story": "31st Ride to Baanatheertham.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-031"
+      ],
+      "rides_attended": 1,
+      "total_km": 176,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0010",
+      "status": "Approved",
+      "name": "Bimal",
+      "district": "Cochin",
+      "member_since": "2015",
+      "bike_model": "Royal Enfield Classic",
+      "photo_url": "",
+      "story": "Joined on the 32nd Ride in May 2015.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-031"
+      ],
+      "rides_attended": 1,
+      "total_km": 176,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0011",
+      "status": "Approved",
+      "name": "Kiran Raphel",
+      "district": "Vilappilsala, Thiruvananthapuram",
+      "member_since": "2015",
+      "bike_model": "Classic 350",
+      "photo_url": "",
+      "story": "Ambanaadu Hills ride on 14 June 2015.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-033",
+        "RIDE-065"
+      ],
+      "rides_attended": 2,
+      "total_km": 196,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0012",
+      "status": "Approved",
+      "name": "Sivakarthick S",
+      "district": "Nagercoil / Kanyakumari",
+      "member_since": "2016",
+      "bike_model": "Classic 350",
+      "photo_url": "",
+      "story": "40th Ride in January 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0013",
+      "status": "Approved",
+      "name": "Abhilash Gopakumar",
+      "district": "Thittamangalam, Trivandrum",
+      "member_since": "2016",
+      "bike_model": "Royal Enfield",
+      "photo_url": "",
+      "story": "42nd Ride to Illikkal Kallu.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0014",
+      "status": "Approved",
+      "name": "Prakash GR",
+      "district": "Trivandrum",
+      "member_since": "2016",
+      "bike_model": "Classic Chrome Black 500",
+      "photo_url": "",
+      "story": "43rd Ride in April 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0015",
+      "status": "Approved",
+      "name": "Ajeesh R S",
+      "district": "Kottarakkara, Kollam",
+      "member_since": "2016",
+      "bike_model": "Classic 500 Tan",
+      "photo_url": "",
+      "story": "44th Ride in May 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0016",
+      "status": "Approved",
+      "name": "Ramkumar K",
+      "district": "Thiruvananthapuram",
+      "member_since": "2016",
+      "bike_model": "Bullet Standard 2001 CI Engine",
+      "photo_url": "",
+      "story": "Cast-iron thump since May 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0017",
+      "status": "Approved",
+      "name": "Sreekumar GK",
+      "district": "Trivandrum",
+      "member_since": "2016",
+      "bike_model": "Royal Enfield Classic 350",
+      "photo_url": "",
+      "story": "44th Ride in May 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-042"
+      ],
+      "rides_attended": 1,
+      "total_km": 348,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0018",
+      "status": "Approved",
+      "name": "Akhilraj",
+      "district": "Thiruvananthapuram",
+      "member_since": "2016",
+      "bike_model": "Thunderbird 350",
+      "photo_url": "",
+      "story": "Riding with RRK since 2016.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-033"
+      ],
+      "rides_attended": 1,
+      "total_km": 196,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0019",
+      "status": "Approved",
+      "name": "Nikhil Vijayakumar",
+      "district": "Kollam",
+      "member_since": "2016",
+      "bike_model": "Classic Chrome 500",
+      "photo_url": "",
+      "story": "First ride with RRK to Marayoor.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-033"
+      ],
+      "rides_attended": 1,
+      "total_km": 196,
+      "sample": true
+    },
+    {
+      "rider_id": "RRK-0020",
+      "status": "Approved",
+      "name": "Udayakumar N.",
+      "district": "Thiruvananthapuram",
+      "member_since": "2016",
+      "bike_model": "2006 Standard",
+      "photo_url": "",
+      "story": "First ride with RRK to Neyyardam.",
+      "role": "Rider",
+      "attended_ride_ids": [
+        "RIDE-001"
+      ],
+      "rides_attended": 1,
+      "total_km": 118,
+      "sample": true
+    }
+  ],
   "partners": [],
-  "media": [],
+  "media": [
+    {
+      "id": "RIDE-058",
+      "type": "album",
+      "youtube_id": "",
+      "url": "https://www.youtube.com/@royalriderskerala",
+      "title_or_caption": "Himalayan Odyssey — Ladakh & Umling La",
+      "date": "2024-07-12"
+    }
+  ],
   "settings": {}
 }

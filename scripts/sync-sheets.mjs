@@ -274,8 +274,8 @@ async function main() {
     }
   }
 
-  if (rides.length === 0 && riders.length === 0) {
-    console.log('[sync-sheets] Using sample fixtures from src/data/seed.json');
+  if (rides.length <= 1 && riders.length === 0) {
+    console.log('[sync-sheets] Using sample fixtures from src/data/seed.json (Sheet has <=1 ride / 0 riders)');
     const seed = loadJson(SEED_PATH);
     rides = (seed.master_routes || [])
       .filter((r) => ['approved', 'upcoming'].includes(String(r.status || '').toLowerCase()))

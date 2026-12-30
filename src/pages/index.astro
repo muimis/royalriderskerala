@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import logoImg from '../assets/rrk-logo.png';
 import machineFormation from '../assets/machine-formation.jpg';
 import heroGhats from '../assets/hero-ghats.jpg';
 import culturePhoto from '../assets/culture-camaraderie.jpg';
@@ -26,509 +25,533 @@ function projectKerala(lat: number, lng: number) {
 }
 
 const keralaRides = rides.filter((r) => isKeralaCoord(r.end_lat, r.end_lng));
+
+const clubCode = [
+  '01 / Full-face helmet mandatory on every roll-out.',
+  '02 / Fitted crash guard and valid DL, RC, Insurance, PUC.',
+  '03 / Staggered formation—we ride together, never race.',
+  '04 / Zero intoxicants, zero ego, equal respect for all riders.',
+  '05 / People are more important than the machine.',
+];
+
+const readinessItems = [
+  { id: 'helmet', label: 'Full-face helmet & riding gear' },
+  { id: 'guard', label: 'Crash guard & tyres/brakes checked' },
+  { id: 'docs', label: 'Valid DL, RC, Insurance & PUC' },
+  { id: 'code', label: 'Committed to the 5-line Club Code' },
+];
 ---
 
 <BaseLayout>
-  <!-- A. OPENING SCREEN (Above the Fold) -->
-  <section class="mx-auto max-w-6xl px-4 pt-8 pb-6 sm:px-8 sm:pt-14">
-    <!-- Mobile Telemetry Header -->
-    <div class="md:hidden font-mono text-[10px] uppercase tracking-widest text-graphite mb-6 border-b border-carbon/15 pb-3">
-      EST. {stats.clubAge.sinceYear} // KERALA, IN // {stats.clubAge.years} YEARS // {stats.totalClubKm.toLocaleString()} KM LOGGED
+  <!-- 1. OPENING: THE THUMP OSCILLOSCOPE (#0D0E10 + #FF4D00 single-cylinder pulse) -->
+  <section id="oscilloscope" class="relative h-[100svh] min-h-[640px] flex flex-col justify-between overflow-hidden bg-tarmac px-6 py-20 sm:px-12">
+    <div class="pt-6 flex items-center justify-between font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-smoke">
+      <span>05:30 AM // TRIVANDRUM</span>
+      <span>EST. 23 DEC {stats.clubAge.sinceYear}</span>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <Image
-          src={logoImg}
-          alt="Royal Riders Kerala Monochrome Crest"
-          width={180}
-          height={82}
-          format="webp"
-          class="h-12 w-auto object-contain grayscale contrast-125"
-        />
-
-        <h1 class="roadbook-title font-display text-5xl sm:text-7xl lg:text-8xl font-bold uppercase tracking-tight leading-[0.92] text-carbon">
-          BUILT FOR THE LONG HAUL.<br />
-          <span class="text-safety">NO EGO, JUST MILES.</span>
+    <!-- Centerpiece: Live Breathing Single-Cylinder Pulse + Title -->
+    <div class="relative my-auto">
+      <div class="max-w-5xl">
+        <h1 class="osc-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-tight leading-[0.9] text-chalk">
+          ROYAL RIDERS<br />
+          KERALA.
         </h1>
-
-        <p class="max-w-xl text-base sm:text-lg text-graphite leading-relaxed">
-          An inclusive, apolitical motorcycle collective rolling out of Kerala since {stats.clubAge.sinceYear}. We ride together—never race—for the tarmac, the company, and the discipline of the pack.
-        </p>
-
-        <div class="pt-2">
-          {nextRide ? (
-            <a
-              href="#dispatch"
-              class="inline-flex items-center gap-3 bg-safety px-6 py-4 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-white hover:bg-orange-600 transition-colors"
-            >
-              <span>NEXT RIDE: {nextRide.title}</span>
-              <span>→</span>
-            </a>
-          ) : (
-            <a
-              href="#dispatch"
-              class="inline-flex items-center gap-3 bg-safety px-6 py-4 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-white hover:bg-orange-600 transition-colors"
-            >
-              <span>NEXT RIDE: SUNDAY DAWN STANDBY</span>
-              <span>→</span>
-            </a>
-          )}
-        </div>
       </div>
 
-      <div class="lg:col-span-5">
-        <div class="overflow-hidden border border-carbon/15 bg-carbon">
-          <Image
-            src={machineFormation}
-            alt="Royal Riders Kerala motorcycles lined up at dawn"
-            width={1000}
-            height={750}
-            format="webp"
-            quality={84}
-            loading="eager"
-            class="w-full h-auto object-cover"
+      <!-- Razor-Thin #FF4D00 Oscilloscope Waveform -->
+      <div class="mt-8 relative w-full h-24 flex items-center">
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="w-full h-full overflow-visible" aria-hidden="true">
+          <path
+            id="thump-wave"
+            d="M 0 50 L 1200 50"
+            fill="none"
+            stroke="#FF4D00"
+            stroke-width="2"
+            stroke-linecap="round"
           />
-        </div>
+        </svg>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-smoke">
+        <span>"{config.ethos}"</span>
+        <span class="text-laser animate-pulse">SCROLL TO UNCOIL ROUTE ↓</span>
       </div>
     </div>
 
-    <!-- The Vertical Safety-Orange Route Spine -->
-    <div class="mt-10 flex items-center gap-3">
-      <div class="w-1 bg-safety h-16 ml-3 relative">
-        <span class="absolute -top-1.5 -left-1.5 h-4 w-4 rounded-full bg-safety border-2 border-parchment"></span>
-        <span class="absolute -bottom-1.5 -left-1.5 h-4 w-4 rounded-full bg-carbon border-2 border-parchment"></span>
-      </div>
-      <span class="font-mono text-[11px] uppercase tracking-widest text-graphite">
-        SCROLL ROADBOOK // {stats.totalRides} RIDES · {stats.uniquePlaces} DESTINATIONS · {stats.approvedRidersCount} RIDERS
-      </span>
+    <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-smoke">
+      <span>{stats.totalRides} RIDES // {stats.totalClubKm.toLocaleString()} KM</span>
+      {nextRide && (
+        <button type="button" data-open-drawer={nextRide.ride_id} class="text-laser hover:underline cursor-pointer">
+          NEXT: {nextRide.destination} ({nextRide.date}) →
+        </button>
+      )}
     </div>
   </section>
 
-  <!-- B. ROUTE CHECKPOINTS -->
-  <div class="mx-auto max-w-6xl px-4 sm:px-8 relative">
-    <div class="border-l-4 border-safety pl-5 sm:pl-10 space-y-24 py-8">
+  <!-- 2. SPLIT-HORIZON SHUTTER REVEAL + Z-DEPTH PARALLAX -->
+  <section id="horizon-reveal" class="relative h-[100svh] min-h-[600px] overflow-hidden bg-tarmac flex items-center justify-center">
+    <Image
+      src={machineFormation}
+      alt="Royal Riders Kerala motorcycles lined up at dawn"
+      width={1920}
+      height={1080}
+      format="webp"
+      quality={85}
+      class="z-depth-bg absolute inset-0 h-full w-full object-cover object-center scale-110 brightness-75"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-tarmac via-tarmac/30 to-tarmac"></div>
 
-      <!-- CHECKPOINT 1: KM 00 — BASECAMP -->
-      <section id="basecamp" class="checkpoint space-y-8">
-        <div class="flex items-center gap-3">
-          <span class="bg-carbon text-parchment font-mono text-xs font-bold px-2.5 py-1">KM 00</span>
-          <span class="font-mono text-xs uppercase tracking-widest text-graphite">BASECAMP // THE COLLECTIVE &amp; ETHOS</span>
-        </div>
+    <!-- Split Shutters (part on scroll) -->
+    <div id="shutter-top" class="absolute top-0 inset-x-0 h-1/2 bg-tarmac z-20 border-b border-laser/50"></div>
+    <div id="shutter-bottom" class="absolute bottom-0 inset-x-0 h-1/2 bg-tarmac z-20 border-t border-laser/50"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-5 space-y-4">
-            <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-carbon">
-              "{config.ethos}"
+    <div class="relative z-10 mx-auto max-w-4xl px-6 text-center z-depth-fg">
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-laser mb-4">
+        {stats.clubAge.label.toUpperCase()} ON TARMAC
+      </p>
+      <h2 class="font-display text-4xl sm:text-7xl font-extrabold tracking-tight leading-[0.95] text-chalk">
+        No Ego. Just Miles.
+      </h2>
+    </div>
+  </section>
+
+  <!-- 3. CONTINUOUS ELASTIC SPINE & ALL CLUB RIDES -->
+  <section id="waypoints" class="relative py-28 bg-tarmac">
+    <div class="mx-auto max-w-6xl px-6 sm:px-12 relative">
+      <!-- Continuous Vertical Laser Spine -->
+      <div class="absolute left-6 sm:left-12 top-0 bottom-0 w-[2px] bg-white/10">
+        <div id="elastic-spine" class="w-full h-0 bg-laser"></div>
+      </div>
+
+      <div class="pl-8 sm:pl-14 space-y-24">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-laser">
+              {stats.timelineSpan} // {stats.uniquePlaces} DESTINATIONS
+            </span>
+            <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-chalk mt-2">
+              The Route Spine
             </h2>
-            <p class="text-base text-graphite leading-relaxed">
-              Started on 23 December 2012 with an inaugural dawn climb from Technopark to Ponmudi, Royal Riders Kerala brings riders together across districts with staggered formation, mandatory full-face helmets, crash guards, and a sweep who never leaves a rider behind.
-            </p>
-            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-carbon/15 font-mono">
-              <div>
-                <div class="text-2xl font-bold text-carbon tabular-nums">{stats.clubAge.years}+</div>
-                <div class="text-[10px] uppercase text-graphite">Years</div>
-              </div>
-              <div>
-                <div class="text-2xl font-bold text-safety tabular-nums">{stats.totalClubKm.toLocaleString()}</div>
-                <div class="text-[10px] uppercase text-graphite">Total KM</div>
-              </div>
-              <div>
-                <div class="text-2xl font-bold text-carbon tabular-nums">{stats.uniquePlaces}</div>
-                <div class="text-[10px] uppercase text-graphite">Places</div>
-              </div>
-            </div>
           </div>
-
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="overflow-hidden border border-carbon/15">
-              <Image src={heroGhats} alt="Pack riding on misty ghats tarmac" width={800} height={600} format="webp" class="w-full h-full object-cover" />
-            </div>
-            <div class="overflow-hidden border border-carbon/15">
-              <Image src={culturePhoto} alt="Riders pausing at a tea stop" width={800} height={600} format="webp" class="w-full h-full object-cover" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CHECKPOINT 2: KM 45 — DISPATCH (Upcoming Ride Manifest) -->
-      <section id="dispatch" class="checkpoint space-y-6">
-        <div class="flex items-center gap-3">
-          <span class="bg-safety text-white font-mono text-xs font-bold px-2.5 py-1">KM 45</span>
-          <span class="font-mono text-xs uppercase tracking-widest text-graphite">DISPATCH // UPCOMING RIDE MANIFEST</span>
+          <button
+            id="open-map-drawer-btn"
+            type="button"
+            class="border border-laser bg-laser/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-chalk hover:bg-laser transition-colors cursor-pointer"
+          >
+            Open Spatial Map Drawer →
+          </button>
         </div>
 
-        {nextRide ? (
-          <div class="border-2 border-carbon bg-parchment p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-8 space-y-2">
-              <div class="font-mono text-xs text-safety font-bold uppercase">
-                SCHEDULED // {nextRide.date} · {nextRide.terrain}
-              </div>
-              <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-carbon">
-                {nextRide.title}
-              </h2>
-              <p class="font-mono text-xs sm:text-sm text-graphite">
-                ORIGIN: {nextRide.origin} → DEST: {nextRide.destination} · {nextRide.distance_km} KM · {nextRide.duration_text || 'Morning Run'}
-              </p>
-              {nextRide.summary && <p class="text-sm text-graphite pt-1">{nextRide.summary}</p>}
-            </div>
-            <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
-              <a href={`/rides/${nextRide.ride_id}`} class="bg-safety px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-orange-600 transition-colors">
-                Open Manifest →
-              </a>
-              <a href="/join" class="border border-carbon px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-carbon hover:bg-carbon hover:text-parchment transition-colors">
-                Pre-Ride Check
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div class="border border-carbon/20 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="font-mono text-xs text-safety font-bold uppercase">STANDBY MODE</div>
-              <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-carbon mt-1">
-                Next Roll-Out Coordinates Pending
-              </h2>
-              <p class="text-sm text-graphite mt-1">
-                Check our Readiness Checklist before the next Sunday dawn dispatch is posted.
-              </p>
-            </div>
-            <a href="/join" class="border border-carbon px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-carbon hover:bg-carbon hover:text-parchment transition-colors shrink-0">
-              First Ride Guide →
-            </a>
-          </div>
-        )}
-      </section>
+        <!-- Ride Waypoints (Signature rides expand into full-bleed pauses) -->
+        {rides.map((ride, idx) => (
+          ride.is_signature ? (
+            <article class="relative -ml-8 sm:-ml-14 overflow-hidden min-h-[65vh] flex items-end p-8 sm:p-12 bg-tarmac border-y border-white/10">
+              <Image
+                src={idx % 2 === 0 ? heroGhats : culturePhoto}
+                alt={ride.title}
+                width={1600}
+                height={900}
+                format="webp"
+                quality={82}
+                class="z-depth-bg absolute inset-0 h-full w-full object-cover opacity-50"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-tarmac via-tarmac/45 to-transparent"></div>
 
-      <!-- CHECKPOINT 3: KM 180 — LOGBOOK & WIDE-SCREEN TOPOGRAPHIC CHART TABLE -->
-      <section id="logbook" class="checkpoint space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <span class="bg-carbon text-parchment font-mono text-xs font-bold px-2.5 py-1">KM 180</span>
-            <span class="font-mono text-xs uppercase tracking-widest text-graphite">LOGBOOK // ALL RIDES &amp; CHART TABLE</span>
-          </div>
-
-          <!-- All Rides / Signature Filter Toggle -->
-          <div class="flex items-center gap-2 font-mono text-xs">
-            <button
-              type="button"
-              data-rb-filter="all"
-              class="rb-filter-btn bg-carbon text-parchment px-4 py-1.5 font-bold uppercase cursor-pointer"
-            >
-              All Rides ({rides.length})
-            </button>
-            <button
-              type="button"
-              data-rb-filter="signature"
-              class="rb-filter-btn border border-carbon/25 text-carbon px-4 py-1.5 font-bold uppercase hover:border-safety cursor-pointer"
-            >
-              Signature ({rides.filter((r) => r.is_signature).length})
-            </button>
-          </div>
-        </div>
-
-        <!-- Desktop 2D Topographic Chart Table (Left: SVG Map, Right: Side Dossier) + Mobile Milestone List -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left: Interactive Topographic Map (Visible on Desktop, compact on Tablet) -->
-          <div class="lg:col-span-7 space-y-4">
-            <div class="hidden lg:block border border-carbon/20 bg-parchment p-4 relative">
-              <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-graphite mb-2">
-                <span>TOPOGRAPHIC CHART // KERALA &amp; GHATS</span>
-                <span>ORANGE = SIGNATURE RUN</span>
-              </div>
-
-              <svg viewBox="0 0 400 520" class="w-full max-h-[460px] select-none" role="img" aria-label="Topographic route chart">
-                <defs>
-                  <pattern id="chartGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E2DDD2" stroke-width="1" />
-                  </pattern>
-                </defs>
-                <rect width="400" height="520" fill="url(#chartGrid)" />
-                <path
-                  d="M 88 32 L 136 28 L 165 56 L 154 98 L 182 142 L 210 185 L 258 212 L 265 268 L 288 312 L 280 375 L 298 425 L 282 478 L 254 494 L 228 462 L 204 405 L 182 340 L 168 272 L 146 205 L 118 145 L 92 85 Z"
-                  fill="#EAE4D7"
-                  stroke="#141414"
-                  stroke-width="1.2"
-                />
-                {keralaRides.map((ride) => {
-                  const s = projectKerala(ride.start_lat, ride.start_lng);
-                  const e = projectKerala(ride.end_lat, ride.end_lng);
-                  const cx = Math.round((s.x + e.x) / 2 + 24);
-                  const cy = Math.round((s.y + e.y) / 2 - 14);
-                  const isSig = Boolean(ride.is_signature);
-                  return (
-                    <g class="rb-ride-trigger cursor-pointer" data-ride-id={ride.ride_id}>
-                      <path
-                        d={`M ${s.x} ${s.y} Q ${cx} ${cy} ${e.x} ${e.y}`}
-                        fill="none"
-                        stroke={isSig ? '#FF4D00' : '#141414'}
-                        stroke-width={isSig ? '2.6' : '1.5'}
-                        stroke-opacity="0.8"
-                      />
-                      <circle cx={e.x} cy={e.y} r={isSig ? '6' : '4.5'} fill={isSig ? '#FF4D00' : '#141414'} />
-                      <text x={e.x + 9} y={e.y + 4} fill="#141414" font-size="9.5" font-family="JetBrains Mono, monospace">
-                        {ride.destination}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            <!-- Milestone List (One-thumb scrollable on Mobile, clickable on Desktop) -->
-            <div class="divide-y divide-carbon/15 border-y border-carbon/15">
-              {rides.map((ride) => (
+              <div class="relative z-10 w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="max-w-2xl space-y-3">
+                  <div class="font-mono text-xs uppercase tracking-[0.25em] text-laser">
+                    SIGNATURE RUN // {ride.date} // {ride.distance_km} KM
+                  </div>
+                  <h3 class="font-display text-3xl sm:text-5xl font-extrabold text-chalk">
+                    {ride.title}
+                  </h3>
+                  <p class="font-mono text-xs text-smoke">
+                    {ride.origin} → {ride.destination}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  data-ride-id={ride.ride_id}
-                  data-signature={String(Boolean(ride.is_signature))}
-                  class="rb-ride-trigger rb-milestone w-full py-4 px-2 flex items-center justify-between gap-4 text-left hover:bg-carbon/5 transition-colors cursor-pointer"
+                  data-open-drawer={ride.ride_id}
+                  class="bg-laser px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-orange-500 transition-colors shrink-0 cursor-pointer"
                 >
-                  <div class="flex items-center gap-3">
-                    <span class={`h-3 w-3 rounded-full shrink-0 ${ride.is_signature ? 'bg-safety' : 'bg-carbon'}`}></span>
-                    <div>
-                      <div class="font-display text-lg sm:text-xl font-bold uppercase text-carbon">
-                        {ride.title}
-                      </div>
-                      <div class="font-mono text-[11px] text-graphite">
-                        {ride.date} · {ride.origin} → {ride.destination}
-                        {ride.is_signature && <span class="ml-2 text-safety font-bold">[SIGNATURE]</span>}
-                      </div>
-                    </div>
-                  </div>
-                  <span class="font-mono text-xs font-bold text-carbon shrink-0">{ride.distance_km} KM →</span>
+                  Inspect Stop →
                 </button>
-              ))}
-            </div>
-          </div>
-
-          <!-- Right: Side Dossier Panel (Desktop) / Bottom Sheet (Mobile) -->
-          <div
-            id="dossier-panel"
-            class="lg:col-span-5 border-2 border-carbon bg-parchment p-6 space-y-5 lg:sticky lg:top-16"
-          >
-            <div class="flex items-center justify-between border-b border-carbon/15 pb-3">
-              <span id="dos-id" class="font-mono text-xs font-bold text-safety">{defaultRide?.ride_id}</span>
-              <span id="dos-date" class="font-mono text-xs text-graphite">{defaultRide?.date}</span>
-            </div>
-
-            <div>
-              <h3 id="dos-title" class="font-display text-2xl sm:text-3xl font-bold uppercase text-carbon">
-                {defaultRide?.title}
-              </h3>
-              <p id="dos-route" class="font-mono text-xs text-graphite mt-1">
-                {defaultRide?.origin} → {defaultRide?.destination} · {defaultRide?.distance_km} KM
-              </p>
-            </div>
-
-            <p id="dos-notes" class="text-sm text-graphite leading-relaxed">
-              {defaultRide?.summary || 'Club log entry.'}
-            </p>
-
-            <!-- Optional YouTube Lite-Embed Slot -->
-            <div id="dos-yt-wrap" class={defaultRide?.youtube_id ? '' : 'hidden'}>
+              </div>
+            </article>
+          ) : (
+            <article class="relative py-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <span class="absolute -left-[37px] sm:-left-[61px] top-9 h-2.5 w-2.5 rounded-full bg-chalk"></span>
+              <div>
+                <div class="font-mono text-[11px] text-smoke">
+                  {ride.ride_id} · {ride.date} · {ride.status}
+                </div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-chalk mt-1">
+                  {ride.title}
+                </h3>
+                <div class="font-mono text-xs text-smoke mt-1">
+                  {ride.origin} → {ride.destination}
+                </div>
+              </div>
               <button
-                id="dos-yt-btn"
                 type="button"
-                data-yt-id={defaultRide?.youtube_id || ''}
-                class="relative w-full aspect-video bg-carbon overflow-hidden cursor-pointer"
+                data-open-drawer={ride.ride_id}
+                class="font-mono text-xs font-bold uppercase tracking-widest text-laser hover:underline shrink-0 text-left cursor-pointer"
               >
-                <img
-                  id="dos-yt-thumb"
-                  src={defaultRide?.youtube_id ? `https://i.ytimg.com/vi/${defaultRide.youtube_id}/hqdefault.jpg` : ''}
-                  alt="Ride Video"
-                  class="w-full h-full object-cover opacity-85"
-                />
-                <span class="absolute inset-0 flex items-center justify-center">
-                  <span class="bg-safety text-white px-4 py-2 font-mono text-xs font-bold uppercase">▶ Play Video</span>
-                </span>
+                {ride.distance_km} KM · Open →
               </button>
-            </div>
+            </article>
+          )
+        ))}
+      </div>
+    </div>
+  </section>
 
-            <div class="flex flex-wrap gap-3 pt-2">
-              <a
-                id="dos-link"
-                href={`/rides/${defaultRide?.ride_id}`}
-                class="bg-carbon px-4 py-2.5 font-mono text-xs font-bold uppercase text-parchment hover:bg-safety transition-colors"
-              >
-                Full Ride Page →
-              </a>
-              <a
-                id="dos-album"
-                href={defaultRide?.album_url || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={`border border-carbon px-4 py-2.5 font-mono text-xs font-bold uppercase text-carbon hover:border-safety hover:text-safety transition-colors ${
-                  defaultRide?.album_url ? '' : 'hidden'
-                }`}
-              >
-                Open Full Album ↗
-              </a>
+  <!-- 4. QUIET FILM END-CREDITS (Approved Riders) -->
+  <section id="credits" class="py-32 bg-tarmac border-t border-white/10">
+    <div class="mx-auto max-w-4xl px-6 sm:px-12 text-center space-y-14">
+      <div class="space-y-2">
+        <span class="font-mono text-[11px] uppercase tracking-[0.35em] text-smoke">END CREDITS</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-chalk">
+          The Riders ({riders.length})
+        </h2>
+      </div>
+
+      <div class="space-y-8">
+        {riders.map((rider) => (
+          <div class="py-4 border-b border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-left">
+            <div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-chalk">{rider.name}</div>
+              <div class="font-mono text-xs text-smoke">
+                {rider.bike_model} · {rider.district}
+              </div>
+              {rider.story && <p class="text-sm text-smoke/90 mt-1">{rider.story}</p>}
+            </div>
+            <div class="font-mono text-xs font-bold text-laser shrink-0">
+              {rider.rider_id}
             </div>
           </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. THE END OF THE ROAD (5-Line Club Code + Readiness + Discreet Tally Intake) -->
+  <section id="end-of-road" class="py-28 bg-tarmac border-t border-white/10">
+    <div class="mx-auto max-w-5xl px-6 sm:px-12 grid grid-cols-1 lg:grid-cols-12 gap-14">
+      <div class="lg:col-span-6 space-y-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-laser">THE END OF THE ROAD</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-chalk">Club Code</h2>
+        <div class="space-y-3 font-mono text-xs sm:text-sm text-chalk/85">
+          {clubCode.map((line) => (
+            <p class="py-2 border-b border-white/10">{line}</p>
+          ))}
         </div>
-      </section>
-
-      <!-- CHECKPOINT 4: KM 320 — THE GARAGE (Riders & Machines) -->
-      <section id="garage" class="checkpoint space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <span class="bg-carbon text-parchment font-mono text-xs font-bold px-2.5 py-1">KM 320</span>
-            <span class="font-mono text-xs uppercase tracking-widest text-graphite">THE GARAGE // RIDERS &amp; MACHINES</span>
-          </div>
-          <a href="/riders" class="font-mono text-xs font-bold uppercase text-safety hover:underline">
-            Full Rider Roster ({riders.length}) →
+        <div class="pt-4">
+          <a
+            href={config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block border border-laser bg-laser px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white hover:bg-orange-500 transition-colors"
+          >
+            Rider Intake Form ↗
           </a>
         </div>
+      </div>
 
-        {riders.length === 0 ? (
-          <div class="border border-carbon/20 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p class="text-sm text-graphite">
-              Approved rider profiles from the club intake form will appear here automatically.
-            </p>
-            <a href="/join" class="bg-safety px-5 py-2.5 font-mono text-xs font-bold uppercase text-white shrink-0">
-              Register as Rider →
-            </a>
-          </div>
-        ) : (
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {riders.slice(0, 6).map((rider) => (
-              <a href={`/riders/${rider.rider_id}`} class="border border-carbon/20 bg-parchment p-5 hover:border-safety transition-colors flex flex-col justify-between space-y-4">
-                <div>
-                  <div class="flex items-center justify-between font-mono text-[11px] text-graphite">
-                    <span>{rider.district}</span>
-                    <span class="font-bold text-carbon">{rider.rider_id}</span>
-                  </div>
-                  <h3 class="font-display text-2xl font-bold uppercase text-carbon mt-2">{rider.name}</h3>
-                  <div class="font-mono text-xs text-safety mt-0.5">{rider.bike_model}</div>
-                  {rider.story && <p class="text-sm text-graphite mt-2 line-clamp-2">{rider.story}</p>}
-                </div>
-                <div class="font-mono text-[11px] text-graphite pt-2 border-t border-carbon/10">
-                  SINCE {rider.member_since} · {rider.rides_attended} RIDES
-                </div>
-              </a>
-            ))}
-          </div>
-        )}
-      </section>
+      <div class="lg:col-span-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-smoke">FIRST RIDE READINESS</span>
+          <span id="end-ready-pct" class="font-mono text-xl font-bold text-laser">0%</span>
+        </div>
+        <div class="space-y-3">
+          {readinessItems.map((item) => (
+            <label class="flex items-center gap-3 border border-white/10 p-4 cursor-pointer hover:border-laser/60 transition-colors">
+              <input type="checkbox" data-end-ready={item.id} class="end-ready-check h-4 w-4 accent-[#FF4D00] cursor-pointer" />
+              <span class="text-sm text-chalk/90">{item.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <script id="roadbook-rides-json" type="application/json" set:html={JSON.stringify(rides)} />
+  <!-- SLIDE-OVER SPATIAL KERALA MAP & STORY DRAWER -->
+  <aside
+    id="spatial-drawer"
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-tarmac border-l border-white/15 transform translate-x-full transition-transform duration-300 overflow-y-auto p-6 sm:p-10 space-y-6"
+    aria-hidden="true"
+  >
+    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+      <div class="flex items-center gap-2 font-mono text-xs">
+        <button type="button" data-map-filter="all" class="map-filter-btn bg-laser text-white px-3 py-1 font-bold uppercase cursor-pointer">All</button>
+        <button type="button" data-map-filter="signature" class="map-filter-btn border border-white/20 text-smoke px-3 py-1 font-bold uppercase cursor-pointer">Signature</button>
+      </div>
+      <button id="close-drawer-btn" type="button" class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer">
+        CLOSE [ESC]
+      </button>
+    </div>
+
+    <!-- Interactive SVG Spatial Map of Kerala & Beyond -->
+    <div class="border border-white/10 p-3 bg-black/30">
+      <svg viewBox="0 0 400 520" class="w-full max-h-[340px] select-none" role="img" aria-label="Spatial map of Kerala routes">
+        <path
+          d="M 88 32 L 136 28 L 165 56 L 154 98 L 182 142 L 210 185 L 258 212 L 265 268 L 288 312 L 280 375 L 298 425 L 282 478 L 254 494 L 228 462 L 204 405 L 182 340 L 168 272 L 146 205 L 118 145 L 92 85 Z"
+          fill="rgba(255,255,255,0.03)"
+          stroke="rgba(255,255,255,0.2)"
+          stroke-width="1.2"
+        />
+        {keralaRides.map((ride) => {
+          const s = projectKerala(ride.start_lat, ride.start_lng);
+          const e = projectKerala(ride.end_lat, ride.end_lng);
+          const cx = Math.round((s.x + e.x) / 2 + 24);
+          const cy = Math.round((s.y + e.y) / 2 - 14);
+          return (
+            <g class="drawer-map-pin cursor-pointer" data-ride-id={ride.ride_id} data-signature={String(Boolean(ride.is_signature))}>
+              <path
+                d={`M ${s.x} ${s.y} Q ${cx} ${cy} ${e.x} ${e.y}`}
+                fill="none"
+                stroke={ride.is_signature ? '#FF4D00' : '#F4F4F2'}
+                stroke-width={ride.is_signature ? '2.5' : '1.4'}
+                stroke-opacity="0.75"
+              />
+              <circle cx={e.x} cy={e.y} r={ride.is_signature ? '6' : '4.5'} fill={ride.is_signature ? '#FF4D00' : '#F4F4F2'} />
+              <text x={e.x + 8} y={e.y + 4} fill="#F4F4F2" font-size="9" font-family="JetBrains Mono">{ride.destination}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+
+    <!-- Selected Ride Dossier -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between font-mono text-xs">
+        <span id="drw-id" class="text-laser font-bold">{defaultRide?.ride_id}</span>
+        <span id="drw-date" class="text-smoke">{defaultRide?.date}</span>
+      </div>
+      <h3 id="drw-title" class="font-display text-3xl font-extrabold text-chalk">{defaultRide?.title}</h3>
+      <p id="drw-route" class="font-mono text-xs text-smoke">{defaultRide?.origin} → {defaultRide?.destination} · {defaultRide?.distance_km} KM</p>
+      <p id="drw-notes" class="text-sm text-chalk/80 leading-relaxed">{defaultRide?.summary}</p>
+
+      <!-- YouTube Lite-Embed -->
+      <div id="drw-yt-wrap" class={defaultRide?.youtube_id ? '' : 'hidden'}>
+        <button id="drw-yt-btn" type="button" data-yt-id={defaultRide?.youtube_id || ''} class="relative w-full aspect-video bg-black overflow-hidden cursor-pointer">
+          <img id="drw-yt-thumb" src={defaultRide?.youtube_id ? `https://i.ytimg.com/vi/${defaultRide.youtube_id}/hqdefault.jpg` : ''} alt="Ride Video" class="w-full h-full object-cover opacity-80" />
+          <span class="absolute inset-0 flex items-center justify-center">
+            <span class="bg-laser text-white px-4 py-2 font-mono text-xs font-bold uppercase">▶ Play</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a
+          id="drw-album"
+          href={defaultRide?.album_url || '#'}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={`bg-laser px-5 py-2.5 font-mono text-xs font-bold uppercase text-white ${defaultRide?.album_url ? '' : 'hidden'}`}
+        >
+          Open Full Album ↗
+        </a>
+        <a
+          id="drw-social"
+          href={defaultRide?.social_url || '#'}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={`border border-white/25 px-5 py-2.5 font-mono text-xs uppercase text-chalk ${defaultRide?.social_url ? '' : 'hidden'}`}
+        >
+          Social Highlight ↗
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <script id="cinema-rides-json" type="application/json" set:html={JSON.stringify(rides)} />
   <script>
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { SplitText } from 'gsap/SplitText';
 
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
 
-    function initRoadbook() {
+    function initThumpCinema() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Live single-cylinder pulse waveform SVG
+      const wavePath = document.getElementById('thump-wave');
+      let phase = 0;
+      let animId = 0;
+      function tickWave() {
+        if (!wavePath) return;
+        phase += 0.09;
+        let d = 'M 0 50';
+        for (let x = 0; x <= 1200; x += 15) {
+          const norm = x / 1200;
+          const envelope = Math.sin(norm * Math.PI);
+          // Sharp single-cylinder thump spike + harmonic decay
+          const thump = Math.exp(-Math.pow((norm - 0.5) * 7, 2)) * Math.sin(phase * 2.2) * 34;
+          const ripple = Math.sin(norm * 24 - phase) * 5 * envelope;
+          const y = 50 + (reduced ? 0 : thump + ripple);
+          d += ` L ${x} ${y.toFixed(1)}`;
+        }
+        wavePath.setAttribute('d', d);
+        if (!reduced) animId = requestAnimationFrame(tickWave);
+      }
+      tickWave();
+
       if (!reduced) {
-        gsap.from('.roadbook-title', { y: 24, opacity: 0, duration: 0.7, ease: 'power3.out' });
-        document.querySelectorAll('.checkpoint').forEach((cp) => {
-          gsap.from(cp, {
-            y: 20,
-            opacity: 0,
-            duration: 0.6,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: cp, start: 'top 82%', once: true },
+        const title = document.querySelector('.osc-title');
+        if (title && !(title as HTMLElement).dataset.done) {
+          (title as HTMLElement).dataset.done = '1';
+          const split = new SplitText(title, { type: 'lines,words' });
+          gsap.from(split.words, { y: 36, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out' });
+        }
+
+        // Split-Horizon Shutter Reveal
+        gsap.to('#shutter-top', {
+          yPercent: -100,
+          ease: 'none',
+          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 75%', end: 'center center', scrub: true },
+        });
+        gsap.to('#shutter-bottom', {
+          yPercent: 100,
+          ease: 'none',
+          scrollTrigger: { trigger: '#horizon-reveal', start: 'top 75%', end: 'center center', scrub: true },
+        });
+
+        // Z-Depth Parallax
+        document.querySelectorAll('.z-depth-bg').forEach((bg) => {
+          gsap.to(bg, {
+            yPercent: 14,
+            scale: 1.15,
+            ease: 'none',
+            scrollTrigger: { trigger: bg.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
           });
         });
+
+        // Continuous Elastic Spine
+        gsap.to('#elastic-spine', {
+          height: '100%',
+          ease: 'none',
+          scrollTrigger: { trigger: '#waypoints', start: 'top center', end: 'bottom center', scrub: true },
+        });
+      } else {
+        const st = document.getElementById('shutter-top');
+        const sb = document.getElementById('shutter-bottom');
+        if (st) st.style.display = 'none';
+        if (sb) sb.style.display = 'none';
       }
 
-      // Filter All Rides / Signature
-      const filterBtns = document.querySelectorAll('.rb-filter-btn');
-      const milestones = document.querySelectorAll('.rb-milestone');
-      filterBtns.forEach((btn) => {
-        if ((btn as HTMLElement).dataset.bound === '1') return;
-        (btn as HTMLElement).dataset.bound = '1';
-        btn.addEventListener('click', () => {
-          const mode = (btn as HTMLElement).dataset.rbFilter || 'all';
-          filterBtns.forEach((b) => {
-            const active = (b as HTMLElement).dataset.rbFilter === mode;
-            b.classList.toggle('bg-carbon', active);
-            b.classList.toggle('text-parchment', active);
-            b.classList.toggle('border', !active);
-            b.classList.toggle('border-carbon/25', !active);
-            b.classList.toggle('text-carbon', !active);
-          });
-          milestones.forEach((m) => {
-            const el = m as HTMLElement;
-            el.classList.toggle('hidden', !(mode === 'all' || el.dataset.signature === 'true'));
-          });
-        });
-      });
-
-      // Populate Side Dossier on Click/Tap
-      const dataEl = document.getElementById('roadbook-rides-json');
-      if (!dataEl) return;
-      const rides = JSON.parse(dataEl.textContent || '[]');
+      // 2. Slide-over Spatial Kerala Map Drawer
+      const drawer = document.getElementById('spatial-drawer');
+      const closeBtn = document.getElementById('close-drawer-btn');
+      const openMapBtn = document.getElementById('open-map-drawer-btn');
+      const ridesEl = document.getElementById('cinema-rides-json');
+      const rides = JSON.parse(ridesEl?.textContent || '[]');
       const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
 
-      document.querySelectorAll('.rb-ride-trigger').forEach((el) => {
-        if ((el as HTMLElement).dataset.bound === '1') return;
-        (el as HTMLElement).dataset.bound = '1';
-        el.addEventListener('click', () => {
-          const id = (el as HTMLElement).dataset.rideId;
-          const ride: any = byId.get(id);
-          if (!ride) return;
+      function openDrawer(rideId?: string) {
+        if (!drawer) return;
+        drawer.classList.remove('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (rideId) populateDrawer(rideId);
+      }
+      function closeDrawer() {
+        if (!drawer) return;
+        drawer.classList.add('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+      function populateDrawer(rideId: string) {
+        const ride: any = byId.get(rideId);
+        if (!ride) return;
+        const set = (id: string, val: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        set('drw-id', ride.ride_id);
+        set('drw-date', ride.date || '');
+        set('drw-title', ride.title);
+        set('drw-route', `${ride.origin} → ${ride.destination} · ${ride.distance_km} KM`);
+        set('drw-notes', ride.summary || '');
 
-          const set = (k: string, v: string) => {
-            const n = document.getElementById(k);
-            if (n) n.textContent = v;
-          };
-          set('dos-id', ride.ride_id);
-          set('dos-date', ride.date || '');
-          set('dos-title', ride.title);
-          set('dos-route', `${ride.origin} → ${ride.destination} · ${ride.distance_km} KM`);
-          set('dos-notes', ride.summary || 'Club log entry.');
-
-          const link = document.getElementById('dos-link') as HTMLAnchorElement | null;
-          if (link) link.href = `/rides/${ride.ride_id}`;
-
-          const album = document.getElementById('dos-album') as HTMLAnchorElement | null;
-          if (album) {
-            if (ride.album_url) {
-              album.href = ride.album_url;
-              album.classList.remove('hidden');
-            } else {
-              album.classList.add('hidden');
-            }
+        const album = document.getElementById('drw-album') as HTMLAnchorElement | null;
+        if (album) {
+          album.href = ride.album_url || '#';
+          album.classList.toggle('hidden', !ride.album_url);
+        }
+        const social = document.getElementById('drw-social') as HTMLAnchorElement | null;
+        if (social) {
+          social.href = ride.social_url || '#';
+          social.classList.toggle('hidden', !ride.social_url);
+        }
+        const ytWrap = document.getElementById('drw-yt-wrap');
+        const ytBtn = document.getElementById('drw-yt-btn') as HTMLElement | null;
+        const ytThumb = document.getElementById('drw-yt-thumb') as HTMLImageElement | null;
+        if (ytWrap && ytBtn && ytThumb) {
+          if (ride.youtube_id) {
+            ytBtn.dataset.ytId = ride.youtube_id;
+            ytThumb.src = `https://i.ytimg.com/vi/${ride.youtube_id}/hqdefault.jpg`;
+            ytWrap.classList.remove('hidden');
+          } else {
+            ytWrap.classList.add('hidden');
           }
+        }
+      }
 
-          const ytWrap = document.getElementById('dos-yt-wrap');
-          const ytBtn = document.getElementById('dos-yt-btn') as HTMLElement | null;
-          const ytThumb = document.getElementById('dos-yt-thumb') as HTMLImageElement | null;
-          if (ytWrap && ytBtn && ytThumb) {
-            if (ride.youtube_id) {
-              ytBtn.dataset.ytId = ride.youtube_id;
-              ytThumb.src = `https://i.ytimg.com/vi/${ride.youtube_id}/hqdefault.jpg`;
-              ytWrap.classList.remove('hidden');
-            } else {
-              ytWrap.classList.add('hidden');
-            }
-          }
+      if (openMapBtn) openMapBtn.addEventListener('click', () => openDrawer());
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+      document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
+        btn.addEventListener('click', () => openDrawer((btn as HTMLElement).dataset.openDrawer));
+      });
+      document.querySelectorAll('.drawer-map-pin').forEach((pin) => {
+        pin.addEventListener('click', () => populateDrawer((pin as HTMLElement).dataset.rideId || ''));
+      });
+
+      document.querySelectorAll('.map-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = (btn as HTMLElement).dataset.mapFilter || 'all';
+          document.querySelectorAll('.map-filter-btn').forEach((b) => {
+            const active = (b as HTMLElement).dataset.mapFilter === mode;
+            b.classList.toggle('bg-laser', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-white/20', !active);
+            b.classList.toggle('text-smoke', !active);
+          });
+          document.querySelectorAll('.drawer-map-pin').forEach((pin) => {
+            const p = pin as HTMLElement;
+            p.classList.toggle('hidden', !(mode === 'all' || p.dataset.signature === 'true'));
+          });
         });
       });
 
-      const ytBtn = document.getElementById('dos-yt-btn');
-      if (ytBtn && ytBtn.dataset.bound !== '1') {
-        ytBtn.dataset.bound = '1';
-        ytBtn.addEventListener('click', () => {
-          const ytId = ytBtn.dataset.ytId;
-          if (!ytId) return;
-          const iframe = document.createElement('iframe');
-          iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1`;
-          iframe.className = 'w-full aspect-video';
-          iframe.allowFullscreen = true;
-          ytBtn.replaceWith(iframe);
+      // 3. localStorage Readiness Check
+      const checks = document.querySelectorAll('.end-ready-check') as NodeListOf<HTMLInputElement>;
+      const pctEl = document.getElementById('end-ready-pct');
+      const saved = JSON.parse(localStorage.getItem('rrk_readiness_v1') || '{}');
+      checks.forEach((c) => {
+        if (saved[c.dataset.endReady || '']) c.checked = true;
+      });
+      function syncReady() {
+        const next: Record<string, boolean> = {};
+        let count = 0;
+        checks.forEach((c) => {
+          next[c.dataset.endReady || ''] = c.checked;
+          if (c.checked) count++;
         });
+        localStorage.setItem('rrk_readiness_v1', JSON.stringify(next));
+        if (pctEl) pctEl.textContent = `${Math.round((count / checks.length) * 100)}%`;
       }
+      checks.forEach((c) => c.addEventListener('change', syncReady));
+      syncReady();
     }
 
-    initRoadbook();
+    initThumpCinema();
     document.addEventListener('astro:after-swap', () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
-      initRoadbook();
+      initThumpCinema();
     });
   </script>
 </BaseLayout>

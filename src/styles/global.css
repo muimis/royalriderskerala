@@ -1,21 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-parchment: #f3efe6;
-  --color-contour: #e2ddd2;
-  --color-carbon: #141414;
-  --color-safety: #ff4d00;
-  --color-graphite: #52504a;
+  --color-tarmac: #0d0e10;
+  --color-chalk: #f4f4f2;
+  --color-laser: #ff4d00;
+  --color-smoke: #8e9299;
 
-  --font-display: "Oswald", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-sans: "Inter", system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    background-color: var(--color-parchment);
-    color: var(--color-carbon);
+    background-color: var(--color-tarmac);
+    color: var(--color-chalk);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -23,9 +22,7 @@
 
   body {
     overflow-x: hidden;
-    background-color: var(--color-parchment);
-    /* Ultra-thin topographic contour lines */
-    background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 80 Q 80 30 160 80 T 320 80 M0 160 Q 90 210 180 150 T 320 170 M0 250 Q 70 210 150 260 T 320 240' fill='none' stroke='%23E2DDD2' stroke-width='1'/%3E%3C/svg%3E");
+    background-color: var(--color-tarmac);
   }
 }
 
