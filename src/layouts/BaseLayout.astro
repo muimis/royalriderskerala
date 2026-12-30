@@ -12,6 +12,11 @@ const {
   title = `${clubData.config.name} — Est. ${clubData.stats.clubAge.sinceYear}`,
   description = clubData.config.description,
 } = Astro.props;
+
+const upcomingRide =
+  clubData.rides.find((r) => r.status === 'Upcoming') ||
+  (clubData.config as any).upcoming_ride ||
+  null;
 ---
 
 <!doctype html>
@@ -33,109 +38,115 @@ const {
     />
     <ClientRouter />
   </head>
-  <body class="min-h-screen bg-tarmac text-chalk selection:bg-laser selection:text-white">
-    <!-- Frosted Top HUD -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-[#0D0E10]/85 backdrop-blur-md border-b border-white/5">
-      <div class="flex items-center justify-between px-5 py-3.5 sm:px-10">
-        <a
-          href="/"
-          class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors"
-        >
-          RRK
-        </a>
+  <body class="min-h-screen bg-[#08090B] text-chalk selection:bg-laser selection:text-white">
+    <!-- Frosted Top Edge HUD -->
+    <header class="fixed top-0 inset-x-0 z-50 bg-[#08090B]/80 backdrop-blur-md border-b border-white/5">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+          <a
+            href="/"
+            class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk hover:text-laser transition-colors shrink-0"
+          >
+            RRK
+          </a>
 
-        <div class="flex items-center gap-3 sm:gap-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-smoke">
-          <span class="hidden sm:inline text-chalk/85">
-            {clubData.stats.clubAge.years}+ YRS · {clubData.stats.totalClubKm.toLocaleString()} KM
-          </span>
+          <!-- Live Upcoming Ride Indicator -->
+          <a
+            href="/#pit-stop"
+            id="hud-upcoming-pill"
+            class="hidden md:inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-chalk/85 hover:text-laser transition-colors truncate"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-laser shrink-0"></span>
+            <span id="hud-upcoming-text">NEXT RIDE DROPPING SOON</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-smoke shrink-0">
           <button
             id="ambient-toggle"
             type="button"
             aria-pressed="true"
-            class="border border-laser/60 bg-laser/10 px-2.5 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
+            class="border border-laser/60 bg-laser/10 px-2 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
             <span id="ambient-label">Thump: On</span>
           </button>
           <button
-            id="index-open-btn"
+            id="hud-map-btn"
             type="button"
-            class="border border-white/20 px-3 py-1 text-chalk hover:border-laser hover:text-laser transition-colors cursor-pointer"
+            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
           >
-            INDEX
+            MAP
+          </button>
+          <button
+            id="hud-crew-btn"
+            type="button"
+            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
+          >
+            CREW
+          </button>
+          <button
+            id="hud-archive-btn"
+            type="button"
+            class="px-2 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer"
+          >
+            ARCHIVE
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Full-Screen Navigation Overlay -->
-    <div
-      id="index-overlay"
-      class="fixed inset-0 z-50 hidden bg-tarmac/95 backdrop-blur-xl flex flex-col justify-between p-8 sm:p-14"
-      aria-hidden="true"
-    >
-      <div class="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-smoke">
-        <span>ROYAL RIDERS KERALA · {clubData.stats.timelineSpan}</span>
-        <button id="index-close-btn" type="button" class="text-chalk hover:text-laser cursor-pointer">
-          CLOSE [ESC]
-        </button>
-      </div>
-
-      <nav class="space-y-4">
-        <a href="/#opening" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">01. Ignition</a>
-        <a href="/#road-track" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">02. Road Track</a>
-        <button id="idx-open-map-btn" type="button" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors text-left cursor-pointer">03. Live Map</button>
-        <a href="/#riders-reel" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">04. The Riders</a>
-        <a href="/#club-code" class="idx-link block font-display text-4xl sm:text-7xl font-extrabold tracking-tight text-chalk hover:text-laser transition-colors">05. Ride With Us</a>
-      </nav>
-
-      <div class="flex flex-wrap justify-between gap-4 font-mono text-xs text-smoke">
-        <span>"{clubData.config.motto}" — {clubData.config.ethos}</span>
-        <div class="flex gap-5">
-          <a href={clubData.config.socials.youtube} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">YouTube</a>
-          <a href={clubData.config.socials.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Instagram</a>
-          <a href={clubData.config.socials.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">Facebook</a>
-        </div>
-      </div>
-    </div>
-
     <main>
       <slot />
     </main>
 
+    <script id="hud-upcoming-json" type="application/json" set:html={JSON.stringify(upcomingRide)} />
     <script>
-      function initMinimalHud() {
-        const overlay = document.getElementById('index-overlay');
-        const openBtn = document.getElementById('index-open-btn');
-        const closeBtn = document.getElementById('index-close-btn');
+      function initThrottleHud() {
+        const mapBtn = document.getElementById('hud-map-btn');
+        const crewBtn = document.getElementById('hud-crew-btn');
+        const archiveBtn = document.getElementById('hud-archive-btn');
 
-        const toggleOverlay = (show: boolean) => {
-          if (!overlay) return;
-          overlay.classList.toggle('hidden', !show);
-          overlay.setAttribute('aria-hidden', String(!show));
-        };
+        if (mapBtn && mapBtn.dataset.bound !== '1') {
+          mapBtn.dataset.bound = '1';
+          mapBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-map')));
+        }
+        if (crewBtn && crewBtn.dataset.bound !== '1') {
+          crewBtn.dataset.bound = '1';
+          crewBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-crew')));
+        }
+        if (archiveBtn && archiveBtn.dataset.bound !== '1') {
+          archiveBtn.dataset.bound = '1';
+          archiveBtn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rrk:open-archive')));
+        }
 
-        if (openBtn && openBtn.dataset.bound !== '1') {
-          openBtn.dataset.bound = '1';
-          openBtn.addEventListener('click', () => toggleOverlay(true));
+        // Live Upcoming Ride Countdown in HUD
+        const upcoming = JSON.parse(document.getElementById('hud-upcoming-json')?.textContent || 'null');
+        const hudText = document.getElementById('hud-upcoming-text');
+        function refreshHudCountdown() {
+          if (!hudText) return;
+          if (!upcoming || !upcoming.date) {
+            hudText.textContent = 'NEXT RIDE DROPPING SOON';
+            return;
+          }
+          const target = new Date(
+            upcoming.date.includes('T') ? upcoming.date : `${upcoming.date}T05:30:00+05:30`
+          );
+          const diffMs = target.getTime() - Date.now();
+          const dest = String(upcoming.destination || upcoming.title || 'TBA').toUpperCase();
+          if (diffMs <= 0 && diffMs > -12 * 3600 * 1000) {
+            hudText.textContent = `LIVE NOW · ${dest}`;
+          } else if (diffMs > 0) {
+            const d = String(Math.floor(diffMs / 86400000)).padStart(2, '0');
+            const h = String(Math.floor((diffMs / 3600000) % 24)).padStart(2, '0');
+            const m = String(Math.floor((diffMs / 60000) % 60)).padStart(2, '0');
+            hudText.textContent = `NEXT: ${dest} · ${d}D ${h}H ${m}M`;
+          } else {
+            hudText.textContent = 'NEXT RIDE DROPPING SOON';
+          }
         }
-        if (closeBtn && closeBtn.dataset.bound !== '1') {
-          closeBtn.dataset.bound = '1';
-          closeBtn.addEventListener('click', () => toggleOverlay(false));
-        }
-        document.querySelectorAll('.idx-link').forEach((a) => {
-          a.addEventListener('click', () => toggleOverlay(false));
-        });
-        const idxMapBtn = document.getElementById('idx-open-map-btn');
-        if (idxMapBtn && idxMapBtn.dataset.bound !== '1') {
-          idxMapBtn.dataset.bound = '1';
-          idxMapBtn.addEventListener('click', () => {
-            toggleOverlay(false);
-            window.dispatchEvent(new CustomEvent('rrk:open-map'));
-          });
-        }
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') toggleOverlay(false);
-        });
+        refreshHudCountdown();
+        const hudTimer = setInterval(refreshHudCountdown, 30000);
+        document.addEventListener('astro:before-swap', () => clearInterval(hudTimer), { once: true });
 
         // Vintage Bullet Thump — ON by default, arms on first tap/scroll, graceful silent fallback
         const btn = document.getElementById('ambient-toggle');
@@ -162,9 +173,11 @@ const {
             audio.loop = true;
             audio.volume = 0;
             await audio.play();
-            // Smooth fade-in
             const fade = setInterval(() => {
-              if (!audio || !soundEnabled) { clearInterval(fade); return; }
+              if (!audio || !soundEnabled) {
+                clearInterval(fade);
+                return;
+              }
               if (audio.volume < 0.24) {
                 audio.volume = Math.min(0.25, audio.volume + 0.03);
               } else {
@@ -200,8 +213,8 @@ const {
         });
       }
 
-      initMinimalHud();
-      document.addEventListener('astro:after-swap', initMinimalHud);
+      initThrottleHud();
+      document.addEventListener('astro:after-swap', initThrottleHud);
     </script>
   </body>
 </html>
