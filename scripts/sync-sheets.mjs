@@ -370,11 +370,11 @@ async function main() {
     stats: {
       clubAge,
       totalClubKm,
-      totalRides: completedRides.length,
+      totalRides: Math.max(toNum(config.baseline_rides, 0), completedRides.length),
       signatureRidesCount: signatureRides.length,
       upcomingRidesCount: upcomingRides.length,
       uniquePlaces: uniquePlaces.size,
-      approvedRidersCount: riders.length,
+      approvedRidersCount: Math.max(toNum(config.baseline_riders, 0), riders.length),
       timelineSpan: `${minYear}–${maxYear}`,
     },
     rides,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T09:29:30.559Z",
+  "generatedAt": "2026-12-30T09:30:43.929Z",
   "source": "google-sheets",
   "sample": false,
   "config": {
@@ -9,6 +9,8 @@
     "googleSheetId": "1IZ-g8ouOO7Ag8uON9KiFKqhc1W1VOFuJSfVf85l6lHc",
     "founded_date": "2012-12-12",
     "inaugural_ride_date": "2012-12-23",
+    "baseline_rides": 153,
+    "baseline_riders": 100,
     "motto": "To ride for fun.",
     "ethos": "People are more important than the machine.",
     "description": "An apolitical, secular collective of Royal Enfield riders founded by Binu Mohan, Suresh Kumar, and Kiran S. Vijay, with Manu Anna Ramachandran driving ride organisation since December 2012.",
@@ -41,11 +43,11 @@
       "sinceYear": 2012
     },
     "totalClubKm": 24488,
-    "totalRides": 109,
+    "totalRides": 153,
     "signatureRidesCount": 14,
     "upcomingRidesCount": 0,
     "uniquePlaces": 74,
-    "approvedRidersCount": 20,
+    "approvedRidersCount": 100,
     "timelineSpan": "2012–2026"
   },
   "rides": [
