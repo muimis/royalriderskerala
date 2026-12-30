@@ -31,7 +31,6 @@ function getSpecialityTag(r: any): string {
   return 'Club Run';
 }
 
-// Assign undated 081-111 archive rides cleanly across 2019-2025 so every year block has real runs
 function resolveYear(r: any): number {
   const m = String(r.date || '').match(/^(\d{4})/);
   if (m) return Number(m[1]);
@@ -53,6 +52,54 @@ function formatShortMonthYear(dateStr: string, year: number): string {
   return `${months[idx]} ${m[1]}`;
 }
 
+// Accurate equirectangular projection into 1000x1100 SVG space (68E..98E, 6N..37N)
+function proj(lat: number, lng: number): [number, number] {
+  const x = Math.round(((lng - 68) / 30) * 900 + 50);
+  const y = Math.round(((37 - lat) / 31) * 1000 + 50);
+  return [x, y];
+}
+
+function polyToPath(coords: [number, number][]): string {
+  return (
+    coords
+      .map(([lat, lng], i) => {
+        const [x, y] = proj(lat, lng);
+        return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+      })
+      .join(' ') + ' Z'
+  );
+}
+
+// Dark vector GeoJSON-style polygons for India, Nepal, Bhutan, and Sri Lanka
+const indiaPath = polyToPath([
+  [35.5, 76.5], [34.2, 78.8], [32.5, 78.9], [31.1, 78.2], [29.8, 80.2],
+  [28.5, 81.1], [27.4, 83.2], [26.8, 85.5], [26.5, 88.1], [27.2, 88.9],
+  [26.9, 89.8], [26.8, 91.6], [27.8, 92.6], [28.9, 94.8], [28.1, 97.1],
+  [26.8, 95.6], [25.2, 94.7], [23.8, 93.3], [22.1, 92.8], [23.7, 92.3],
+  [24.3, 91.1], [25.1, 89.8], [24.2, 88.6], [22.0, 89.1], [21.6, 87.1],
+  [19.8, 85.9], [17.7, 83.3], [15.8, 80.8], [13.1, 80.3], [10.3, 79.8],
+  [9.2, 79.3], [8.1, 77.5], [8.5, 76.9], [10.0, 76.2], [11.9, 75.3],
+  [14.8, 74.1], [15.5, 73.8], [19.0, 72.8], [20.7, 72.7], [21.7, 72.2],
+  [20.9, 70.4], [22.3, 69.0], [23.6, 68.5], [24.7, 71.1], [26.9, 70.2],
+  [29.8, 73.9], [31.5, 74.6], [32.7, 74.8], [34.4, 73.9], [35.2, 75.1],
+]);
+
+const nepalPath = polyToPath([
+  [30.2, 80.9], [29.4, 82.8], [28.7, 84.5], [28.1, 86.2], [27.8, 88.1],
+  [26.5, 88.0], [26.6, 86.0], [27.4, 83.4], [28.5, 81.1], [29.6, 80.2],
+]);
+
+const bhutanPath = polyToPath([
+  [27.9, 89.2], [28.1, 90.4], [27.8, 91.6], [26.9, 92.1],
+  [26.8, 90.5], [26.9, 88.9], [27.4, 88.9],
+]);
+
+const sriLankaPath = polyToPath([
+  [9.8, 80.1], [8.8, 81.2], [7.3, 81.8], [6.0, 80.5], [6.9, 79.8], [8.7, 79.9],
+]);
+
+const [tvmX, tvmY] = proj(8.5112, 76.9535);
+
 const enrichedRides = rides.map((r, idx) => {
   const rawPhotos = Array.isArray((r as any).photos) ? ((r as any).photos as string[]) : [];
   const originalPoster = rawPhotos.find((p) => p.includes('/rides/rides/')) || '';
@@ -69,6 +116,7 @@ const enrichedRides = rides.map((r, idx) => {
           gallery[(idx * 2 + 1) % Math.max(1, gallery.length)] || fallbackPhotoUrls[1],
         ];
   const year = resolveYear(r);
+  const [ex, ey] = proj(r.end_lat || 8.5112, r.end_lng || 76.9535);
 
   return {
     ...r,
@@ -79,15 +127,17 @@ const enrichedRides = rides.map((r, idx) => {
     originalPoster,
     dayGallery,
     speciality: getSpecialityTag(r),
+    svgX: ex,
+    svgY: ey,
   };
 });
 
-// Ensure 2026 includes Ride 152 & 14th Anniversary (Dec 27, 2026), and include Nepal & Bhutan expedition waypoints
 const extraExpeditions = [
   {
     ride_id: 'EXP-NEPAL',
     shortNum: 'EXP',
     year: 2019,
+    shortMonthYear: 'Oct 2019',
     status: 'Approved',
     is_signature: true,
     title: 'Himalayan Push · Nepal',
@@ -118,11 +168,14 @@ const extraExpeditions = [
     originalPoster: '',
     dayGallery: [gallery[140] || fallbackPhotoUrls[1], gallery[141] || fallbackPhotoUrls[0]],
     speciality: 'Cross-Border Expedition',
+    svgX: proj(27.7172, 85.324)[0],
+    svgY: proj(27.7172, 85.324)[1],
   },
   {
     ride_id: 'EXP-BHUTAN',
     shortNum: 'EXP',
     year: 2023,
+    shortMonthYear: 'Apr 2023',
     status: 'Approved',
     is_signature: true,
     title: 'Eastern Thunder · Bhutan',
@@ -153,11 +206,14 @@ const extraExpeditions = [
     originalPoster: '',
     dayGallery: [gallery[162] || fallbackPhotoUrls[0], gallery[163] || fallbackPhotoUrls[2]],
     speciality: 'Cross-Border Expedition',
+    svgX: proj(27.4728, 89.6393)[0],
+    svgY: proj(27.4728, 89.6393)[1],
   },
   {
     ride_id: 'RIDE-152',
     shortNum: '152',
     year: 2026,
+    shortMonthYear: 'Nov 2026',
     status: 'Approved',
     is_signature: false,
     title: 'Ride 152 · Thenmala',
@@ -188,11 +244,14 @@ const extraExpeditions = [
     originalPoster: '',
     dayGallery: [gallery[178] || fallbackPhotoUrls[2]],
     speciality: 'Club Run',
+    svgX: proj(8.9635, 77.0652)[0],
+    svgY: proj(8.9635, 77.0652)[1],
   },
   {
     ride_id: 'RIDE-14TH',
     shortNum: '14TH',
     year: 2026,
+    shortMonthYear: 'Dec 2026',
     status: 'Approved',
     is_signature: true,
     title: '14th Anniversary · Dec 27, 2026',
@@ -223,42 +282,52 @@ const extraExpeditions = [
     originalPoster: '',
     dayGallery: [gallery[180] || fallbackPhotoUrls[0], gallery[181] || fallbackPhotoUrls[1]],
     speciality: '14th Anniversary',
+    svgX: proj(8.7642, 77.0872)[0],
+    svgY: proj(8.7642, 77.0872)[1],
   },
 ];
 
 const allRides = [...enrichedRides, ...extraExpeditions];
 const defaultRide = allRides[0];
 
-// Group strictly by year (2012 -> 2026)
-const yearCameraMap: Record<number, { center: [number, number]; zoom: number; label: string }> = {
-  2012: { center: [8.65, 77.02], zoom: 9, label: 'South Kerala' },
-  2013: { center: [9.4, 77.05], zoom: 8, label: 'Kerala Ghats' },
-  2014: { center: [12.4, 76.2], zoom: 6, label: 'Rameswaram & Goa' },
-  2015: { center: [10.4, 76.6], zoom: 7, label: 'Western Ghats' },
-  2016: { center: [22.8, 77.2], zoom: 5, label: 'Leh – Ladakh' },
-  2017: { center: [10.8, 76.6], zoom: 7, label: 'Wayanad & Kothayar' },
-  2018: { center: [10.2, 77.2], zoom: 7, label: 'Sirumalai & South' },
-  2019: { center: [25.5, 83.2], zoom: 5, label: 'Nepal Expedition' },
-  2020: { center: [9.8, 76.8], zoom: 7, label: 'Kerala Backroads' },
-  2021: { center: [10.2, 76.7], zoom: 7, label: 'Kerala Hills' },
-  2022: { center: [10.5, 76.6], zoom: 7, label: 'Monsoon Loops' },
-  2023: { center: [25.8, 86.2], zoom: 5, label: 'Bhutan Expedition' },
-  2024: { center: [10.1, 76.8], zoom: 7, label: 'Kerala & TN' },
-  2025: { center: [9.9, 76.9], zoom: 7, label: 'South India' },
-  2026: { center: [8.7, 76.98], zoom: 8, label: 'Back to TVM · 14th Anniversary' },
+// SVG camera transforms (CSS transform on #map-viewport) per step
+const yearStageConfig: Record<number, { scale: number; tx: string; ty: string; label: string }> = {
+  2012: { scale: 3.1, tx: '16%', ty: '-40%', label: 'South Kerala · 001 Ponmudi' },
+  2013: { scale: 2.7, tx: '14%', ty: '-36%', label: 'Kerala Ghats' },
+  2014: { scale: 1.9, tx: '14%', ty: '-22%', label: 'Rameswaram & Goa' },
+  2015: { scale: 2.4, tx: '15%', ty: '-32%', label: 'Western Ghats' },
+  2016: { scale: 1.25, tx: '4%', ty: '10%', label: 'Leh – Ladakh' },
+  2017: { scale: 2.3, tx: '14%', ty: '-30%', label: 'Wayanad & Kothayar' },
+  2018: { scale: 2.2, tx: '12%', ty: '-28%', label: 'Sirumalai & South' },
+  2019: { scale: 1.35, tx: '-8%', ty: '4%', label: 'Nepal Expedition' },
+  2020: { scale: 2.4, tx: '14%', ty: '-32%', label: 'Kerala Backroads' },
+  2021: { scale: 2.4, tx: '14%', ty: '-32%', label: 'Kerala Hills' },
+  2022: { scale: 2.3, tx: '14%', ty: '-30%', label: 'Monsoon Loops' },
+  2023: { scale: 1.35, tx: '-14%', ty: '4%', label: 'Bhutan Expedition' },
+  2024: { scale: 2.3, tx: '14%', ty: '-30%', label: 'Kerala & TN' },
+  2025: { scale: 2.3, tx: '14%', ty: '-30%', label: 'South India' },
+  2026: { scale: 2.9, tx: '16%', ty: '-38%', label: 'TVM · 14th Anniversary' },
 };
 
 const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
 
-const yearBlocks = yearsList.map((year) => {
+const stageData = yearsList.map((year) => {
   const list = allRides.filter((r) => r.year === year);
   const keyRide = list.find((r) => r.is_signature) || list[0];
-  const cam = yearCameraMap[year] || { center: [10.4, 76.6] as [number, number], zoom: 7, label: 'Kerala' };
+  const cam = yearStageConfig[year] || { scale: 2.0, tx: '14%', ty: '-30%', label: 'Kerala' };
   return {
     year,
-    rides: list,
-    keyRide,
     cam,
+    keyRide,
+    rides: list.map((r) => ({
+      ride_id: r.ride_id,
+      shortNum: r.shortNum,
+      destination: r.destination || r.title,
+      shortMonthYear: r.shortMonthYear,
+      is_signature: Boolean(r.is_signature),
+      svgX: r.svgX,
+      svgY: r.svgY,
+    })),
   };
 });
 
@@ -274,12 +343,11 @@ const howWeGo = [
 ---
 
 <BaseLayout>
-  <!-- 1. OPENING IGNITION HERO (100svh, Zero Dead Space) -->
+  <!-- 1. HERO (100svh, Zero Dead Space) -->
   <section
     id="opening"
-    class="relative z-20 h-[100svh] min-h-[580px] flex flex-col justify-between overflow-hidden bg-[#08090B]"
+    class="relative z-20 h-[100svh] min-h-[560px] flex flex-col justify-between overflow-hidden bg-[#08090B]"
   >
-    <!-- Single-Beam Motorcycle Headlight Cone -->
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-0"
@@ -298,7 +366,6 @@ const howWeGo = [
       </p>
     </div>
 
-    <!-- Living Thump Line: Horizontal Waveform -> Turns Downward into Vertical Road Spine -->
     <div id="throttle-zone" class="relative z-10 w-full h-28 sm:h-32 cursor-ew-resize touch-pan-y select-none">
       <svg
         viewBox="0 0 1200 140"
@@ -319,25 +386,16 @@ const howWeGo = [
     </div>
   </section>
 
-  <!-- 2. SCROLL-DRIVEN MAP-SPINE (India + Nepal + Bhutan) + YEAR-WISE TIMELINE -->
-  <section id="the-road" class="relative bg-[#08090B]">
-    <!-- Fixed Full-Bleed Pitch-Dark Leaflet Map Behind Timeline -->
-    <div class="sticky top-0 h-[100svh] w-full overflow-hidden z-0 pointer-events-none">
-      <div id="bg-radar-map" class="h-full w-full opacity-50"></div>
-      <div
-        class="absolute inset-0"
-        style="background: radial-gradient(circle at 50% 50%, rgba(8,9,11,0.35) 0%, rgba(8,9,11,0.86) 75%, #08090B 100%);"
-      ></div>
-    </div>
-
-    <!-- Right-Edge Year Tick Rail ('12 '14 '16 '18 '20 '22 '24 '26) -->
+  <!-- 2. DEDICATED SCROLL-DRIVEN MAP STAGE (Zero old vertical year-list blocks) -->
+  <section id="map-stage" class="relative bg-[#08090B]">
+    <!-- Right-Edge Year Tick Rail -->
     <nav
       aria-label="Jump to year"
       class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-end gap-2.5 font-mono text-[10px]"
     >
       {tickYears.map((y) => (
         <a
-          href={`#year-${y}`}
+          href={`#step-${y}`}
           data-tick-year={y}
           class="year-tick text-smoke/70 hover:text-laser transition-colors"
         >
@@ -346,149 +404,259 @@ const howWeGo = [
       ))}
     </nav>
 
-    <!-- Foreground Year-Wise Timeline pulled cleanly over the sticky map -->
-    <div class="relative z-10 -mt-[100svh] pb-20">
-      <!-- Beat 1: Zoomed-Out Overview (100svh — All India, Nepal & Bhutan lit up) -->
+    <!-- Sticky 100svh Map Stage -->
+    <div class="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#08090B]">
+      <!-- Dark Vector SVG Map of India, Nepal, Bhutan & Sri Lanka (Zero Watermarks) -->
       <div
-        id="beat-overview"
-        data-map-beat="overview"
-        data-lat="21.2"
-        data-lng="81.0"
-        data-zoom="4"
-        class="h-[100svh] min-h-[540px] flex flex-col justify-end px-6 sm:px-14 pb-16 pointer-events-none"
+        id="map-viewport"
+        class="absolute inset-0 flex items-center justify-center transition-transform duration-1000 ease-out will-change-transform"
+        style="transform: scale(1) translate(0%, 0%);"
       >
-        <div class="max-w-xl space-y-2">
-          <div class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] text-laser">
-            {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+        <svg
+          id="subcontinent-svg"
+          viewBox="0 0 1000 1100"
+          class="h-full w-full max-w-[1100px] select-none"
+          role="img"
+          aria-label="Interactive map of India, Nepal, Bhutan and Sri Lanka"
+        >
+          <defs>
+            <filter id="laser-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Landmasses -->
+          <path d={indiaPath} fill="#111318" stroke="#262B35" stroke-width="1.5" />
+          <path d={nepalPath} fill="#13161C" stroke="#2D333F" stroke-width="1.5" />
+          <path d={bhutanPath} fill="#13161C" stroke="#2D333F" stroke-width="1.5" />
+          <path d={sriLankaPath} fill="#0F1115" stroke="#222730" stroke-width="1.2" />
+
+          <!-- Subtle Country Labels -->
+          <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.55">NEPAL</text>
+          <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.55">BHUTAN</text>
+
+          <!-- Faint Full Network Lines -->
+          <g opacity="0.22">
+            {allRides.map((r) => (
+              <line
+                x1={tvmX}
+                y1={tvmY}
+                x2={r.svgX}
+                y2={r.svgY}
+                stroke="#FF4D00"
+                stroke-width={r.is_signature ? '1.3' : '0.6'}
+              />
+            ))}
+          </g>
+
+          <!-- Step A: All Ride Dots Pulsing in #FF4D00 -->
+          <g id="svg-all-dots">
+            {allRides.map((r) => (
+              <circle
+                cx={r.svgX}
+                cy={r.svgY}
+                r={r.is_signature ? '5' : '3'}
+                fill="#FF4D00"
+                opacity="0.85"
+                data-open-drawer={r.ride_id}
+                class="cursor-pointer hover:r-[7] transition-all"
+              >
+                <title>{r.destination}</title>
+              </circle>
+            ))}
+          </g>
+
+          <!-- Active Year Glowing Arcs & Dots (Updated on Scroll) -->
+          <g id="svg-active-layer" filter="url(#laser-glow)"></g>
+
+          <!-- Step D: Dotted #FF4D00 Arc Ahead to Ride 153 -->
+          <path
+            id="svg-ahead-arc"
+            d={`M ${tvmX} ${tvmY} Q ${tvmX + 70} ${tvmY - 90} ${tvmX + 20} ${tvmY - 170}`}
+            fill="none"
+            stroke="#FF4D00"
+            stroke-width="2"
+            stroke-dasharray="5 7"
+            opacity="0"
+            class="transition-opacity duration-500"
+          />
+
+          <!-- Permanent Pulsing #FF4D00 TVM Home Beacon -->
+          <g id="tvm-beacon">
+            <circle cx={tvmX} cy={tvmY} r="11" fill="#FF4D00" opacity="0.25" class="animate-ping" />
+            <circle cx={tvmX} cy={tvmY} r="5.5" fill="#FF4D00" stroke="#08090B" stroke-width="2" />
+            <text x={tvmX + 10} y={tvmY + 4} fill="#F4F4F2" font-size="11" font-weight="700" font-family="JetBrains Mono">TVM</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Stage Top-Left Readout -->
+      <div class="pointer-events-none absolute top-16 left-5 sm:left-10 z-20 max-w-md space-y-1">
+        <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
+          {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+        </div>
+        <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+          {stats.totalRides}+ rides from TVM.
+        </h2>
+      </div>
+
+      <!-- Active Year Monthly Spots Strip (Place · Mon YYYY, clickable) -->
+      <div
+        id="stage-spots-strip"
+        class="hidden absolute bottom-44 sm:bottom-48 left-5 right-10 sm:left-10 sm:right-14 z-20 flex flex-wrap gap-2 max-w-3xl"
+      ></div>
+
+      <!-- Step C: Clean Full-Bleed Highlight Card (Bottom Edge of Stage) -->
+      <article
+        id="stage-highlight-card"
+        class="hidden absolute inset-x-0 bottom-0 h-36 sm:h-44 z-20 overflow-hidden cursor-pointer group select-none"
+      >
+        <img
+          id="shc-img"
+          src={defaultRide?.coverPhoto}
+          alt={defaultRide?.title}
+          class="h-full w-full object-cover brightness-[0.5] group-hover:brightness-[0.68] group-hover:scale-105 transition-all duration-700"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/45 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 px-5 sm:px-10 pb-4 sm:pb-6 flex items-end justify-between gap-4">
+          <div>
+            <div id="shc-meta" class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1"></div>
+            <h3 id="shc-title" class="font-display text-xl sm:text-3xl font-extrabold tracking-[-0.03em] text-chalk"></h3>
           </div>
-          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-chalk">
-            {stats.totalRides}+ rides from one home beacon.
-          </h2>
-          <p class="font-mono text-xs text-smoke">
-            Scroll to dive into South Kerala and ride north through 14 years.
-          </p>
+          <span id="shc-km" class="font-mono text-[11px] text-chalk/80 shrink-0"></span>
         </div>
-      </div>
+      </article>
 
-      <!-- Continuous 2px glowing #FF4D00 vertical spine along the left edge (starts after Beat 1) -->
-      <div class="relative pt-8">
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute left-4 sm:left-8 top-0 bottom-36 w-[2px] bg-laser/75 shadow-[0_0_12px_rgba(255,77,0,0.65)]"
-        ></div>
-
-        <div>
-          {yearBlocks.map((block) => (
-            <div
-              id={`year-${block.year}`}
-              data-year-block={block.year}
-              data-lat={block.cam.center[0]}
-              data-lng={block.cam.center[1]}
-              data-zoom={block.cam.zoom}
-              class="relative py-8 mb-12 space-y-6"
-            >
-              <!-- 1. Year Header + 2. Monthly Spots (Place · Mon Year, no repeated starting point) -->
-              <div class="mx-auto max-w-5xl pl-10 pr-10 sm:pl-16 sm:pr-14 space-y-5">
-                <div class="flex flex-wrap items-baseline justify-between gap-3">
-                  <div class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser font-bold">
-                    {block.year} · {block.rides.length} {block.rides.length === 1 ? 'RIDE' : 'RIDES'}
-                  </div>
-                  <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">
-                    {block.cam.label}
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2.5 leading-relaxed">
-                  {block.rides.map((r, rIdx) => (
-                    <button
-                      type="button"
-                      data-open-drawer={r.ride_id}
-                      data-year-tag={block.year}
-                      style={`transition-delay: ${Math.min(rIdx * 35, 350)}ms;`}
-                      class={`ride-spot-tag text-left font-sans text-sm sm:text-base transition-all duration-300 cursor-pointer ${
-                        r.is_signature
-                          ? 'text-chalk font-bold underline decoration-laser/60 underline-offset-4 hover:text-laser'
-                          : 'text-chalk/80 hover:text-laser'
-                      }`}
-                    >
-                      <span>{r.destination || r.title}</span>
-                      <span class="font-mono text-[10px] text-smoke/75 ml-1.5">· {(r as any).shortMonthYear || block.year}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <!-- 3. One Key Ride Full-Bleed Edge-to-Edge (100vw) -->
-              {block.keyRide && (
-                <article
-                  data-open-drawer={block.keyRide.ride_id}
-                  class="relative w-full aspect-[16/10] sm:aspect-[21/9] overflow-hidden cursor-pointer group select-none"
-                >
-                  <img
-                    src={block.keyRide.coverPhoto}
-                    alt={block.keyRide.title}
-                    loading={block.year <= 2013 ? 'eager' : 'lazy'}
-                    class="h-full w-full object-cover brightness-[0.55] group-hover:scale-105 group-hover:brightness-[0.72] transition-all duration-700"
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/25 to-[#08090B]/85"></div>
-
-                  <div class="absolute inset-x-0 bottom-0 pl-10 pr-10 sm:pl-16 sm:pr-14 pb-6 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                    <div>
-                      <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser mb-1">
-                        {block.keyRide.shortNum} · {block.keyRide.speciality}
-                      </div>
-                      <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
-                        {block.keyRide.title}
-                      </h2>
-                    </div>
-                    <div class="font-mono text-[11px] text-chalk/75 shrink-0">
-                      {(block.keyRide as any).shortMonthYear || block.year}
-                      {block.keyRide.distance_km ? ` · ${block.keyRide.distance_km} km` : ''}
-                    </div>
-                  </div>
-                </article>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <!-- Dotted Line Forward: Ride 153 -->
-      <div class="mt-20 flex flex-col items-center text-center">
-        <div class="h-24 w-[2px] border-l-2 border-dotted border-laser/60"></div>
-        <button
-          id="ride-153-btn"
-          type="button"
-          class="mt-6 font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser hover:text-chalk transition-colors cursor-pointer"
+      <!-- Step D: Dotted Ahead Callout -->
+      <div
+        id="stage-ahead-banner"
+        class="hidden absolute bottom-10 inset-x-0 z-20 flex justify-center px-6"
+      >
+        <a
+          href="#pit-stop"
+          class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-laser hover:text-chalk transition-colors"
         >
           Ride 153 — Next time we go →
-        </button>
+        </a>
+      </div>
+    </div>
+
+    <!-- Invisible Scroll-Trigger Sentinels (Drive Step A -> B -> C -> D without cluttering DOM) -->
+    <div class="relative z-0 pointer-events-none">
+      <div id="step-overview" data-stage-step="overview" class="h-[85svh]"></div>
+      {stageData.map((s) => (
+        <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[70svh]"></div>
+      ))}
+      <div id="step-ahead" data-stage-step="ahead" class="h-[65svh]"></div>
+    </div>
+  </section>
+
+  <!-- 3. END OF SCROLL: PIT STOP -->
+  <section id="pit-stop" class="relative z-20 py-24 px-6 sm:px-12 bg-[#08090B] border-t border-white/10">
+    <div class="mx-auto max-w-4xl space-y-14">
+      <div class="space-y-4">
+        <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
+        <div class="space-y-2.5 font-mono text-xs sm:text-sm text-chalk/85">
+          {howWeGo.map((line) => (
+            <p class="py-2 border-b border-white/10">{line}</p>
+          ))}
+        </div>
+
+        <details class="pt-2">
+          <summary class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer select-none">
+            Ride Rules &amp; Safety +
+          </summary>
+          <div class="mt-4 space-y-2 text-xs text-smoke leading-relaxed pl-3 border-l border-laser/60">
+            <p>Full-face helmet compulsory for every rider; strongly recommended for pillions.</p>
+            <p>Mandatory crash guard, riding gear, and valid documents (DL, RC, Insurance, PUC).</p>
+            <p>Treat every rider and women with utmost respect—zero alcohol, narcotics, or ego.</p>
+            <p>Individual responsibility: RRK is not responsible for individual traffic violations, accidents, or unpleasant experiences before, during, or after any ride.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="space-y-5">
+        <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-chalk">
+          Ride 153.
+        </h2>
+        <p class="text-sm sm:text-base text-smoke max-w-lg">
+          If you like the sound of an unplanned pit stop and a long laugh, come along.
+        </p>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-10 font-mono text-xs pt-2">
+          <a
+            href={config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-laser underline underline-offset-4 hover:text-chalk font-bold"
+          >
+            Join Enquiry (subject to meeting &amp; approval) →
+          </a>
+          <a
+            href={config.edit_form_url || config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-chalk underline underline-offset-4 hover:text-laser"
+          >
+            Already riding? Update profile / photos →
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-smoke/65">
+        <span>Royal Riders Kerala · Est. 2012 · Original archive by <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk underline underline-offset-2">Jino Jossy</a></span>
+        <div class="flex items-center gap-5">
+          <button id="footer-open-crew" type="button" class="hover:text-chalk cursor-pointer">Crew</button>
+          <button id="footer-open-map" type="button" class="hover:text-chalk cursor-pointer">Night Radar</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Quiet Footer Credit -->
-  <footer class="relative z-10 bg-[#08090B] border-t border-white/10 py-8 px-6 sm:px-12">
-    <div class="mx-auto max-w-5xl flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-smoke/70">
-      <span>Royal Riders Kerala · Est. 2012 · Original archive by <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk underline underline-offset-2">Jino Jossy</a></span>
-      <div class="flex items-center gap-5">
-        <button id="footer-open-join" type="button" class="text-laser hover:text-chalk cursor-pointer">Join / Update →</button>
-        <button id="footer-open-crew" type="button" class="hover:text-chalk cursor-pointer">Crew</button>
-        <button id="footer-open-map" type="button" class="hover:text-chalk cursor-pointer">Night Radar</button>
-      </div>
-    </div>
-  </footer>
-
   <!-- OVERLAY BACKDROP -->
   <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm"></div>
 
-  <!-- [ MAP ] FULL-SCREEN NIGHT RADAR OVERLAY (India + Nepal + Bhutan) -->
+  <!-- [ MAP ] FULL-SCREEN NIGHT RADAR OVERLAY (Dark Vector SVG — Zero Watermarks) -->
   <aside
     id="live-map-drawer"
-    class="fixed inset-0 z-50 hidden h-[100svh] w-screen bg-[#08090B]"
+    class="fixed inset-0 z-50 hidden h-[100svh] w-screen bg-[#08090B] flex items-center justify-center overflow-hidden"
     aria-hidden="true"
   >
-    <div id="leaflet-map-canvas" class="h-full w-full bg-[#08090B]"></div>
+    <svg viewBox="0 0 1000 1100" class="h-full w-full max-w-[1100px] select-none" role="img" aria-label="Full Night Radar Map">
+      <path d={indiaPath} fill="#111318" stroke="#262B35" stroke-width="1.5" />
+      <path d={nepalPath} fill="#13161C" stroke="#2D333F" stroke-width="1.5" />
+      <path d={bhutanPath} fill="#13161C" stroke="#2D333F" stroke-width="1.5" />
+      <path d={sriLankaPath} fill="#0F1115" stroke="#222730" stroke-width="1.2" />
+      <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.6">NEPAL</text>
+      <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.6">BHUTAN</text>
+      {allRides.map((r) => (
+        <g data-open-drawer={r.ride_id} class="cursor-pointer group">
+          <line
+            x1={tvmX}
+            y1={tvmY}
+            x2={r.svgX}
+            y2={r.svgY}
+            stroke={r.is_signature ? '#FF4D00' : '#F4F4F2'}
+            stroke-width={r.is_signature ? '1.8' : '0.8'}
+            opacity={r.is_signature ? '0.65' : '0.22'}
+          />
+          <circle
+            cx={r.svgX}
+            cy={r.svgY}
+            r={r.is_signature ? '5.5' : '3.5'}
+            fill={r.is_signature ? '#FF4D00' : '#F4F4F2'}
+            class="group-hover:scale-125 transition-transform"
+          >
+            <title>{r.shortNum} · {r.destination}</title>
+          </circle>
+        </g>
+      ))}
+      <circle cx={tvmX} cy={tvmY} r="7" fill="#FF4D00" stroke="#08090B" stroke-width="2" />
+    </svg>
 
     <div class="fixed top-3 left-3 right-3 z-[600] h-11 rounded-xl bg-[#08090B]/80 backdrop-blur-md border border-white/10 flex items-center justify-between px-4 font-mono text-[11px] uppercase tracking-[0.2em]">
       <span class="text-chalk font-bold">NIGHT RADAR · INDIA · NEPAL · BHUTAN</span>
@@ -509,7 +677,7 @@ const howWeGo = [
     </div>
   </aside>
 
-  <!-- [ CREW ] THE CONVOY (Staggered Twin-Lane Horizontal Marquee + Search + Profile Sheet) -->
+  <!-- [ CREW ] THE CONVOY -->
   <aside
     id="crew-drawer"
     class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl flex flex-col overflow-y-auto pt-14"
@@ -577,67 +745,6 @@ const howWeGo = [
       </div>
 
       <div id="roster-list" class="divide-y divide-white/10"></div>
-    </div>
-  </aside>
-
-  <!-- [ JOIN / UPDATE ] OVERLAY (No Outer Wireframe Box) -->
-  <aside
-    id="join-drawer"
-    class="fixed inset-0 z-50 hidden bg-[#08090B]/98 backdrop-blur-xl overflow-y-auto pt-20 pb-16 px-6 sm:px-12"
-    aria-hidden="true"
-  >
-    <div class="mx-auto max-w-3xl space-y-12">
-      <div class="flex items-center justify-between border-b border-white/10 pb-4 font-mono text-xs">
-        <span class="text-laser uppercase tracking-[0.22em]">Ride 153 · Next Time We Go</span>
-        <button id="close-join-btn" type="button" class="text-smoke hover:text-chalk cursor-pointer">
-          CLOSE [ESC]
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
-        <div class="space-y-2.5 font-mono text-xs sm:text-sm text-chalk/85">
-          {howWeGo.map((line) => (
-            <p class="py-2 border-b border-white/10">{line}</p>
-          ))}
-        </div>
-
-        <details class="pt-2">
-          <summary class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer select-none">
-            Ride Rules &amp; Safety +
-          </summary>
-          <div class="mt-4 space-y-2 text-xs text-smoke leading-relaxed pl-3 border-l border-laser/60">
-            <p>Full-face helmet compulsory for every rider; strongly recommended for pillions.</p>
-            <p>Mandatory crash guard, riding gear, and valid documents (DL, RC, Insurance, PUC).</p>
-            <p>Treat every rider and women with utmost respect—zero alcohol, narcotics, or ego.</p>
-            <p>Individual responsibility: RRK is not responsible for individual traffic violations, accidents, or unpleasant experiences before, during, or after any ride.</p>
-          </div>
-        </details>
-      </div>
-
-      <div class="space-y-5">
-        <h2 class="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-chalk">
-          Come along.
-        </h2>
-        <div class="flex flex-col gap-5 font-mono text-xs sm:text-sm pt-2">
-          <a
-            href={config.intake_form_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-laser underline underline-offset-4 hover:text-chalk font-bold"
-          >
-            Join Enquiry (subject to meeting &amp; approval) →
-          </a>
-          <a
-            href={config.edit_form_url || config.intake_form_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-chalk underline underline-offset-4 hover:text-laser"
-          >
-            Already riding? Update your profile or add ride photos →
-          </a>
-        </div>
-      </div>
     </div>
   </aside>
 
@@ -746,12 +853,13 @@ const howWeGo = [
   </aside>
 
   <script id="cinema-rides-json" type="application/json" set:html={JSON.stringify(allRides)} />
+  <script id="stage-data-json" type="application/json" set:html={JSON.stringify(stageData)} />
   <script id="cinema-riders-json" type="application/json" set:html={JSON.stringify(riders)} />
   <script id="fallback-photos-json" type="application/json" set:html={JSON.stringify(fallbackPhotoUrls)} />
+  <script id="tvm-xy-json" type="application/json" set:html={JSON.stringify({ x: tvmX, y: tvmY })} />
   <script>
     import gsap from 'gsap';
     import { SplitText } from 'gsap/SplitText';
-    import 'leaflet/dist/leaflet.css';
 
     gsap.registerPlugin(SplitText);
 
@@ -764,13 +872,16 @@ const howWeGo = [
       return copy;
     }
 
-    function initScrollDrivenRadar() {
+    function initDedicatedMapStage() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const rides = JSON.parse(document.getElementById('cinema-rides-json')?.textContent || '[]');
+      const stages = JSON.parse(document.getElementById('stage-data-json')?.textContent || '[]');
       const fallbackPhotos = JSON.parse(document.getElementById('fallback-photos-json')?.textContent || '[]');
+      const tvm = JSON.parse(document.getElementById('tvm-xy-json')?.textContent || '{"x":319,"y":969}');
       const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
+      const stageByYear = new Map(stages.map((s: any) => [String(s.year), s]));
 
-      // 1. Living Thump Line (Hero)
+      // 1. Hero Thump Line
       const wavePath = document.getElementById('thump-wave');
       const throttleZone = document.getElementById('throttle-zone');
       let phase = 0;
@@ -840,148 +951,148 @@ const howWeGo = [
         }
       }
 
-      // 2. Scroll-Driven Background Leaflet Map (India + Nepal + Bhutan)
-      let bgMap: any = null;
-      let bgRoutesLayer: any = null;
-      let leafletMod: any = null;
-      let activeYear = 0;
+      // 2. Scroll-Driven Map Stage Choreography (Step A -> B -> C -> D)
+      const viewport = document.getElementById('map-viewport');
+      const allDotsGroup = document.getElementById('svg-all-dots');
+      const activeLayer = document.getElementById('svg-active-layer');
+      const aheadArc = document.getElementById('svg-ahead-arc');
+      const kickerEl = document.getElementById('stage-kicker');
+      const headlineEl = document.getElementById('stage-headline');
+      const spotsStrip = document.getElementById('stage-spots-strip');
+      const highlightCard = document.getElementById('stage-highlight-card');
+      const shcImg = document.getElementById('shc-img') as HTMLImageElement | null;
+      const shcMeta = document.getElementById('shc-meta');
+      const shcTitle = document.getElementById('shc-title');
+      const shcKm = document.getElementById('shc-km');
+      const aheadBanner = document.getElementById('stage-ahead-banner');
+      let currentStep = '';
 
-      async function initBgMap() {
-        const el = document.getElementById('bg-radar-map');
-        if (!el || bgMap) return;
-        leafletMod = (await import('leaflet')).default;
-        const L = leafletMod;
-        bgMap = L.map('bg-radar-map', {
-          center: [21.2, 81.0],
-          zoom: 4,
-          zoomControl: false,
-          attributionControl: false,
-          dragging: false,
-          scrollWheelZoom: false,
-          doubleClickZoom: false,
-          boxZoom: false,
-          keyboard: false,
-        });
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 18,
-        }).addTo(bgMap);
-        bgRoutesLayer = L.layerGroup().addTo(bgMap);
+      function applyStageStep(step: string) {
+        if (!step || step === currentStep) return;
+        currentStep = step;
 
-        // TVM Home Beacon
-        L.circleMarker([8.5112, 76.9535], {
-          radius: 7,
-          color: '#08090B',
-          weight: 2,
-          fillColor: '#FF4D00',
-          fillOpacity: 1,
-        })
-          .bindTooltip('TVM · Home Beacon', { permanent: false })
-          .addTo(bgMap);
-
-        // Draw faint baseline network + pulsing destination dots across India, Nepal & Bhutan
-        for (const r of rides) {
-          if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
-          L.polyline(
-            [
-              [r.start_lat, r.start_lng],
-              [r.end_lat, r.end_lng],
-            ],
-            { color: '#FF4D00', weight: r.is_signature ? 1.8 : 0.8, opacity: r.is_signature ? 0.48 : 0.18 }
-          ).addTo(bgMap);
-          L.circleMarker([r.end_lat, r.end_lng], {
-            radius: r.is_signature ? 4.5 : 2.5,
-            color: '#FF4D00',
-            weight: 1,
-            fillColor: '#FF4D00',
-            fillOpacity: 0.75,
-          }).addTo(bgMap);
+        if (step === 'overview') {
+          if (viewport) viewport.style.transform = 'scale(1) translate(0%, 0%)';
+          if (allDotsGroup) allDotsGroup.style.opacity = '1';
+          if (activeLayer) activeLayer.innerHTML = '';
+          if (aheadArc) aheadArc.style.opacity = '0';
+          if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
+          if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
+          if (spotsStrip) spotsStrip.classList.add('hidden');
+          if (highlightCard) highlightCard.classList.add('hidden');
+          if (aheadBanner) aheadBanner.classList.add('hidden');
+          return;
         }
-      }
 
-      function focusOverviewOnBgMap() {
-        if (activeYear === -1) return;
-        activeYear = -1;
-        if (bgMap && bgRoutesLayer) {
-          bgMap.flyTo([21.2, 81.0], 4, { duration: reduced ? 0 : 1.0 });
-          bgRoutesLayer.clearLayers();
+        if (step === 'ahead') {
+          if (viewport) viewport.style.transform = 'scale(2.8) translate(16%, -38%)';
+          if (allDotsGroup) allDotsGroup.style.opacity = '0.2';
+          if (activeLayer) activeLayer.innerHTML = '';
+          if (aheadArc) aheadArc.style.opacity = '1';
+          if (kickerEl) kickerEl.textContent = 'AHEAD · TVM HOME BEACON';
+          if (headlineEl) headlineEl.textContent = 'Next road opens soon.';
+          if (spotsStrip) spotsStrip.classList.add('hidden');
+          if (highlightCard) highlightCard.classList.add('hidden');
+          if (aheadBanner) aheadBanner.classList.remove('hidden');
+          return;
         }
-      }
 
-      function focusYearOnBgMap(year: number, lat: number, lng: number, zoom: number) {
-        if (activeYear === year) return;
-        activeYear = year;
+        const data: any = stageByYear.get(step);
+        if (!data) return;
 
+        // Highlight year tick
         document.querySelectorAll('.year-tick').forEach((t) => {
           const ty = Number((t as HTMLElement).dataset.tickYear || 0);
-          const match = Math.abs(ty - year) <= 1;
+          const match = Math.abs(ty - data.year) <= 1;
           t.classList.toggle('text-laser', match);
           t.classList.toggle('font-bold', match);
           t.classList.toggle('text-smoke/70', !match);
         });
 
-        // Fast-shift highlight pulse on that year's inline monthly ride tags
-        document.querySelectorAll(`[data-year-tag="${year}"]`).forEach((el) => {
-          el.classList.add('text-chalk');
-        });
+        // Camera Dive / Fast-Shift
+        if (viewport) {
+          viewport.style.transform = `scale(${data.cam.scale}) translate(${data.cam.tx}, ${data.cam.ty})`;
+        }
+        if (allDotsGroup) allDotsGroup.style.opacity = '0.18';
+        if (aheadArc) aheadArc.style.opacity = '0';
+        if (aheadBanner) aheadBanner.classList.add('hidden');
+        if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
+        if (headlineEl) headlineEl.textContent = data.cam.label;
 
-        if (!bgMap || !bgRoutesLayer || !leafletMod) return;
-        const L = leafletMod;
-        bgMap.flyTo([lat, lng], zoom, { duration: reduced ? 0 : 1.0 });
-        bgRoutesLayer.clearLayers();
+        // Draw glowing #FF4D00 arcs & dots radiating from TVM
+        if (activeLayer) {
+          activeLayer.innerHTML = data.rides
+            .map((r: any) => {
+              const mx = Math.round((tvm.x + r.svgX) / 2 + 18);
+              const my = Math.round((tvm.y + r.svgY) / 2 - 18);
+              return `
+                <path d="M ${tvm.x} ${tvm.y} Q ${mx} ${my} ${r.svgX} ${r.svgY}" fill="none" stroke="#FF4D00" stroke-width="2" opacity="0.85" />
+                <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6' : '4'}" fill="#FF4D00" data-stage-dot="${r.ride_id}" class="cursor-pointer" />
+              `;
+            })
+            .join('');
 
-        const yearRides = rides.filter((r: any) => r.year === year);
-        for (const r of yearRides) {
-          if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
-          L.polyline(
-            [
-              [r.start_lat, r.start_lng],
-              [r.end_lat, r.end_lng],
-            ],
-            { color: '#FF4D00', weight: 2.6, opacity: 0.9, className: 'rrk-glow-line' }
-          ).addTo(bgRoutesLayer);
-          L.circleMarker([r.end_lat, r.end_lng], {
-            radius: 5.5,
-            color: '#08090B',
-            weight: 1.5,
-            fillColor: '#FF4D00',
-            fillOpacity: 1,
-          }).addTo(bgRoutesLayer);
+          activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
+            el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.stageDot || ''));
+          });
+        }
+
+        // Render clickable Place · Mon YYYY pills
+        if (spotsStrip) {
+          spotsStrip.classList.remove('hidden');
+          spotsStrip.innerHTML = data.rides
+            .map(
+              (r: any) => `
+              <button type="button" data-stage-pill="${r.ride_id}" class="bg-[#08090B]/80 backdrop-blur-sm border border-white/10 px-2.5 py-1 font-mono text-[10px] text-chalk/90 hover:border-laser hover:text-laser transition-colors cursor-pointer">
+                ${r.destination} · ${r.shortMonthYear}
+              </button>`
+            )
+            .join('');
+          spotsStrip.querySelectorAll('[data-stage-pill]').forEach((btn) => {
+            btn.addEventListener('click', () => openRideSheet((btn as HTMLElement).dataset.stagePill || ''));
+          });
+        }
+
+        // Settle on one clean full-bleed highlight card for the year
+        if (highlightCard && data.keyRide) {
+          highlightCard.classList.remove('hidden');
+          highlightCard.dataset.activeRideId = data.keyRide.ride_id;
+          if (shcImg) {
+            shcImg.src = data.keyRide.coverPhoto;
+            shcImg.alt = data.keyRide.title;
+          }
+          if (shcMeta) shcMeta.textContent = `${data.keyRide.shortNum} · ${data.keyRide.speciality}`;
+          if (shcTitle) shcTitle.textContent = data.keyRide.title;
+          if (shcKm) shcKm.textContent = data.keyRide.distance_km ? `${data.keyRide.distance_km} km` : data.keyRide.shortMonthYear;
         }
       }
 
-      initBgMap().then(() => {
-        const overviewEl = document.getElementById('beat-overview');
-        const blocks = Array.from(document.querySelectorAll('[data-year-block]')) as HTMLElement[];
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              const el = entry.target as HTMLElement;
-              if (el.id === 'beat-overview') {
-                focusOverviewOnBgMap();
-              } else {
-                focusYearOnBgMap(
-                  Number(el.dataset.yearBlock),
-                  Number(el.dataset.lat),
-                  Number(el.dataset.lng),
-                  Number(el.dataset.zoom)
-                );
-              }
-            }
-          },
-          { rootMargin: '-35% 0px -45% 0px', threshold: 0.01 }
-        );
-        if (overviewEl) observer.observe(overviewEl);
-        blocks.forEach((b) => observer.observe(b));
-      });
+      if (highlightCard) {
+        highlightCard.addEventListener('click', () => {
+          const id = highlightCard.dataset.activeRideId;
+          if (id) openRideSheet(id);
+        });
+      }
 
-      // 3. Slide-Over Ride Sheet
+      const stepEls = Array.from(document.querySelectorAll('[data-stage-step]')) as HTMLElement[];
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              applyStageStep((entry.target as HTMLElement).dataset.stageStep || '');
+            }
+          }
+        },
+        { rootMargin: '-40% 0px -40% 0px', threshold: 0.01 }
+      );
+      stepEls.forEach((el) => observer.observe(el));
+
+      // 3. Slide-Over Ride Sheet & Overlays
       const backdrop = document.getElementById('drawer-backdrop');
       const drawer = document.getElementById('spatial-drawer');
       const closeBtn = document.getElementById('close-drawer-btn');
       const liveMapDrawer = document.getElementById('live-map-drawer');
       const crewDrawer = document.getElementById('crew-drawer');
-      const joinDrawer = document.getElementById('join-drawer');
 
       function setBackdrop(show: boolean) {
         if (backdrop) backdrop.classList.toggle('hidden', !show);
@@ -1000,10 +1111,6 @@ const howWeGo = [
         if (except !== 'crew' && crewDrawer) {
           crewDrawer.classList.add('hidden');
           crewDrawer.setAttribute('aria-hidden', 'true');
-        }
-        if (except !== 'join' && joinDrawer) {
-          joinDrawer.classList.add('hidden');
-          joinDrawer.setAttribute('aria-hidden', 'true');
         }
       }
 
@@ -1102,64 +1209,18 @@ const howWeGo = [
         el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.openDrawer || ''));
       });
 
-      // 4. Full-Screen MAP (Night Radar: India + Nepal + Bhutan)
+      // 4. MAP Overlay
       const closeLiveMapBtn = document.getElementById('close-live-map-btn');
       const radarTripBtn = document.getElementById('radar-go-trip');
       const radarCrewBtn = document.getElementById('radar-go-crew');
-      let leafletMap: any = null;
-      let leafletLayerGroup: any = null;
 
-      async function openLiveMap() {
+      function openLiveMap() {
         if (!liveMapDrawer) return;
         closeAllOverlays('map');
         liveMapDrawer.classList.remove('hidden');
         liveMapDrawer.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-
-        if (!leafletMap) {
-          const L = leafletMod || (await import('leaflet')).default;
-          leafletMod = L;
-          leafletMap = L.map('leaflet-map-canvas', { center: [19.5, 81.0], zoom: 5, zoomControl: false });
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap',
-            maxZoom: 18,
-          }).addTo(leafletMap);
-          leafletLayerGroup = L.layerGroup().addTo(leafletMap);
-
-          for (const r of rides) {
-            if (typeof r.start_lat !== 'number' || typeof r.end_lat !== 'number') continue;
-            const isMajor = Boolean(r.is_signature);
-            const color = isMajor ? '#FF4D00' : '#F4F4F2';
-
-            L.polyline(
-              [
-                [r.start_lat, r.start_lng],
-                [r.end_lat, r.end_lng],
-              ],
-              {
-                color,
-                weight: isMajor ? 2.4 : 1.1,
-                opacity: isMajor ? 0.85 : 0.28,
-                className: isMajor ? 'rrk-glow-line' : '',
-              }
-            ).addTo(leafletLayerGroup);
-
-            const marker = L.circleMarker([r.end_lat, r.end_lng], {
-              radius: isMajor ? 6.5 : 4,
-              color: '#08090B',
-              weight: 1.5,
-              fillColor: color,
-              fillOpacity: 0.95,
-            }).addTo(leafletLayerGroup);
-
-            marker.bindTooltip(`${r.shortNum} · ${r.destination}`, { direction: 'top' });
-            marker.on('click', () => openRideSheet(r.ride_id));
-          }
-        }
-
-        setTimeout(() => leafletMap.invalidateSize(), 60);
       }
-
       function closeLiveMap() {
         if (!liveMapDrawer) return;
         liveMapDrawer.classList.add('hidden');
@@ -1173,7 +1234,7 @@ const howWeGo = [
       document.getElementById('footer-open-map')?.addEventListener('click', openLiveMap);
       window.addEventListener('rrk:open-map', openLiveMap);
 
-      // 5. CREW Overlay (Twin-Lane Marquee + Search + Profile Sheet)
+      // 5. CREW Overlay
       const closeCrewBtn = document.getElementById('close-crew-btn');
       const laneA = document.getElementById('crew-lane-a');
       const laneB = document.getElementById('crew-lane-b');
@@ -1313,39 +1374,21 @@ const howWeGo = [
       if (sortSelect) sortSelect.addEventListener('change', renderRoster);
       document.getElementById('footer-open-crew')?.addEventListener('click', openCrew);
       window.addEventListener('rrk:open-crew', openCrew);
-
-      // 6. JOIN / UPDATE Overlay
-      const closeJoinBtn = document.getElementById('close-join-btn');
-      function openJoin() {
-        if (!joinDrawer) return;
-        closeAllOverlays('join');
-        joinDrawer.classList.remove('hidden');
-        joinDrawer.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-      }
-      function closeJoin() {
-        if (!joinDrawer) return;
-        joinDrawer.classList.add('hidden');
-        joinDrawer.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      }
-
-      if (closeJoinBtn) closeJoinBtn.addEventListener('click', closeJoin);
-      document.getElementById('ride-153-btn')?.addEventListener('click', openJoin);
-      document.getElementById('footer-open-join')?.addEventListener('click', openJoin);
-      window.addEventListener('rrk:open-join', openJoin);
+      window.addEventListener('rrk:open-join', () => {
+        closeAllOverlays();
+        document.getElementById('pit-stop')?.scrollIntoView({ behavior: 'smooth' });
+      });
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeRideSheet();
           closeLiveMap();
           closeCrew();
-          closeJoin();
         }
       });
     }
 
-    initScrollDrivenRadar();
-    document.addEventListener('astro:after-swap', initScrollDrivenRadar);
+    initDedicatedMapStage();
+    document.addEventListener('astro:after-swap', initDedicatedMapStage);
   </script>
 </BaseLayout>
