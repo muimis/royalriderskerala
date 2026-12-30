@@ -8,6 +8,7 @@ import clubData from '../data/club-data.json';
 
 const { stats, config, rides, riders } = clubData;
 const gatherings = (clubData as any).gatherings || [];
+const gallery = ((clubData as any).gallery || []) as string[];
 const nextRide = rides.find((r) => r.status === 'Upcoming');
 const approvedRides = rides.filter((r) => r.status === 'Approved');
 const defaultRide = approvedRides[0] || rides[0];
@@ -264,6 +265,20 @@ const howWeGo = [
             <p class="py-2.5 border-b border-white/10">{line}</p>
           ))}
         </div>
+
+        <!-- Collapsible Ride Rules & Safety -->
+        <details class="border border-white/15 bg-black/20 p-4 text-sm text-smoke">
+          <summary class="cursor-pointer font-mono text-xs font-bold uppercase tracking-widest text-chalk hover:text-laser">
+            Ride Rules &amp; Safety +
+          </summary>
+          <ul class="mt-3 space-y-2 text-xs leading-relaxed list-disc pl-4">
+            <li>Full-face helmet is compulsory for every rider; strongly recommended for pillions.</li>
+            <li>Mandatory crash guard fitted on the motorcycle, proper riding gear, and up-to-date legal documents (DL, RC, Insurance, PUC).</li>
+            <li>Treat every rider and women with utmost respect—no mocking, ridiculing, or disrespect.</li>
+            <li>Zero alcohol, narcotics, or ego issues on rides.</li>
+            <li>Individual responsibility: Royal Riders Kerala is not responsible for individual traffic violations, accidents, or unpleasant experiences before, during, or after any ride.</li>
+          </ul>
+        </details>
       </div>
 
       <div class="lg:col-span-5 flex flex-col justify-between space-y-6 border border-white/10 p-6 sm:p-8">
@@ -273,6 +288,9 @@ const howWeGo = [
           </h2>
           <p class="text-sm sm:text-base text-smoke leading-relaxed">
             If you like the sound of an unplanned pit stop and a long laugh, come along.
+          </p>
+          <p class="font-mono text-[11px] text-smoke/80 pt-1">
+            Manaveeyam Road, Thiruvananthapuram — "We don't have an office, but our rides start here."
           </p>
         </div>
 
@@ -286,6 +304,14 @@ const howWeGo = [
           <span>→</span>
         </a>
       </div>
+    </div>
+
+    <!-- Subtle End Credit -->
+    <div class="mx-auto max-w-5xl px-6 sm:px-12 mt-14 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-smoke/75">
+      <span>Royal Riders Kerala · Est. 2012 · "{config.motto}"</span>
+      <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk transition-colors">
+        Original site archive by Jino Jossy (jino.work)
+      </a>
     </div>
   </section>
 
@@ -303,10 +329,26 @@ const howWeGo = [
         <button type="button" data-map-filter="all" class="map-filter-btn bg-laser text-white px-3 py-1 font-bold uppercase cursor-pointer">All Rides ({rides.length})</button>
         <button type="button" data-map-filter="signature" class="map-filter-btn border border-white/20 text-smoke px-3 py-1 font-bold uppercase cursor-pointer">Big Runs</button>
         <button type="button" data-map-filter="milestones" class="map-filter-btn border border-white/20 text-smoke px-3 py-1 font-bold uppercase cursor-pointer">Club Milestones</button>
+        <button type="button" data-map-filter="gallery" class="map-filter-btn border border-white/20 text-smoke px-3 py-1 font-bold uppercase cursor-pointer">Gallery ({gallery.length})</button>
       </div>
       <button id="close-drawer-btn" type="button" class="font-mono text-xs text-smoke hover:text-chalk cursor-pointer">
         CLOSE [ESC]
       </button>
+    </div>
+
+    <!-- Gallery Feed View (187 Real Images, Lazy-Loaded) -->
+    <div id="drawer-gallery-view" class="hidden space-y-4">
+      <div class="font-mono text-xs text-smoke uppercase tracking-widest">Club Photo Archive ({gallery.length} Frames)</div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        {gallery.map((imgUrl, i) => (
+          <img
+            src={imgUrl}
+            alt={`Royal Riders Kerala gallery frame ${i + 1}`}
+            loading="lazy"
+            class="w-full aspect-square object-cover rounded border border-white/10 bg-black/40"
+          />
+        ))}
+      </div>
     </div>
 
     <!-- Club Milestones & Meetups Tab Content -->
@@ -512,6 +554,7 @@ const howWeGo = [
             <div class="font-mono text-[10px] uppercase text-smoke">In their words</div>
             <p id="rd-story" class="text-sm text-chalk/90 mt-0.5"></p>
           </div>
+          <div id="rd-socials" class="flex flex-wrap gap-3 pt-1 font-mono text-[11px]"></div>
         </div>
       </div>
     </div>
@@ -718,12 +761,15 @@ const howWeGo = [
       const rideSearch = document.getElementById('drawer-ride-search') as HTMLInputElement | null;
       const ridesView = document.getElementById('drawer-rides-view');
       const milestonesView = document.getElementById('drawer-milestones-view');
+      const galleryView = document.getElementById('drawer-gallery-view');
 
       function applyDrawerFilters() {
         const showMilestones = drawerMode === 'milestones';
-        if (ridesView) ridesView.classList.toggle('hidden', showMilestones);
+        const showGallery = drawerMode === 'gallery';
+        if (ridesView) ridesView.classList.toggle('hidden', showMilestones || showGallery);
         if (milestonesView) milestonesView.classList.toggle('hidden', !showMilestones);
-        if (showMilestones) return;
+        if (galleryView) galleryView.classList.toggle('hidden', !showGallery);
+        if (showMilestones || showGallery) return;
 
         const y = yearSelect?.value || 'all';
         const q = (rideSearch?.value || '').toLowerCase().trim();
@@ -806,6 +852,16 @@ const howWeGo = [
         set('rd-bike', r.bike_model);
         set('rd-rides', `${r.rides_attended || 0} rides`);
         set('rd-story', r.story || '—');
+        const socialsEl = document.getElementById('rd-socials');
+        if (socialsEl) {
+          const links = Array.isArray(r.social_links) ? r.social_links : [];
+          socialsEl.innerHTML = links
+            .map((u: string) => {
+              const label = u.includes('instagram') ? 'Instagram' : u.includes('twitter') ? 'X / Twitter' : u.includes('linkedin') ? 'LinkedIn' : 'Facebook';
+              return `<a href="${u}" target="_blank" rel="noopener noreferrer" class="text-laser hover:underline">${label} ↗</a>`;
+            })
+            .join('');
+        }
         const photo = document.getElementById('rd-photo') as HTMLImageElement | null;
         if (photo) {
           if (r.photo_url) {

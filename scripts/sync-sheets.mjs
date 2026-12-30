@@ -14,6 +14,7 @@ import { z } from 'zod';
 const ROOT = process.cwd();
 const CONFIG_PATH = path.join(ROOT, 'src', 'data', 'club.config.json');
 const RIDES_PATH = path.join(ROOT, 'src', 'data', 'rides.json');
+const GALLERY_PATH = path.join(ROOT, 'src', 'data', 'gallery.json');
 const SEED_PATH = path.join(ROOT, 'src', 'data', 'seed.json');
 const OUT_PATH = path.join(ROOT, 'src', 'data', 'club-data.json');
 
@@ -206,6 +207,8 @@ function normalizeRider(s) {
     photo_url: s.best_1_photo || s.photo_url || '',
     story: s.one_line_memory || s.story || '',
     role: s.role || 'Rider',
+    social_url: s.social_url || '',
+    social_links: Array.isArray(s.social_links) ? s.social_links : [],
     attended_raw: attended,
     attended_ride_ids: [],
     rides_attended: 0,
@@ -279,11 +282,26 @@ async function main() {
   const historical = fs.existsSync(RIDES_PATH) ? loadJson(RIDES_PATH) : { rides: [], gatherings: [] };
   const historicalRides = (historical.rides || []).map((r, i) => normalizeRoute(r, i, config));
   const gatherings = historical.gatherings || [];
+  const gallery = fs.existsSync(GALLERY_PATH) ? (loadJson(GALLERY_PATH).gallery || []) : [];
 
   if (rides.length <= 1) {
     // Merge historical Rides 001-080 with any live Sheet overrides
     const sheetById = new Map(rides.map((r) => [r.ride_id, r]));
     rides = historicalRides.map((hr) => sheetById.get(hr.ride_id) || hr);
+  }
+
+  // Enrich each ride's swipeable photo strip with distinct gallery frames
+  if (gallery.length > 0) {
+    rides = rides.map((ride, idx) => {
+      const base = ride.photos && ride.photos.length ? [...ride.photos] : [];
+      if (base.length < 2) {
+        const g1 = gallery[(idx * 2) % gallery.length];
+        const g2 = gallery[(idx * 2 + 1) % gallery.length];
+        if (!base.includes(g1)) base.push(g1);
+        if (!base.includes(g2)) base.push(g2);
+      }
+      return { ...ride, photos: base };
+    });
   }
 
   if (riders.length === 0) {
@@ -379,6 +397,7 @@ async function main() {
     },
     rides,
     gatherings,
+    gallery,
     riders,
     partners,
     media,
