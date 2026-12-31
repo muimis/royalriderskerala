@@ -129,14 +129,6 @@ const upcomingRide =
           <span class="h-2 w-2 rounded-full bg-laser group-hover:bg-white animate-pulse"></span>
           KICK START
         </button>
-
-        <button
-          id="kickstart-silent-btn"
-          type="button"
-          class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke/70 hover:text-chalk transition-colors cursor-pointer"
-        >
-          Enter without sound →
-        </button>
       </div>
     </div>
 
@@ -245,7 +237,6 @@ const upcomingRide =
         // Kick Start Ignition Gate logic
         const gate = document.getElementById('kickstart-gate');
         const kickBtn = document.getElementById('kickstart-btn');
-        const silentBtn = document.getElementById('kickstart-silent-btn');
         const dismissGate = () => {
           if (!gate) return;
           gate.classList.add('opacity-0', 'pointer-events-none');
@@ -271,16 +262,6 @@ const upcomingRide =
                 p.then(() => { markUnlocked(); }).catch(() => {});
               }
               window.dispatchEvent(new CustomEvent('rrk:rev', { detail: { energy: 2.2 } }));
-              dismissGate();
-            });
-
-            silentBtn?.addEventListener('click', () => {
-              try { sessionStorage.setItem('rrk_kicked', '1'); } catch {}
-              soundEnabled = false;
-              btn.setAttribute('aria-pressed', 'false');
-              if (label) label.textContent = 'Muted';
-              btn.classList.remove('border-laser/60', 'bg-laser/10');
-              audio.pause();
               dismissGate();
             });
           }
