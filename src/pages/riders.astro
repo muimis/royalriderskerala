@@ -3,33 +3,156 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import clubData from '../data/club-data.json';
 
 const { config, stats, riders, partners = [] } = clubData as any;
-const years = [...new Set(riders.map((r: any) => Number(r.member_since)).filter(Boolean))].sort((a: any, b: any) => a - b);
-const districts = [...new Set(riders.map((r: any) => r.district).filter(Boolean))].sort();
+const defaultRider = riders[0] || null;
 ---
 
-<BaseLayout title={`The Convoy (${riders.length} Riders) — ${config.name}`}>
-  <div class="min-h-screen bg-[#08090B] text-chalk pt-20 pb-24 px-5 sm:px-10">
-    <div class="mx-auto max-w-6xl space-y-12">
-      <!-- Editorial Header -->
-      <header class="border-b border-white/10 pb-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-        <div class="space-y-3">
-          <div class="font-mono text-[10px] uppercase tracking-[0.28em] text-laser">
-            The Convoy · Est. {stats.clubAge.sinceYear} · Equal Weight
+<BaseLayout title={`The Convoy — ${config.name}`}>
+  <div class="min-h-screen bg-[#08090B] text-chalk pt-16 pb-20">
+    <!-- 1. CINEMATIC CONVOY SPOTLIGHT STAGE (Zero generic table/list) -->
+    <section class="relative border-b border-white/10 overflow-hidden">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(circle at 75% 30%, rgba(255, 77, 0, 0.08), transparent 55%);"
+      ></div>
+
+      <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-10 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left: Statement & Minimal Inline Controls -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.28em] text-laser">
+            <span class="h-px w-6 bg-laser/60"></span>
+            The Convoy · {riders.length} Riders · Est. {stats.clubAge.sinceYear}
           </div>
-          <h1 class="font-display text-5xl sm:text-7xl font-extrabold tracking-[-0.04em] leading-[0.92] text-chalk">
-            {riders.length} Riders.<br />Zero Ego.
+
+          <h1 class="font-display text-[clamp(3rem,8vw,6.2rem)] font-extrabold tracking-[-0.045em] leading-[0.88] text-chalk uppercase">
+            Faces<br />
+            On The<br />
+            Tarmac<span class="text-laser">.</span>
           </h1>
-          <p class="max-w-xl text-sm sm:text-base text-smoke leading-relaxed">
-            No rank badges, no favourites. Every approved rider stands on equal footing—shuffled fresh each visit.
+
+          <p class="max-w-md text-sm sm:text-base text-smoke leading-relaxed">
+            No ranks, no favourites, no club hierarchy. Just the people who show up before dawn—shuffled fresh every visit.
           </p>
+
+          <!-- Minimal Inline Search + Era Toggles (Zero SaaS dropdowns) -->
+          <div class="pt-2 space-y-4 max-w-md">
+            <input
+              id="riders-search"
+              type="search"
+              placeholder="Filter by name, bike, or city..."
+              class="w-full bg-transparent border-b border-white/20 focus:border-laser outline-none py-2 font-mono text-xs text-chalk placeholder:text-smoke/55 transition-colors"
+            />
+
+            <div class="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.2em]">
+              <button type="button" data-era="all" class="era-btn pb-1 border-b border-laser text-chalk cursor-pointer">All</button>
+              <button type="button" data-era="early" class="era-btn pb-1 border-b border-transparent text-smoke hover:text-chalk cursor-pointer">2012–15</button>
+              <button type="button" data-era="mid" class="era-btn pb-1 border-b border-transparent text-smoke hover:text-chalk cursor-pointer">2016–19</button>
+              <button type="button" data-era="recent" class="era-btn pb-1 border-b border-transparent text-smoke hover:text-chalk cursor-pointer">2020+</button>
+              <button id="riders-shuffle-btn" type="button" class="ml-auto text-laser hover:text-chalk cursor-pointer">
+                Shuffle ↻
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[0.16em]">
+        <!-- Right: Live Interactive Rider Spotlight Frame -->
+        <div class="lg:col-span-6">
+          {defaultRider && (
+            <div id="spotlight-stage" class="relative overflow-hidden bg-[#0D0F12] border-l-2 border-laser">
+              <div class="relative h-72 sm:h-96 overflow-hidden">
+                <img
+                  id="spot-img"
+                  src={defaultRider.photo_url || '/images/culture-camaraderie.jpg'}
+                  alt={defaultRider.name}
+                  class="w-full h-full object-cover object-top transition-all duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/35 to-transparent"></div>
+                <div class="absolute bottom-4 left-5 right-5 space-y-1">
+                  <div id="spot-meta" class="font-mono text-[10px] uppercase tracking-[0.22em] text-laser">
+                    {defaultRider.district} · Since {defaultRider.member_since}
+                  </div>
+                  <h2 id="spot-name" class="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-chalk leading-none">
+                    {defaultRider.name}
+                  </h2>
+                  <div id="spot-bike" class="font-mono text-xs text-chalk/85 pt-0.5">
+                    {defaultRider.bike_model || 'Royal Enfield'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-5 py-4 flex items-center justify-between gap-4 border-t border-white/10">
+                <p id="spot-story" class="text-xs sm:text-sm text-smoke italic line-clamp-2">
+                  {defaultRider.story ? `“${defaultRider.story}”` : `${defaultRider.rides_attended || 0} rides logged with the convoy.`}
+                </p>
+                <a
+                  id="spot-link"
+                  href={`/riders/${defaultRider.rider_id}`}
+                  class="shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-laser hover:text-chalk transition-colors"
+                >
+                  Profile →
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EDITORIAL ROLL-CALL WALL (Typographic Flow, Zero Card Boxes) -->
+    <section class="mx-auto max-w-7xl px-5 sm:px-10 py-14 sm:py-20">
+      {riders.length === 0 ? (
+        <div class="py-12 text-center font-mono text-xs text-smoke">
+          Rider profiles are being reviewed. <a href="/join" class="text-laser underline">Register →</a>
+        </div>
+      ) : (
+        <div id="riders-wall" class="flex flex-wrap items-baseline gap-x-6 gap-y-5 sm:gap-x-10 sm:gap-y-7">
+          {riders.map((rider: any) => (
+            <button
+              type="button"
+              data-rider-pick
+              data-id={rider.rider_id}
+              data-name={rider.name}
+              data-name-l={String(rider.name || '').toLowerCase()}
+              data-bike={rider.bike_model || 'Royal Enfield'}
+              data-bike-l={String(rider.bike_model || '').toLowerCase()}
+              data-district={rider.district || 'Kerala'}
+              data-district-l={String(rider.district || '').toLowerCase()}
+              data-year={String(rider.member_since || '')}
+              data-story={rider.story || ''}
+              data-rides={String(rider.rides_attended || 0)}
+              data-photo={rider.photo_url || '/images/culture-camaraderie.jpg'}
+              class="group inline-flex items-baseline gap-3 text-left cursor-pointer transition-opacity"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-laser/70 group-hover:bg-laser group-hover:scale-125 transition-all self-center shrink-0"></span>
+              <span class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-chalk/85 group-hover:text-laser transition-colors leading-none">
+                {rider.name}
+              </span>
+              <span class="font-mono text-[10px] sm:text-[11px] text-smoke/75 group-hover:text-chalk/90 transition-colors">
+                {rider.bike_model || 'Royal Enfield'}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div id="riders-empty" class="hidden py-12 font-mono text-xs text-smoke">
+        No riders match that search.
+      </div>
+    </section>
+
+    <!-- 3. QUIET CLOSING DOORS -->
+    <section class="mx-auto max-w-7xl px-5 sm:px-10 pt-10 border-t border-white/10 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">Ride With Us</div>
+          <p class="text-sm text-smoke">Already riding with RRK or looking to join the next dawn roll-out?</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 font-mono text-xs">
           <a
             href={config.intake_form_url}
             target="_blank"
             rel="noopener noreferrer"
-            class="border border-laser bg-laser/10 px-4 py-2 text-laser hover:bg-laser hover:text-white transition-colors"
+            class="text-laser underline underline-offset-4 hover:text-chalk font-bold"
           >
             Join Enquiry →
           </a>
@@ -37,209 +160,146 @@ const districts = [...new Set(riders.map((r: any) => r.district).filter(Boolean)
             href={config.edit_form_url || config.intake_form_url}
             target="_blank"
             rel="noopener noreferrer"
-            class="border border-white/15 px-4 py-2 text-chalk hover:border-laser transition-colors"
+            class="text-chalk underline underline-offset-4 hover:text-laser"
           >
             Update Profile →
           </a>
         </div>
-      </header>
-
-      <!-- Search + Filter Strip (Zero Boxes) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div class="flex-1 max-w-md">
-          <input
-            id="riders-search"
-            type="search"
-            placeholder="Search by name, city, or motorcycle..."
-            class="w-full bg-transparent border-b border-white/20 focus:border-laser outline-none py-2 font-mono text-xs text-chalk placeholder:text-smoke/60 transition-colors"
-          />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.18em]">
-          <select
-            id="riders-year-filter"
-            aria-label="Filter by join year"
-            class="bg-[#0D0F12] border border-white/15 px-3 py-1.5 text-chalk outline-none focus:border-laser cursor-pointer"
-          >
-            <option value="all">All Years</option>
-            {years.map((y: any) => (
-              <option value={String(y)}>Since {y}</option>
-            ))}
-          </select>
-
-          <select
-            id="riders-district-filter"
-            aria-label="Filter by chapter or city"
-            class="bg-[#0D0F12] border border-white/15 px-3 py-1.5 text-chalk outline-none focus:border-laser cursor-pointer"
-          >
-            <option value="all">All Chapters</option>
-            {districts.map((d: any) => (
-              <option value={String(d).toLowerCase()}>{d}</option>
-            ))}
-          </select>
-
-          <button
-            id="riders-shuffle-btn"
-            type="button"
-            class="border border-white/15 px-3 py-1.5 text-smoke hover:text-laser hover:border-laser transition-colors cursor-pointer"
-          >
-            Shuffle Order
-          </button>
-        </div>
       </div>
 
-      <!-- Film-Credit Typographic Roster (Equal Weight, Zero Card Boxes) -->
-      {riders.length === 0 ? (
-        <div class="py-16 text-center space-y-4">
-          <p class="font-mono text-xs text-smoke">Rider profiles are being reviewed for publication.</p>
-          <a href="/join" class="inline-block font-mono text-xs text-laser underline underline-offset-4">
-            Register as Rider →
-          </a>
-        </div>
-      ) : (
-        <div id="riders-list" class="divide-y divide-white/10">
-          {riders.map((rider: any) => (
-            <a
-              href={`/riders/${rider.rider_id}`}
-              data-rider-row
-              data-name={String(rider.name || '').toLowerCase()}
-              data-id={String(rider.rider_id || '').toLowerCase()}
-              data-bike={String(rider.bike_model || '').toLowerCase()}
-              data-district={String(rider.district || '').toLowerCase()}
-              data-year={String(rider.member_since || '')}
-              class="group grid grid-cols-1 md:grid-cols-12 items-center gap-4 py-5 hover:bg-white/[0.02] transition-colors px-2 -mx-2"
-            >
-              <!-- Portrait + Permanent ID -->
-              <div class="md:col-span-4 flex items-center gap-4 min-w-0">
-                <div class="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden bg-[#101216] border border-white/10">
-                  {rider.photo_url ? (
-                    <img
-                      src={rider.photo_url}
-                      alt={rider.name}
-                      loading="lazy"
-                      class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-                    />
-                  ) : (
-                    <div class="h-full w-full flex items-center justify-center font-mono text-[10px] text-smoke">
-                      RRK
-                    </div>
-                  )}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-mono text-[10px] tracking-[0.2em] text-laser">
-                    SINCE {rider.member_since}
-                  </div>
-                  <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-chalk group-hover:text-laser transition-colors truncate">
-                    {rider.name}
-                  </h2>
-                </div>
-              </div>
-
-              <!-- Machine & Chapter -->
-              <div class="md:col-span-4 space-y-0.5 font-mono text-xs">
-                <div class="text-chalk/90">{rider.bike_model || 'Royal Enfield'}</div>
-                <div class="text-[11px] text-smoke">
-                  {rider.district} · Since {rider.member_since}
-                </div>
-              </div>
-
-              <!-- 1-Line Road Memory + Stats -->
-              <div class="md:col-span-4 flex items-center justify-between gap-4">
-                <p class="text-xs sm:text-sm text-smoke/90 italic line-clamp-2">
-                  {rider.story ? `“${rider.story}”` : `${rider.rides_attended || 0} rides logged with the convoy.`}
-                </p>
-                <span class="font-mono text-xs text-smoke group-hover:text-laser shrink-0 transition-colors">
-                  →
-                </span>
-              </div>
+      {partners.length > 0 && (
+        <div class="pt-6 border-t border-white/10 flex flex-wrap items-center gap-6 font-mono text-xs text-smoke">
+          <span class="uppercase tracking-[0.2em] text-laser">Partners:</span>
+          {partners.map((p: any) => (
+            <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="hover:text-chalk">
+              {p.name}
             </a>
           ))}
         </div>
       )}
 
-      <div id="riders-empty" class="hidden py-12 text-center font-mono text-xs text-smoke">
-        No riders match that filter.
-      </div>
-
-      {partners.length > 0 && (
-        <section class="pt-12 border-t border-white/10">
-          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser mb-4">Partners</div>
-          <div class="flex flex-wrap gap-6 font-display text-xl font-bold uppercase text-chalk/80">
-            {partners.map((p: any) => (
-              <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="hover:text-laser transition-colors">
-                {p.name}
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <footer class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-smoke">
+      <footer class="pt-4 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-smoke/70">
         <a href="/" class="hover:text-chalk">← Back to Road Map</a>
         <div class="flex items-center gap-6">
           <a href="/rides" class="hover:text-chalk">All {stats.totalRides} Rides</a>
-          <a href="/about" class="hover:text-chalk">Founders &amp; About</a>
+          <a href="/about" class="hover:text-chalk">Founders &amp; Story</a>
         </div>
       </footer>
-    </div>
+    </section>
   </div>
 
   <script>
-    function initRidersRoster() {
-      const list = document.getElementById('riders-list');
+    function initConvoyPage() {
+      const wall = document.getElementById('riders-wall');
       const search = document.getElementById('riders-search') as HTMLInputElement | null;
-      const yearSel = document.getElementById('riders-year-filter') as HTMLSelectElement | null;
-      const distSel = document.getElementById('riders-district-filter') as HTMLSelectElement | null;
       const shuffleBtn = document.getElementById('riders-shuffle-btn');
       const emptyEl = document.getElementById('riders-empty');
-      if (!list) return;
+      if (!wall) return;
 
-      const shuffleRows = () => {
-        const rows = Array.from(list.children) as HTMLElement[];
-        for (let i = rows.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [rows[i], rows[j]] = [rows[j], rows[i]];
+      const spotImg = document.getElementById('spot-img') as HTMLImageElement | null;
+      const spotMeta = document.getElementById('spot-meta');
+      const spotName = document.getElementById('spot-name');
+      const spotBike = document.getElementById('spot-bike');
+      const spotStory = document.getElementById('spot-story');
+      const spotLink = document.getElementById('spot-link') as HTMLAnchorElement | null;
+
+      let activeEra = 'all';
+
+      function setSpotlight(btn: HTMLElement) {
+        const d = btn.dataset;
+        if (spotImg) {
+          spotImg.src = d.photo || '/images/culture-camaraderie.jpg';
+          spotImg.alt = d.name || '';
         }
-        rows.forEach((r) => list.appendChild(r));
-      };
+        if (spotMeta) spotMeta.textContent = `${d.district || 'Kerala'} · Since ${d.year || '2012'}`;
+        if (spotName) spotName.textContent = d.name || '';
+        if (spotBike) spotBike.textContent = d.bike || 'Royal Enfield';
+        if (spotStory) {
+          spotStory.textContent = d.story
+            ? `“${d.story}”`
+            : `${d.rides || '0'} rides logged with the convoy.`;
+        }
+        if (spotLink && d.id) spotLink.href = `/riders/${d.id}`;
 
-      // Shuffle on first load so every rider gets equal top visibility across visits
-      shuffleRows();
+        wall?.querySelectorAll('[data-rider-pick]').forEach((el) => {
+          const isMe = el === btn;
+          el.classList.toggle('opacity-100', isMe);
+        });
+      }
 
-      const applyFilters = () => {
+      function shuffleWall() {
+        const items = Array.from(wall!.children) as HTMLElement[];
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        items.forEach((el) => wall!.appendChild(el));
+        if (items[0]) setSpotlight(items[0]);
+      }
+
+      function applyFilters() {
         const q = (search?.value || '').trim().toLowerCase();
-        const yr = yearSel?.value || 'all';
-        const dist = distSel?.value || 'all';
         let visible = 0;
+        let firstVisible: HTMLElement | null = null;
 
-        list.querySelectorAll('[data-rider-row]').forEach((el) => {
+        wall!.querySelectorAll('[data-rider-pick]').forEach((el) => {
           const row = el as HTMLElement;
+          const yr = Number(row.dataset.year || 0);
+          const matchEra =
+            activeEra === 'all' ||
+            (activeEra === 'early' && yr >= 2012 && yr <= 2015) ||
+            (activeEra === 'mid' && yr >= 2016 && yr <= 2019) ||
+            (activeEra === 'recent' && yr >= 2020);
           const matchQ =
             !q ||
-            (row.dataset.name || '').includes(q) ||
-            (row.dataset.id || '').includes(q) ||
-            (row.dataset.bike || '').includes(q) ||
-            (row.dataset.district || '').includes(q);
-          const matchYr = yr === 'all' || row.dataset.year === yr;
-          const matchDist = dist === 'all' || row.dataset.district === dist;
-          const show = matchQ && matchYr && matchDist;
+            (row.dataset.nameL || '').includes(q) ||
+            (row.dataset.bikeL || '').includes(q) ||
+            (row.dataset.districtL || '').includes(q);
+          const show = matchEra && matchQ;
           row.classList.toggle('hidden', !show);
-          if (show) visible++;
+          if (show) {
+            visible++;
+            if (!firstVisible) firstVisible = row;
+          }
         });
 
         if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
-      };
+        if (firstVisible) setSpotlight(firstVisible);
+      }
+
+      wall.querySelectorAll('[data-rider-pick]').forEach((el) => {
+        const btn = el as HTMLElement;
+        btn.addEventListener('mouseenter', () => setSpotlight(btn));
+        btn.addEventListener('click', () => {
+          setSpotlight(btn);
+          document.getElementById('spotlight-stage')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      document.querySelectorAll('.era-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeEra = (btn as HTMLElement).dataset.era || 'all';
+          document.querySelectorAll('.era-btn').forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('border-laser', on);
+            b.classList.toggle('text-chalk', on);
+            b.classList.toggle('border-transparent', !on);
+            b.classList.toggle('text-smoke', !on);
+          });
+          applyFilters();
+        });
+      });
 
       search?.addEventListener('input', applyFilters);
-      yearSel?.addEventListener('change', applyFilters);
-      distSel?.addEventListener('change', applyFilters);
       shuffleBtn?.addEventListener('click', () => {
-        shuffleRows();
+        shuffleWall();
         applyFilters();
       });
+
+      shuffleWall();
     }
 
-    initRidersRoster();
-    document.addEventListener('astro:after-swap', initRidersRoster);
+    initConvoyPage();
+    document.addEventListener('astro:after-swap', initConvoyPage);
   </script>
 </BaseLayout>
