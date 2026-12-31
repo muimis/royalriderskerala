@@ -1,113 +1,269 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import heroGhats from '../assets/hero-ghats.jpg';
+import machineFormation from '../assets/machine-formation.jpg';
+import culturePhoto from '../assets/culture-camaraderie.jpg';
 import clubData from '../data/club-data.json';
 
-const rides = clubData.rides;
+const { config, stats, rides } = clubData as any;
+const gallery = ((clubData as any).gallery || []) as string[];
+
+const fallbacks = await Promise.all([
+  getImage({ src: heroGhats, width: 900, format: 'webp' }),
+  getImage({ src: machineFormation, width: 900, format: 'webp' }),
+  getImage({ src: culturePhoto, width: 900, format: 'webp' }),
+]);
+const fallbackUrls = fallbacks.map((f) => f.src);
+
+function resolveYear(r: any): number {
+  const m = String(r.date || '').match(/^(\d{4})/);
+  if (m) return Number(m[1]);
+  return 2020;
+}
+
+function formatMonth(dateStr: string): string {
+  const m = String(dateStr || '').match(/^\d{4}-(\d{2})/);
+  if (!m) return '—';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return months[Math.max(0, Math.min(11, Number(m[1]) - 1))];
+}
+
+// Group rides reverse-chronologically by year (2026 down to 2012)
+const groupedMap = new Map<number, any[]>();
+for (const r of rides) {
+  const y = resolveYear(r);
+  if (!groupedMap.has(y)) groupedMap.set(y, []);
+  groupedMap.get(y)!.push({
+    ...r,
+    year: y,
+    monthLabel: formatMonth(r.date),
+    shortNum: r.ride_id.replace('RIDE-', ''),
+  });
+}
+const yearGroups = Array.from(groupedMap.entries())
+  .sort((a, b) => b[0] - a[0])
+  .map(([year, list]) => ({
+    year,
+    rides: list.sort((a, b) => String(b.ride_id).localeCompare(String(a.ride_id))),
+  }));
+
+// 4 Milestone Spotlights at top
+const findById = (id: string) => rides.find((r: any) => r.ride_id === id);
+const spotlights = [
+  { ride: findById('RIDE-001'), tag: '2012 · 1ST RIDE', photo: fallbackUrls[0] },
+  { ride: findById('RIDE-048'), tag: '2016 · EXPEDITION', photo: gallery[15] || fallbackUrls[1] },
+  { ride: findById('RIDE-093'), tag: '2021 · NORTH EAST', photo: gallery[55] || fallbackUrls[2] },
+  { ride: findById('RIDE-152'), tag: '14TH ANNIVERSARY', photo: gallery[100] || fallbackUrls[0] },
+].filter((s) => s.ride);
 ---
 
-<BaseLayout title={`Our Rides — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-4 pt-20 pb-10 sm:px-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/15 pb-8">
-      <div>
-        <span class="font-mono text-xs font-bold uppercase tracking-widest text-laser">
-          {clubData.stats.totalRides} RIDES // {clubData.stats.totalClubKm.toLocaleString()} KM LOGGED
-        </span>
-        <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight mt-2 text-chalk">
-          Club Ride Logbook
-        </h1>
-      </div>
+<BaseLayout title={`All ${rides.length} Rides — ${config.name}`}>
+  <div class="min-h-screen bg-[#08090B] text-chalk pt-20 pb-24 px-5 sm:px-10">
+    <div class="mx-auto max-w-6xl space-y-12">
+      <!-- Header -->
+      <header class="border-b border-white/10 pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] uppercase tracking-[0.26em] text-laser">
+            {stats.totalRides} Rides · {stats.totalClubKm.toLocaleString()} KM · Est. {stats.clubAge.sinceYear}
+          </div>
+          <h1 class="font-display text-5xl sm:text-7xl font-extrabold tracking-[-0.04em] leading-[0.9] text-chalk">
+            The Ride Logbook<span class="text-laser">.</span>
+          </h1>
+        </div>
 
-      <div class="flex items-center gap-2 font-mono text-xs shrink-0">
-        <button type="button" data-ride-filter="all" class="ride-filter-btn bg-white/10 text-tarmac px-4 py-2 font-bold uppercase cursor-pointer">
-          All Rides ({rides.length})
-        </button>
-        <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-white/25 text-chalk px-4 py-2 font-bold uppercase hover:border-laser cursor-pointer">
-          Signature ({rides.filter((r) => r.is_signature).length})
-        </button>
-      </div>
-    </div>
-  </section>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
+          <button type="button" data-ride-filter="all" class="ride-filter-btn border border-laser bg-laser text-white px-4 py-2 font-bold cursor-pointer">
+            All ({rides.length})
+          </button>
+          <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-white/20 text-chalk px-4 py-2 hover:border-laser cursor-pointer">
+            Signature ({rides.filter((r: any) => r.is_signature).length})
+          </button>
+        </div>
+      </header>
 
-  <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {rides.map((ride) => (
-        <article
-          data-signature={String(Boolean(ride.is_signature))}
-          class="ride-story-card border border-white/15 bg-tarmac flex flex-col justify-between"
-        >
-          <a href={`/rides/${ride.ride_id}`} class="group block">
-            <div class="aspect-[4/3] overflow-hidden bg-white/10 relative">
-              <Image
-                src={heroGhats}
-                alt={ride.title}
-                width={800}
-                height={600}
-                format="webp"
-                class="h-full w-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
-              />
-              <div class="absolute top-3 left-3 bg-white/10 text-tarmac px-2.5 py-1 font-mono text-[10px] font-bold uppercase">
-                {ride.ride_id} {ride.is_signature ? '// SIGNATURE' : ''}
+      <!-- 4 Highlight Expeditions (Quick visual entry instead of a 152-card wall) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        {spotlights.map((sp) => (
+          <a href={`/rides/${sp.ride.ride_id}`} class="group relative overflow-hidden aspect-[4/3] bg-[#0D0F12] border-l-2 border-laser">
+            <img
+              src={sp.photo}
+              alt={sp.ride.destination}
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover brightness-75 group-hover:scale-105 group-hover:brightness-95 transition-all duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/30 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3">
+              <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-laser">{sp.tag}</div>
+              <div class="font-display text-lg sm:text-xl font-bold text-chalk group-hover:text-laser transition-colors truncate">
+                {sp.ride.destination}
               </div>
-              <div class="absolute bottom-3 right-3 bg-laser text-white px-2.5 py-1 font-mono text-[11px] font-bold">
-                {ride.distance_km} KM
-              </div>
-            </div>
-
-            <div class="p-5">
-              <div class="font-mono text-[11px] text-smoke">{ride.date} · {ride.origin} → {ride.destination}</div>
-              <h2 class="font-display text-2xl font-bold uppercase text-chalk mt-1 group-hover:text-laser transition-colors">
-                {ride.title}
-              </h2>
-              {ride.summary && <p class="text-sm text-smoke mt-2 line-clamp-2">{ride.summary}</p>}
             </div>
           </a>
+        ))}
+      </section>
 
-          {(ride.album_url || ride.youtube_url) && (
-            <div class="px-5 pb-5 flex flex-wrap gap-4 font-mono text-xs font-bold uppercase">
-              {ride.album_url && (
-                <a href={ride.album_url} target="_blank" rel="noopener noreferrer" class="text-laser hover:underline">
-                  Open Full Album ↗
-                </a>
-              )}
-              {ride.youtube_url && (
-                <a href={ride.youtube_url} target="_blank" rel="noopener noreferrer" class="text-chalk hover:underline">
-                  Watch Video ↗
-                </a>
-              )}
+      <!-- Search + Year Jump Bar -->
+      <div class="sticky top-14 z-30 bg-[#08090B]/95 backdrop-blur-md border-y border-white/10 py-3 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input
+            id="rides-search"
+            type="search"
+            placeholder="Search destination, ride number, district, or year..."
+            class="w-full sm:max-w-md bg-transparent border-b border-white/20 focus:border-laser outline-none py-1.5 font-mono text-xs text-chalk placeholder:text-smoke/55"
+          />
+          <div id="rides-count-label" class="font-mono text-[11px] text-smoke">
+            Showing {rides.length} rides
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar font-mono text-[10px]">
+          <button type="button" data-year-jump="all" class="year-pill shrink-0 px-2.5 py-1 rounded bg-laser text-white cursor-pointer">
+            ALL YEARS
+          </button>
+          {yearGroups.map((yg) => (
+            <button
+              type="button"
+              data-year-jump={String(yg.year)}
+              class="year-pill shrink-0 px-2.5 py-1 rounded text-smoke hover:text-chalk transition-colors cursor-pointer"
+            >
+              {yg.year}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Clean Year-Grouped Editorial Rows -->
+      <div id="rides-groups" class="space-y-12">
+        {yearGroups.map((yg) => (
+          <section data-year-group={String(yg.year)} class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-white/15 pb-2">
+              <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-chalk">{yg.year}</h2>
+              <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-laser">
+                {yg.rides.length} {yg.rides.length === 1 ? 'Ride' : 'Rides'}
+              </span>
             </div>
-          )}
-        </article>
-      ))}
+
+            <div class="divide-y divide-white/10">
+              {yg.rides.map((ride: any) => (
+                <a
+                  href={`/rides/${ride.ride_id}`}
+                  data-ride-row
+                  data-signature={String(Boolean(ride.is_signature))}
+                  data-year={String(yg.year)}
+                  data-search={`${ride.shortNum} ${ride.destination} ${ride.title} ${ride.district || ''} ${yg.year}`.toLowerCase()}
+                  class="group py-3.5 px-2 -mx-2 grid grid-cols-12 items-center gap-3 hover:bg-white/[0.03] transition-colors"
+                >
+                  <div class="col-span-3 sm:col-span-2 font-mono text-[11px] text-smoke">
+                    <span class="text-chalk font-bold">#{ride.shortNum}</span> · {ride.monthLabel}
+                  </div>
+
+                  <div class="col-span-6 sm:col-span-6 flex items-center gap-2 min-w-0">
+                    {ride.is_signature && (
+                      <span class="h-1.5 w-1.5 rounded-full bg-laser shrink-0" title="Signature Ride"></span>
+                    )}
+                    <span class="font-display text-lg sm:text-xl font-bold text-chalk group-hover:text-laser transition-colors truncate">
+                      {ride.destination || ride.title}
+                    </span>
+                  </div>
+
+                  <div class="hidden sm:block sm:col-span-2 font-mono text-[11px] text-smoke truncate">
+                    {ride.district || 'Kerala'}
+                  </div>
+
+                  <div class="col-span-3 sm:col-span-2 text-right font-mono text-[11px] text-smoke group-hover:text-chalk">
+                    {ride.distance_km > 0 ? `${ride.distance_km} km` : '—'} →
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div id="rides-empty" class="hidden py-12 text-center font-mono text-xs text-smoke">
+        No rides match that filter.
+      </div>
+
+      <footer class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-smoke">
+        <a href="/" class="hover:text-chalk">← Back to Road Map</a>
+        <div class="flex items-center gap-6">
+          <a href="/riders" class="hover:text-chalk">The Convoy</a>
+          <a href="/about" class="hover:text-chalk">Founders &amp; About</a>
+        </div>
+      </footer>
     </div>
-  </section>
+  </div>
 
   <script>
-    function initRidesFilter() {
-      const btns = document.querySelectorAll('.ride-filter-btn');
-      const cards = document.querySelectorAll('.ride-story-card');
-      btns.forEach((btn) => {
-        if ((btn as HTMLElement).dataset.bound === '1') return;
-        (btn as HTMLElement).dataset.bound = '1';
+    function initRidesExplorer() {
+      const search = document.getElementById('rides-search') as HTMLInputElement | null;
+      const countLabel = document.getElementById('rides-count-label');
+      const emptyEl = document.getElementById('rides-empty');
+      let sigOnly = false;
+      let yearFilter = 'all';
+
+      function applyFilters() {
+        const q = (search?.value || '').trim().toLowerCase();
+        let totalVisible = 0;
+
+        document.querySelectorAll('[data-year-group]').forEach((sec) => {
+          const groupEl = sec as HTMLElement;
+          const groupYear = groupEl.dataset.yearGroup || '';
+          const yearMatch = yearFilter === 'all' || groupYear === yearFilter;
+          let groupVisible = 0;
+
+          groupEl.querySelectorAll('[data-ride-row]').forEach((el) => {
+            const row = el as HTMLElement;
+            const matchSig = !sigOnly || row.dataset.signature === 'true';
+            const matchQ = !q || (row.dataset.search || '').includes(q);
+            const show = yearMatch && matchSig && matchQ;
+            row.classList.toggle('hidden', !show);
+            if (show) {
+              groupVisible++;
+              totalVisible++;
+            }
+          });
+
+          groupEl.classList.toggle('hidden', groupVisible === 0);
+        });
+
+        if (countLabel) countLabel.textContent = `Showing ${totalVisible} rides`;
+        if (emptyEl) emptyEl.classList.toggle('hidden', totalVisible > 0);
+      }
+
+      document.querySelectorAll('.ride-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const mode = (btn as HTMLElement).dataset.rideFilter || 'all';
-          btns.forEach((b) => {
-            const active = (b as HTMLElement).dataset.rideFilter === mode;
-            b.classList.toggle('bg-white/10', active);
-            b.classList.toggle('text-tarmac', active);
-            b.classList.toggle('border', !active);
-            b.classList.toggle('border-white/25', !active);
+          sigOnly = (btn as HTMLElement).dataset.rideFilter === 'signature';
+          document.querySelectorAll('.ride-filter-btn').forEach((b) => {
+            const active = ((b as HTMLElement).dataset.rideFilter === 'signature') === sigOnly;
+            b.classList.toggle('bg-laser', active);
+            b.classList.toggle('border-laser', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border-white/20', !active);
             b.classList.toggle('text-chalk', !active);
           });
-          cards.forEach((c) => {
-            const el = c as HTMLElement;
-            el.classList.toggle('hidden', !(mode === 'all' || el.dataset.signature === 'true'));
-          });
+          applyFilters();
         });
       });
+
+      document.querySelectorAll('.year-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          yearFilter = (pill as HTMLElement).dataset.yearJump || 'all';
+          document.querySelectorAll('.year-pill').forEach((p) => {
+            const active = ((p as HTMLElement).dataset.yearJump || 'all') === yearFilter;
+            p.classList.toggle('bg-laser', active);
+            p.classList.toggle('text-white', active);
+            p.classList.toggle('text-smoke', !active);
+          });
+          applyFilters();
+        });
+      });
+
+      search?.addEventListener('input', applyFilters);
     }
-    initRidesFilter();
-    document.addEventListener('astro:after-swap', initRidesFilter);
+
+    initRidesExplorer();
+    document.addEventListener('astro:after-swap', initRidesExplorer);
   </script>
 </BaseLayout>
