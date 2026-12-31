@@ -68,7 +68,7 @@ const upcomingRide =
             aria-pressed="true"
             class="border border-laser/60 bg-laser/10 px-2 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            <span id="ambient-label">Thump: On</span>
+            <span id="ambient-label">Tap for Thump</span>
           </button>
           <button id="hud-map-btn" type="button" class="px-1.5 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer">
             MAP
@@ -156,47 +156,33 @@ const upcomingRide =
 
         let soundEnabled = true;
         let unlocked = false;
-        let audioCtx: AudioContext | null = null;
         const audio = new Audio('/audio/bullet-idle.wav');
         audio.loop = true;
         audio.preload = 'auto';
-        audio.volume = 0.85;
+        audio.volume = 1.0;
 
-        function boostVolumeOnce() {
-          if (audioCtx) {
-            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-            return;
-          }
-          try {
-            const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-            if (!Ctx) return;
-            audioCtx = new Ctx();
-            const src = audioCtx.createMediaElementSource(audio);
-            const gain = audioCtx.createGain();
-            gain.gain.value = 1.45;
-            src.connect(gain);
-            gain.connect(audioCtx.destination);
-          } catch {
-            // Fallback cleanly to native audio.volume = 0.85
-          }
+        function markUnlocked() {
+          unlocked = true;
+          if (label && soundEnabled) label.textContent = 'Thump: On';
+          window.removeEventListener('pointerdown', tryUnlockSync);
+          window.removeEventListener('touchstart', tryUnlockSync);
+          window.removeEventListener('touchend', tryUnlockSync);
+          window.removeEventListener('click', tryUnlockSync);
+          window.removeEventListener('wheel', tryUnlockSync);
+          window.removeEventListener('scroll', tryUnlockSync);
+          window.removeEventListener('keydown', tryUnlockSync);
         }
 
         function tryUnlockSync() {
           if (unlocked || !soundEnabled) return;
-          boostVolumeOnce();
           const p = audio.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
-              unlocked = true;
-              window.removeEventListener('pointerdown', tryUnlockSync);
-              window.removeEventListener('touchstart', tryUnlockSync);
-              window.removeEventListener('touchend', tryUnlockSync);
-              window.removeEventListener('click', tryUnlockSync);
-              window.removeEventListener('wheel', tryUnlockSync);
-              window.removeEventListener('scroll', tryUnlockSync);
-              window.removeEventListener('keydown', tryUnlockSync);
+              if (!audio.paused) {
+                markUnlocked();
+              }
             }).catch(() => {
-              // Keep listeners active until a valid user gesture succeeds
+              // Keep listeners active until a valid tap/click/keydown unlocks audio
             });
           }
         }
@@ -231,7 +217,9 @@ const upcomingRide =
           } else {
             const p = audio.play();
             if (p && typeof p.then === 'function') {
-              p.then(() => { unlocked = true; }).catch(() => {});
+              p.then(() => {
+                markUnlocked();
+              }).catch(() => {});
             }
           }
         });
