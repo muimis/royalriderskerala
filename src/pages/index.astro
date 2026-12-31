@@ -451,7 +451,6 @@ const howWeGo = [
             {stats.totalRides}+ rides from TVM.
           </h2>
           <p id="stage-story" class="text-xs sm:text-sm text-smoke/90 max-w-md"></p>
-          <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-0.5"></div>
         </div>
 
         <div class="text-right font-mono shrink-0 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
@@ -462,10 +461,10 @@ const howWeGo = [
         </div>
       </div>
 
-      <!-- Lower-Half Story Callout (Always sits cleanly below the upper map focal point) -->
+      <!-- Lower-Half Unified Callout (Key Thumbnail + Clean 2-Column Flash-Synced List) -->
       <div
         id="map-callout"
-        class="hidden absolute bottom-16 left-5 right-5 sm:left-10 sm:right-auto sm:max-w-md z-20 space-y-2.5 bg-[#08090B]/75 backdrop-blur-md border-l-2 border-laser pl-3.5 py-2 pr-3"
+        class="hidden absolute bottom-16 left-4 right-4 sm:left-8 sm:right-auto sm:w-[490px] z-20 space-y-3 bg-[#08090B]/85 backdrop-blur-md border-l-2 border-laser pl-4 py-3 pr-4"
       >
         <div
           id="callout-key-trigger"
@@ -485,7 +484,7 @@ const howWeGo = [
 
         <div
           id="callout-others"
-          class="flex flex-col gap-1 font-mono text-[11px] text-smoke leading-snug max-h-36 overflow-y-auto pr-1"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[11px] text-smoke leading-snug max-h-32 overflow-y-auto pr-1 pt-1 border-t border-white/10"
         ></div>
       </div>
 
@@ -945,7 +944,6 @@ const howWeGo = [
       const headlineEl = document.getElementById('stage-headline');
       const storyEl = document.getElementById('stage-story');
       const odoEl = document.getElementById('stage-odometer');
-      const flashBar = document.getElementById('stage-flash-bar');
       const mapCallout = document.getElementById('map-callout');
       const calloutKeyTrigger = document.getElementById('callout-key-trigger');
       const calloutImg = document.getElementById('callout-img') as HTMLImageElement | null;
@@ -999,7 +997,6 @@ const howWeGo = [
           if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
           if (storyEl) storyEl.textContent = 'Every pin is a ride since December 2012. Scroll or tap any year below.';
           if (odoEl) odoEl.textContent = `${rides.reduce((s: number, r: any) => s + (r.distance_km || 0), 0).toLocaleString()} KM`;
-          if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.add('hidden');
           return;
@@ -1013,7 +1010,6 @@ const howWeGo = [
           if (kickerEl) kickerEl.textContent = 'AHEAD · TVM HOME BEACON';
           if (headlineEl) headlineEl.textContent = 'Next road opens soon.';
           if (storyEl) storyEl.textContent = 'Manaveeyam Road, Thiruvananthapuram — Ride 153.';
-          if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.remove('hidden');
           return;
@@ -1037,28 +1033,6 @@ const howWeGo = [
           odoEl.textContent = `${cumKm.toLocaleString()} KM`;
         }
 
-        // Flash in-between monthly places briefly while hopping to the major point
-        if (flashBar) {
-          const places = data.rides.map((r: any) => `#${r.shortNum} ${r.destination}`);
-          if (places.length > 1 && !reduced) {
-            let pIdx = 0;
-            flashBar.classList.remove('hidden');
-            flashBar.textContent = `PASSING: ${places[0]}`;
-            flashTimer = setInterval(() => {
-              pIdx++;
-              if (pIdx >= places.length) {
-                clearInterval(flashTimer);
-                flashTimer = null;
-                flashBar.classList.add('hidden');
-              } else {
-                flashBar.textContent = `PASSING: ${places[pIdx]}`;
-              }
-            }, 190);
-          } else {
-            flashBar.classList.add('hidden');
-          }
-        }
-
         // Draw ONLY this year's real ride routes (no unwanted background spiderweb or fake cross-country hops)
         if (activeLayer) {
           const yearRoutes = data.rides
@@ -1070,8 +1044,8 @@ const howWeGo = [
 
           const inBetweenDots = data.rides
             .map(
-              (r: any, idx: number) => `
-              <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6.5' : '4'}" fill="#FF4D00" opacity="${r.is_signature ? '1' : '0.85'}" data-stage-dot="${r.ride_id}" class="cursor-pointer ${!r.is_signature && !reduced ? 'animate-pulse' : ''}" style="animation-delay:${idx * 90}ms" />
+              (r: any) => `
+              <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6.5' : '4'}" fill="#FF4D00" opacity="${r.is_signature ? '1' : '0.85'}" data-stage-dot="${r.ride_id}" class="cursor-pointer transition-all" />
             `
             )
             .join('');
@@ -1091,7 +1065,7 @@ const howWeGo = [
           b.classList.toggle('text-smoke', !active);
         });
 
-        // Compact floating callout beside the active map point with structured #No · Mon · Place list
+        // Unified Callout: Key Ride + Clean 2-Column List synced with flashing map dots
         if (mapCallout && data.keyRide) {
           mapCallout.classList.remove('hidden');
           if (calloutKeyTrigger) calloutKeyTrigger.dataset.activeRideId = data.keyRide.ride_id;
@@ -1108,20 +1082,48 @@ const howWeGo = [
           if (calloutOthers) {
             const rows: string[] = (data.namedOthers || []).map(
               (r: any) => `
-              <button type="button" data-callout-ride="${r.ride_id}" class="text-left hover:text-laser transition-colors cursor-pointer truncate">
+              <button type="button" data-callout-ride="${r.ride_id}" class="callout-row text-left hover:text-laser transition-colors cursor-pointer truncate">
                 <span class="text-chalk/85">#${r.shortNum}</span> · ${r.mon} · <span class="text-chalk">${r.destination}</span>
               </button>`
             );
             if (data.unnamedRangeLabel && data.firstUnnamedId) {
               rows.push(`
-              <button type="button" data-callout-ride="${data.firstUnnamedId}" class="text-left text-smoke/70 hover:text-laser transition-colors cursor-pointer">
+              <button type="button" data-callout-ride="${data.firstUnnamedId}" class="callout-row text-left text-smoke/70 hover:text-laser transition-colors cursor-pointer truncate">
                 ${data.unnamedRangeLabel}
               </button>`);
             }
             calloutOthers.innerHTML = rows.join('');
-            calloutOthers.querySelectorAll('[data-callout-ride]').forEach((btn) => {
-              btn.addEventListener('click', () => openRideSheet((btn as HTMLElement).dataset.calloutRide || ''));
+            const rowEls = Array.from(calloutOthers.querySelectorAll('[data-callout-ride]')) as HTMLElement[];
+            rowEls.forEach((btn) => {
+              btn.addEventListener('click', () => openRideSheet(btn.dataset.calloutRide || ''));
             });
+
+            // Synced flash: light up each row in the lower list alongside its map dot above
+            if (!reduced && rowEls.length > 0) {
+              let fIdx = 0;
+              const pulseStep = () => {
+                rowEls.forEach((el, i) => el.classList.toggle('text-laser', i === fIdx));
+                const activeId = rowEls[fIdx]?.dataset.calloutRide;
+                activeLayer?.querySelectorAll('[data-stage-dot]').forEach((dot) => {
+                  const isHit = (dot as HTMLElement).dataset.stageDot === activeId;
+                  dot.setAttribute('fill', isHit ? '#F4F4F2' : '#FF4D00');
+                  dot.setAttribute('r', isHit ? '7.5' : '4.5');
+                });
+                fIdx++;
+                if (fIdx >= rowEls.length) {
+                  clearInterval(flashTimer);
+                  flashTimer = null;
+                  setTimeout(() => {
+                    rowEls.forEach((el) => el.classList.remove('text-laser'));
+                    activeLayer?.querySelectorAll('[data-stage-dot]').forEach((dot) => {
+                      dot.setAttribute('fill', '#FF4D00');
+                    });
+                  }, 350);
+                }
+              };
+              pulseStep();
+              flashTimer = setInterval(pulseStep, 260);
+            }
           }
         }
       }
