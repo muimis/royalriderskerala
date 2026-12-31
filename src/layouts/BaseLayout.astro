@@ -184,22 +184,37 @@ const upcomingRide =
         const hudTimer = setInterval(refreshHudCountdown, 30000);
         document.addEventListener('astro:before-swap', () => clearInterval(hudTimer), { once: true });
 
-        // Vintage Bullet Thump — synchronous mobile-safe unlock on tap/click (no async fetch, no scroll)
+        // Vintage Bullet Thump — singleton across View Transitions (prevents double-play)
         const btn = document.getElementById('ambient-toggle');
         const label = document.getElementById('ambient-label');
         if (!btn || btn.dataset.bound === '1') return;
         btn.dataset.bound = '1';
 
-        let soundEnabled = true;
-        let unlocked = false;
-        const audio = new Audio('/audio/bullet-idle.wav');
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.volume = 1.0;
+        const w = window as any;
+        if (!w.__rrkSound) {
+          const audioObj = new Audio('/audio/bullet-idle.wav');
+          audioObj.loop = true;
+          audioObj.preload = 'auto';
+          audioObj.volume = 1.0;
+          w.__rrkSound = {
+            audio: audioObj,
+            soundEnabled: true,
+            unlocked: false,
+            userMuted: false,
+          };
+        }
+        const s = w.__rrkSound;
+        const audio: HTMLAudioElement = s.audio;
 
-        function markUnlocked() {
-          unlocked = true;
-          if (label && soundEnabled) label.textContent = 'Thump: On';
+        function syncToggleUi() {
+          if (!btn) return;
+          btn.setAttribute('aria-pressed', String(s.soundEnabled));
+          if (label) label.textContent = s.soundEnabled ? 'Thump: On' : 'Thump: Off';
+          btn.classList.toggle('border-laser/60', s.soundEnabled);
+          btn.classList.toggle('bg-laser/10', s.soundEnabled);
+        }
+
+        function removeUnlockListeners() {
           window.removeEventListener('pointerdown', tryUnlockSync);
           window.removeEventListener('touchstart', tryUnlockSync);
           window.removeEventListener('touchend', tryUnlockSync);
@@ -209,13 +224,21 @@ const upcomingRide =
           window.removeEventListener('keydown', tryUnlockSync);
         }
 
+        function markUnlocked() {
+          s.unlocked = true;
+          syncToggleUi();
+          removeUnlockListeners();
+        }
+
         function tryUnlockSync() {
-          if (unlocked || !soundEnabled) return;
+          if (s.unlocked || !s.soundEnabled || s.userMuted) return;
           const p = audio.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
-              if (!audio.paused) {
+              if (!audio.paused && s.soundEnabled && !s.userMuted) {
                 markUnlocked();
+              } else {
+                audio.pause();
               }
             }).catch(() => {
               // Keep listeners active until a valid tap/click/keydown unlocks audio
@@ -223,16 +246,18 @@ const upcomingRide =
           }
         }
 
-        window.addEventListener('pointerdown', tryUnlockSync, { passive: true });
-        window.addEventListener('touchstart', tryUnlockSync, { passive: true });
-        window.addEventListener('touchend', tryUnlockSync, { passive: true });
-        window.addEventListener('click', tryUnlockSync, { passive: true });
-        window.addEventListener('wheel', tryUnlockSync, { passive: true });
-        window.addEventListener('scroll', tryUnlockSync, { passive: true });
-        window.addEventListener('keydown', tryUnlockSync, { passive: true });
+        syncToggleUi();
 
-        // Try starting immediately on page load where browser permits
-        tryUnlockSync();
+        if (!s.unlocked && s.soundEnabled && !s.userMuted) {
+          window.addEventListener('pointerdown', tryUnlockSync, { passive: true });
+          window.addEventListener('touchstart', tryUnlockSync, { passive: true });
+          window.addEventListener('touchend', tryUnlockSync, { passive: true });
+          window.addEventListener('click', tryUnlockSync, { passive: true });
+          window.addEventListener('wheel', tryUnlockSync, { passive: true });
+          window.addEventListener('scroll', tryUnlockSync, { passive: true });
+          window.addEventListener('keydown', tryUnlockSync, { passive: true });
+          tryUnlockSync();
+        }
 
         // Kick Start Ignition Gate logic
         const gate = document.getElementById('kickstart-gate');
@@ -253,10 +278,9 @@ const upcomingRide =
           } else {
             kickBtn?.addEventListener('click', () => {
               try { sessionStorage.setItem('rrk_kicked', '1'); } catch {}
-              soundEnabled = true;
-              btn.setAttribute('aria-pressed', 'true');
-              if (label) label.textContent = 'Thump: On';
-              btn.classList.add('border-laser/60', 'bg-laser/10');
+              s.soundEnabled = true;
+              s.userMuted = false;
+              syncToggleUi();
               const p = audio.play();
               if (p && typeof p.then === 'function') {
                 p.then(() => { markUnlocked(); }).catch(() => {});
@@ -267,24 +291,26 @@ const upcomingRide =
           }
         }
 
-        window.addEventListener('rrk:rev', ((e: CustomEvent) => {
-          if (!unlocked || !soundEnabled) return;
-          const energy = Math.max(0, Math.min(2.5, Number(e.detail?.energy || 0)));
-          audio.playbackRate = 1 + energy * 0.18;
-        }) as EventListener);
+        if (!w.__rrkRevBound) {
+          w.__rrkRevBound = true;
+          window.addEventListener('rrk:rev', ((e: CustomEvent) => {
+            if (!s.unlocked || !s.soundEnabled || s.userMuted) return;
+            const energy = Math.max(0, Math.min(2.5, Number(e.detail?.energy || 0)));
+            audio.playbackRate = 1 + energy * 0.18;
+          }) as EventListener);
+        }
 
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (soundEnabled && !unlocked) {
+          if (s.soundEnabled && !s.unlocked && !s.userMuted) {
             tryUnlockSync();
             return;
           }
-          soundEnabled = !soundEnabled;
-          btn.setAttribute('aria-pressed', String(soundEnabled));
-          if (label) label.textContent = soundEnabled ? 'Thump: On' : 'Muted';
-          btn.classList.toggle('border-laser/60', soundEnabled);
-          btn.classList.toggle('bg-laser/10', soundEnabled);
-          if (!soundEnabled) {
+          s.soundEnabled = !s.soundEnabled;
+          s.userMuted = !s.soundEnabled;
+          syncToggleUi();
+          if (!s.soundEnabled) {
+            removeUnlockListeners();
             audio.pause();
           } else {
             const p = audio.play();
