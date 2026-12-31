@@ -189,17 +189,25 @@ const upcomingRide =
             p.then(() => {
               unlocked = true;
               window.removeEventListener('pointerdown', tryUnlockSync);
+              window.removeEventListener('touchstart', tryUnlockSync);
               window.removeEventListener('touchend', tryUnlockSync);
               window.removeEventListener('click', tryUnlockSync);
+              window.removeEventListener('wheel', tryUnlockSync);
+              window.removeEventListener('scroll', tryUnlockSync);
+              window.removeEventListener('keydown', tryUnlockSync);
             }).catch(() => {
-              // Keep listeners active until a valid user tap succeeds
+              // Keep listeners active until a valid user gesture succeeds
             });
           }
         }
 
         window.addEventListener('pointerdown', tryUnlockSync, { passive: true });
+        window.addEventListener('touchstart', tryUnlockSync, { passive: true });
         window.addEventListener('touchend', tryUnlockSync, { passive: true });
         window.addEventListener('click', tryUnlockSync, { passive: true });
+        window.addEventListener('wheel', tryUnlockSync, { passive: true });
+        window.addEventListener('scroll', tryUnlockSync, { passive: true });
+        window.addEventListener('keydown', tryUnlockSync, { passive: true });
 
         window.addEventListener('rrk:rev', ((e: CustomEvent) => {
           if (!unlocked || !soundEnabled) return;

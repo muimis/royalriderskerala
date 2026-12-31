@@ -568,13 +568,13 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Short, Snappy Scroll Sentinels (1 scroll dives straight into 2012) -->
-    <div class="relative z-0 pointer-events-none">
-      <div id="step-overview" data-stage-step="overview" class="h-[22svh]"></div>
+    <!-- Short, Snappy Scroll Sentinels (overlaid on sticky viewport so 1 scroll dives into 2012) -->
+    <div class="relative z-0 pointer-events-none -mt-[100svh]">
+      <div id="step-overview" data-stage-step="overview" class="h-[30svh]"></div>
       {stageData.map((s) => (
         <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[32svh]"></div>
       ))}
-      <div id="step-ahead" data-stage-step="ahead" class="h-[35svh]"></div>
+      <div id="step-ahead" data-stage-step="ahead" class="h-[45svh]"></div>
     </div>
   </section>
 
@@ -1138,7 +1138,7 @@ const howWeGo = [
           const yearRoutes = data.rides
             .map((r: any) => {
               const isKey = data.keyRide && r.ride_id === data.keyRide.ride_id;
-              const isZeroPoint = Math.abs(r.svgX - tvmX) < 1 && Math.abs(r.svgY - tvmY) < 1;
+              const isZeroPoint = Math.abs(r.svgX - tvm.x) < 1 && Math.abs(r.svgY - tvm.y) < 1;
               if (isZeroPoint) {
                 hasLocalTvmLoop = true;
                 return '';
@@ -1148,7 +1148,7 @@ const howWeGo = [
             .join('');
 
           const tvmLoopRing = hasLocalTvmLoop
-            ? `<circle cx="${tvmX}" cy="${tvmY}" r="14" fill="none" stroke="#FF4D00" stroke-width="1.8" opacity="0.85" /><circle cx="${tvmX}" cy="${tvmY}" r="24" fill="none" stroke="#FF4D00" stroke-width="1" stroke-dasharray="3 4" opacity="0.5" />`
+            ? `<circle cx="${tvm.x}" cy="${tvm.y}" r="14" fill="none" stroke="#FF4D00" stroke-width="1.8" opacity="0.85" /><circle cx="${tvm.x}" cy="${tvm.y}" r="24" fill="none" stroke="#FF4D00" stroke-width="1" stroke-dasharray="3 4" opacity="0.5" />`
             : '';
 
           const dotsWithLabels = data.rides
@@ -1275,6 +1275,7 @@ const howWeGo = [
         },
         { passive: true }
       );
+      evaluateStageByScroll();
       document.getElementById('pit-open-crew')?.addEventListener('click', openCrew);
 
       // 3. Slide-Over Ride Sheet & Overlays
