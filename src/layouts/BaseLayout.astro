@@ -164,6 +164,12 @@ const upcomingRide =
         window.addEventListener('touchend', tryUnlockSync, { passive: true });
         window.addEventListener('click', tryUnlockSync, { passive: true });
 
+        window.addEventListener('rrk:rev', ((e: CustomEvent) => {
+          if (!unlocked || !soundEnabled) return;
+          const energy = Math.max(0, Math.min(2.5, Number(e.detail?.energy || 0)));
+          audio.playbackRate = 1 + energy * 0.18;
+        }) as EventListener);
+
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           soundEnabled = !soundEnabled;

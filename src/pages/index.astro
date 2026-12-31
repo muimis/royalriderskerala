@@ -453,21 +453,37 @@ const howWeGo = [
         </svg>
       </div>
 
-      <!-- Stage Top-Left Readout + Brief In-Between Flash Ticker -->
-      <div class="pointer-events-none absolute top-16 left-5 sm:left-10 z-20 max-w-md space-y-1">
-        <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
-          {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+      <!-- Subtle Radial Vignette so dark map edges melt into #08090B -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-10"
+        style="background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(8,9,11,0.75) 82%, #08090B 100%);"
+      ></div>
+
+      <!-- Stage Top-Left Readout + Top-Right Mechanical Odometer -->
+      <div class="pointer-events-none absolute top-16 left-5 right-5 sm:left-10 sm:right-10 z-20 flex items-start justify-between gap-4">
+        <div class="max-w-md space-y-1 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
+          <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
+            {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+          </div>
+          <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+            {stats.totalRides}+ rides from TVM.
+          </h2>
+          <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-1"></div>
         </div>
-        <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
-          {stats.totalRides}+ rides from TVM.
-        </h2>
-        <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-1"></div>
+
+        <div class="text-right font-mono shrink-0 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
+          <div class="text-[9px] uppercase tracking-[0.22em] text-smoke/75">ODO</div>
+          <div id="stage-odometer" class="tabular-nums text-xs sm:text-sm font-bold text-chalk">
+            {stats.totalClubKm.toLocaleString()} KM
+          </div>
+        </div>
       </div>
 
-      <!-- Compact Floating Callout Beside Active Map Point -->
+      <!-- Compact Floating Callout Beside Active Map Point (Cleared above Year Scrubber) -->
       <div
         id="map-callout"
-        class="hidden absolute top-[40%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
+        class="hidden absolute top-[34%] sm:top-[38%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
       >
         <div
           id="callout-key-trigger"
@@ -872,32 +888,38 @@ const howWeGo = [
       let lastPointerX = 0;
       let rafId = 0;
 
+      const ac = new AbortController();
+      const sig = { signal: ac.signal };
+
       const onScrollEnergy = () => {
         const dy = Math.abs(window.scrollY - lastScrollY);
         lastScrollY = window.scrollY;
         throttleEnergy = Math.min(2.6, throttleEnergy + dy * 0.018);
       };
-      window.addEventListener('scroll', onScrollEnergy, { passive: true });
+      window.addEventListener('scroll', onScrollEnergy, { passive: true, signal: ac.signal });
 
       if (throttleZone) {
         throttleZone.addEventListener('pointerdown', (e) => {
           draggingWave = true;
           lastPointerX = e.clientX;
-        });
+        }, sig);
         window.addEventListener('pointermove', (e) => {
           if (!draggingWave) return;
           const dx = Math.abs(e.clientX - lastPointerX);
           lastPointerX = e.clientX;
           throttleEnergy = Math.min(3.0, throttleEnergy + dx * 0.04);
-        });
+        }, sig);
         window.addEventListener('pointerup', () => {
           draggingWave = false;
-        });
+        }, sig);
       }
 
       function tickWave() {
         if (!wavePath || !document.body.contains(wavePath)) return;
         throttleEnergy *= 0.92;
+        if (throttleEnergy > 0.02) {
+          window.dispatchEvent(new CustomEvent('rrk:rev', { detail: { energy: throttleEnergy } }));
+        }
         phase += 0.085 + throttleEnergy * 0.09;
         const ampScale = 1 + throttleEnergy * 0.85;
         let d = 'M 0 55';
@@ -918,7 +940,7 @@ const howWeGo = [
         'astro:before-swap',
         () => {
           cancelAnimationFrame(rafId);
-          window.removeEventListener('scroll', onScrollEnergy);
+          ac.abort();
         },
         { once: true }
       );
@@ -939,6 +961,7 @@ const howWeGo = [
       const aheadArc = document.getElementById('svg-ahead-arc');
       const kickerEl = document.getElementById('stage-kicker');
       const headlineEl = document.getElementById('stage-headline');
+      const odoEl = document.getElementById('stage-odometer');
       const flashBar = document.getElementById('stage-flash-bar');
       const mapCallout = document.getElementById('map-callout');
       const calloutKeyTrigger = document.getElementById('callout-key-trigger');
@@ -965,6 +988,7 @@ const howWeGo = [
           if (aheadArc) aheadArc.style.opacity = '0';
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
           if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
+          if (odoEl) odoEl.textContent = `${rides.reduce((s: number, r: any) => s + (r.distance_km || 0), 0).toLocaleString()} KM`;
           if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.add('hidden');
@@ -1005,6 +1029,12 @@ const howWeGo = [
         if (aheadBanner) aheadBanner.classList.add('hidden');
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
+        if (odoEl) {
+          const cumKm = rides
+            .filter((r: any) => r.year <= data.year)
+            .reduce((s: number, r: any) => s + (r.distance_km || 0), 0);
+          odoEl.textContent = `${cumKm.toLocaleString()} KM`;
+        }
 
         // Flash in-between monthly places briefly while hopping to the major point
         if (flashBar) {
@@ -1279,8 +1309,8 @@ const howWeGo = [
       if (closeLiveMapBtn) closeLiveMapBtn.addEventListener('click', closeLiveMap);
       if (radarTripBtn) radarTripBtn.addEventListener('click', closeLiveMap);
       if (radarCrewBtn) radarCrewBtn.addEventListener('click', openCrew);
-      document.getElementById('footer-open-map')?.addEventListener('click', openLiveMap);
-      window.addEventListener('rrk:open-map', openLiveMap);
+      document.getElementById('footer-open-map')?.addEventListener('click', openLiveMap, sig);
+      window.addEventListener('rrk:open-map', openLiveMap, sig);
 
       // 5. CREW Overlay
       const closeCrewBtn = document.getElementById('close-crew-btn');
@@ -1420,12 +1450,12 @@ const howWeGo = [
       if (rdClose && detailBox) rdClose.addEventListener('click', () => detailBox.classList.add('hidden'));
       if (searchInput) searchInput.addEventListener('input', renderRoster);
       if (sortSelect) sortSelect.addEventListener('change', renderRoster);
-      document.getElementById('footer-open-crew')?.addEventListener('click', openCrew);
-      window.addEventListener('rrk:open-crew', openCrew);
+      document.getElementById('footer-open-crew')?.addEventListener('click', openCrew, sig);
+      window.addEventListener('rrk:open-crew', openCrew, sig);
       window.addEventListener('rrk:open-join', () => {
         closeAllOverlays();
         document.getElementById('pit-stop')?.scrollIntoView({ behavior: 'smooth' });
-      });
+      }, sig);
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -1433,7 +1463,7 @@ const howWeGo = [
           closeLiveMap();
           closeCrew();
         }
-      });
+      }, sig);
     }
 
     initDedicatedMapStage();
