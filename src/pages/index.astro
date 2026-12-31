@@ -306,6 +306,9 @@ const stageData = yearsList.map((year, idx) => {
 
 const tickYears = [2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026];
 
+const upcomingRide =
+  rides.find((r) => r.status === 'Upcoming') || (config as any).upcoming_ride || null;
+
 const howWeGo = [
   '01 / Someone feels like riding. We make a plan.',
   '02 / We stop more than we need to—for tea, for talk, for the view.',
@@ -329,7 +332,12 @@ const howWeGo = [
 
     <div class="h-14 shrink-0"></div>
 
-    <div class="relative z-10 px-6 sm:px-12 text-center my-auto">
+    <div class="relative z-10 px-6 sm:px-12 text-center my-auto flex flex-col items-center">
+      <img
+        src="/images/rrk-logo.png"
+        alt="Royal Riders Kerala"
+        class="h-12 sm:h-16 w-auto object-contain mb-5 opacity-95"
+      />
       <h1 class="hero-main-title font-display text-[clamp(2.8rem,9vw,7.5rem)] font-extrabold tracking-[-0.04em] leading-[0.9] text-chalk">
         Royal Riders<br />
         Kerala.
@@ -337,25 +345,66 @@ const howWeGo = [
       <p class="mt-4 text-base sm:text-xl tracking-[-0.02em] text-smoke">
         {stats.clubAge.years} years of deciding to go.
       </p>
+
+      <!-- Hooking Upcoming Ride Trigger Right on the Opening Screen -->
+      <a
+        href="#pit-stop"
+        id="hero-upcoming-hook"
+        class="mt-6 inline-flex items-center gap-2.5 rounded-full border border-laser/50 bg-laser/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-chalk hover:bg-laser hover:text-white transition-colors"
+      >
+        <span class="h-2 w-2 rounded-full bg-laser animate-pulse"></span>
+        <span id="hero-upcoming-label">
+          {upcomingRide
+            ? `Next Ride: ${upcomingRide.destination || upcomingRide.title} →`
+            : 'Ride 153 — Join the Next Roll-Out →'}
+        </span>
+      </a>
     </div>
 
-    <div id="throttle-zone" class="relative z-10 w-full h-28 sm:h-32 cursor-ew-resize touch-pan-y select-none">
+    <!-- Motorcycle RPM Tachometer Sweep + Road Horizon Line -->
+    <div id="throttle-zone" class="relative z-10 w-full h-32 sm:h-36 flex flex-col items-center justify-end cursor-ew-resize touch-pan-y select-none">
       <svg
-        viewBox="0 0 1200 140"
-        preserveAspectRatio="none"
-        class="w-full h-full overflow-visible"
-        style="filter: drop-shadow(0 0 8px rgba(255, 77, 0, 0.85));"
+        viewBox="0 0 240 110"
+        class="w-56 sm:w-64 h-24 overflow-visible"
         aria-hidden="true"
       >
+        <!-- Tachometer Arc -->
         <path
-          id="thump-wave"
-          d="M 0 55 L 600 55 L 600 140"
+          d="M 30 95 A 90 90 0 0 1 210 95"
+          fill="none"
+          stroke="rgba(255,255,255,0.14)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <!-- Active Glowing RPM Sweep -->
+        <path
+          id="rpm-arc"
+          d="M 30 95 A 90 90 0 0 1 210 95"
           fill="none"
           stroke="#FF4D00"
-          stroke-width="2"
-          stroke-linecap="square"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-dasharray="283"
+          stroke-dashoffset="220"
+          style="filter: drop-shadow(0 0 8px rgba(255, 77, 0, 0.85));"
         />
+        <!-- RPM Needle -->
+        <line
+          id="rpm-needle"
+          x1="120"
+          y1="95"
+          x2="52"
+          y2="48"
+          stroke="#F4F4F2"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <circle cx="120" cy="95" r="4" fill="#FF4D00" />
+        <text id="rpm-readout" x="120" y="76" text-anchor="middle" fill="#8E9299" font-size="9" font-family="JetBrains Mono" letter-spacing="2">
+          950 RPM · IDLE
+        </text>
       </svg>
+      <div class="w-px h-8 bg-laser shadow-[0_0_10px_rgba(255,77,0,0.9)]"></div>
     </div>
   </section>
 
@@ -859,8 +908,10 @@ const howWeGo = [
       const byId = new Map(rides.map((r: any) => [r.ride_id, r]));
       const stageByYear = new Map(stages.map((s: any) => [String(s.year), s]));
 
-      // 1. Hero Thump Line
-      const wavePath = document.getElementById('thump-wave');
+      // 1. Motorcycle RPM Tachometer Sweep (Idle 950 RPM -> Revs on scroll/drag)
+      const rpmArc = document.getElementById('rpm-arc');
+      const rpmNeedle = document.getElementById('rpm-needle');
+      const rpmReadout = document.getElementById('rpm-readout');
       const throttleZone = document.getElementById('throttle-zone');
       let phase = 0;
       let throttleEnergy = 0;
@@ -895,28 +946,33 @@ const howWeGo = [
         }, sig);
       }
 
-      function tickWave() {
-        if (!wavePath || !document.body.contains(wavePath)) return;
+      function tickTachometer() {
+        if (!rpmArc || !document.body.contains(rpmArc)) return;
         throttleEnergy *= 0.92;
         if (throttleEnergy > 0.02) {
           window.dispatchEvent(new CustomEvent('rrk:rev', { detail: { energy: throttleEnergy } }));
         }
-        phase += 0.085 + throttleEnergy * 0.09;
-        const ampScale = 1 + throttleEnergy * 0.85;
-        let d = 'M 0 55';
-        for (let x = 0; x <= 600; x += 12) {
-          const norm = x / 600;
-          const envelope = Math.sin(norm * Math.PI);
-          const thump = Math.exp(-Math.pow((norm - 0.55) * 6.5, 2)) * Math.sin(phase * 2.3) * 26 * ampScale;
-          const ripple = Math.sin(norm * 18 - phase) * (4 + throttleEnergy * 5) * envelope;
-          const y = x === 600 ? 55 : Math.max(8, Math.min(100, 55 + (reduced ? 0 : thump + ripple)));
-          d += ` L ${x} ${y.toFixed(1)}`;
+        phase += 0.1;
+        const idleJitter = reduced ? 0 : Math.sin(phase) * 0.025;
+        const ratio = Math.max(0.14, Math.min(0.96, 0.18 + throttleEnergy * 0.28 + idleJitter));
+        const dashOffset = 283 * (1 - ratio);
+        rpmArc.setAttribute('stroke-dashoffset', dashOffset.toFixed(1));
+
+        if (rpmNeedle) {
+          const angle = Math.PI * (1 - ratio); // PI (left) -> 0 (right)
+          const nx = 120 + Math.cos(angle) * 76;
+          const ny = 95 - Math.sin(angle) * 76;
+          rpmNeedle.setAttribute('x2', nx.toFixed(1));
+          rpmNeedle.setAttribute('y2', ny.toFixed(1));
         }
-        d += ' L 600 140';
-        wavePath.setAttribute('d', d);
-        if (!reduced) rafId = requestAnimationFrame(tickWave);
+
+        if (rpmReadout) {
+          const rpm = Math.round(950 + throttleEnergy * 1850);
+          rpmReadout.textContent = throttleEnergy > 0.2 ? `${rpm} RPM · THROTTLE` : `${rpm} RPM · IDLE`;
+        }
+        if (!reduced) rafId = requestAnimationFrame(tickTachometer);
       }
-      tickWave();
+      tickTachometer();
       document.addEventListener(
         'astro:before-swap',
         () => {
