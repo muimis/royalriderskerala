@@ -199,32 +199,32 @@ const allRides = [...enrichedRides, ...extraExpeditions].map((r) => ({
 }));
 const defaultRide = allRides[0];
 
-// Tight-zoom camera transforms centered on each year's key ride point (never zooming back out to whole map)
-function computeTightCam(svgX: number, svgY: number, scale: number, label: string) {
-  const nx = (svgX - 500) / 1000;
-  const ny = (svgY - 550) / 1100;
-  // Offset focal point slightly left (-0.14) and upper-mid (-0.04) so callout & TVM never collide with headlines
-  const tx = (-nx * 100 + (-14 / scale)).toFixed(1);
-  const ty = (-ny * 100 + (-4 / scale)).toFixed(1);
-  return { scale, tx: `${tx}%`, ty: `${ty}%`, label };
+// Exact responsive SVG viewBox camera per year (works identically on mobile portrait & desktop widescreen)
+function computeViewBox(svgX: number, svgY: number, span: number, label: string, story: string) {
+  // Position focal point in the upper-middle (38% down) so lower story panel never covers the active dot/route
+  const w = span;
+  const h = Math.round(span * 1.1);
+  const vx = Math.max(0, Math.min(1000 - w, Math.round(svgX - w * 0.5)));
+  const vy = Math.max(0, Math.min(1100 - h, Math.round(svgY - h * 0.36)));
+  return { vb: [vx, vy, w, h], label, story };
 }
 
-const yearScaleMap: Record<number, { scale: number; label: string }> = {
-  2012: { scale: 3.4, label: 'South Kerala · 001 Ponmudi' },
-  2013: { scale: 3.0, label: 'Kerala Ghats' },
-  2014: { scale: 2.2, label: 'Rameswaram & Goa' },
-  2015: { scale: 2.8, label: 'Western Ghats' },
-  2016: { scale: 1.65, label: 'Leh – Ladakh' },
-  2017: { scale: 2.7, label: 'Wayanad & Kothayar' },
-  2018: { scale: 2.6, label: 'Sirumalai & South' },
-  2019: { scale: 2.7, label: 'Kerala & High Ranges' },
-  2020: { scale: 2.8, label: 'Kerala Backroads' },
-  2021: { scale: 1.75, label: 'North East & 9th Anniversary' },
-  2022: { scale: 1.65, label: '100th Ride & Umling La' },
-  2023: { scale: 1.75, label: 'Bhutan & 11th Anniversary' },
-  2024: { scale: 1.75, label: 'Nepal Expedition' },
-  2025: { scale: 2.2, label: 'Motoverse Goa & 13th Anniversary' },
-  2026: { scale: 1.75, label: 'Uttarakhand & 14th Anniversary' },
+const yearScaleMap: Record<number, { span: number; label: string; story: string }> = {
+  2012: { span: 220, label: 'The First Ride', story: '17 riders met at Shanghumukham. Dec 23 — Ponmudi.' },
+  2013: { span: 260, label: 'First Monsoon & Ghats', story: '12 monthly runs from Technopark to Munnar & Courtallam.' },
+  2014: { span: 420, label: 'Beyond Kerala', story: 'Rameswaram coast and the first long haul to Goa.' },
+  2015: { span: 280, label: 'Western Ghats', story: 'Marayoor, Mankulam, and the 3rd Anniversary at Vakkom.' },
+  2016: { span: 680, label: 'Delhi – Leh – TVM', story: 'Ride #048 to Ladakh — our longest expedition yet.' },
+  2017: { span: 300, label: 'High Ranges', story: 'Valparai, Wayanad Diamond Ride, and Kothayar.' },
+  2018: { span: 300, label: 'Backroads & Coasts', story: 'Sambranicodi Platinum Ride and Sirumalai.' },
+  2019: { span: 280, label: 'Southern Loops', story: 'Chellarcovil, Maruthwamala, and high-range trails.' },
+  2020: { span: 280, label: 'Staying on Two Wheels', story: 'Short local runs keeping the pack together.' },
+  2021: { span: 620, label: 'North East India', story: 'Meghalaya waterfalls and the 9th Anniversary at Nagappara.' },
+  2022: { span: 680, label: '100th Ride & Umling La', story: 'Century milestone and 19,024 ft in Zanskar & Leh.' },
+  2023: { span: 680, label: 'Spiti & Bhutan', story: 'Key Monastery, Kodaikanal, and eastern Himalayan passes.' },
+  2024: { span: 620, label: 'India to Nepal', story: 'Crossing borders to Kathmandu and Mustang.' },
+  2025: { span: 420, label: 'Motoverse & Kollam', story: 'Goa gathering and 13th Anniversary mangroves.' },
+  2026: { span: 620, label: 'Uttarakhand & 14th Year', story: 'Ride #151 north, closing at home on Dec 27, 2026.' },
 };
 
 const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
@@ -247,8 +247,8 @@ const stageData = yearsList.map((year, idx) => {
     .filter((r) => r.year === year)
     .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id));
   const keyRide = list.find((r) => r.is_signature) || list[0];
-  const cfg = yearScaleMap[year] || { scale: 2.6, label: 'Kerala' };
-  const cam = computeTightCam(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.scale, cfg.label);
+  const cfg = yearScaleMap[year] || { span: 300, label: 'Kerala', story: '' };
+  const cam = computeViewBox(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.span, cfg.label, cfg.story);
 
   // Point-to-point hop from previous year's key point (never snapping back to TVM every time)
   const prevList =
@@ -359,36 +359,17 @@ const howWeGo = [
     </div>
   </section>
 
-  <!-- 2. DEDICATED SCROLL-DRIVEN MAP STAGE (Zero old vertical year-list blocks) -->
+  <!-- 2. DEDICATED SCROLL-DRIVEN MAP STAGE (Responsive SVG viewBox camera, zero overlap) -->
   <section id="map-stage" class="relative bg-[#08090B]">
-    <!-- Right-Edge Year Tick Rail -->
-    <nav
-      aria-label="Jump to year"
-      class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-end gap-2.5 font-mono text-[10px]"
-    >
-      {tickYears.map((y) => (
-        <a
-          href={`#step-${y}`}
-          data-tick-year={y}
-          class="year-tick text-smoke/70 hover:text-laser transition-colors"
-        >
-          '{String(y).slice(2)}
-        </a>
-      ))}
-    </nav>
-
     <!-- Sticky 100svh Map Stage -->
     <div class="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#08090B]">
-      <!-- Dark Vector SVG Map of India, Nepal, Bhutan & Sri Lanka (Zero Watermarks) -->
-      <div
-        id="map-viewport"
-        class="absolute inset-0 flex items-center justify-center transition-transform duration-1000 ease-out will-change-transform"
-        style="transform: scale(1) translate(0%, 0%);"
-      >
+      <!-- Dark Vector SVG Map of India, Nepal, Bhutan & Sri Lanka (viewBox animated directly) -->
+      <div id="map-viewport" class="absolute inset-0 flex items-center justify-center">
         <svg
           id="subcontinent-svg"
           viewBox="0 0 1000 1100"
-          class="h-full w-full max-w-[1100px] select-none"
+          preserveAspectRatio="xMidYMid meet"
+          class="h-full w-full select-none"
           role="img"
           aria-label="Interactive map of India, Nepal, Bhutan and Sri Lanka"
         >
@@ -462,14 +443,15 @@ const howWeGo = [
 
       <!-- Stage Top-Left Readout + Top-Right Mechanical Odometer -->
       <div class="pointer-events-none absolute top-16 left-5 right-5 sm:left-10 sm:right-10 z-20 flex items-start justify-between gap-4">
-        <div class="max-w-md space-y-1 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
+        <div class="max-w-lg space-y-1 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
           <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
             {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
           </div>
           <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
             {stats.totalRides}+ rides from TVM.
           </h2>
-          <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-1"></div>
+          <p id="stage-story" class="text-xs sm:text-sm text-smoke/90 max-w-md"></p>
+          <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-0.5"></div>
         </div>
 
         <div class="text-right font-mono shrink-0 drop-shadow-[0_2px_12px_rgba(8,9,11,0.95)]">
@@ -480,10 +462,10 @@ const howWeGo = [
         </div>
       </div>
 
-      <!-- Compact Floating Callout Beside Active Map Point (Cleared above Year Scrubber) -->
+      <!-- Lower-Half Story Callout (Always sits cleanly below the upper map focal point) -->
       <div
         id="map-callout"
-        class="hidden absolute top-[34%] sm:top-[38%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
+        class="hidden absolute bottom-16 left-5 right-5 sm:left-10 sm:right-auto sm:max-w-md z-20 space-y-2.5 bg-[#08090B]/75 backdrop-blur-md border-l-2 border-laser pl-3.5 py-2 pr-3"
       >
         <div
           id="callout-key-trigger"
@@ -954,13 +936,14 @@ const howWeGo = [
         }
       }
 
-      // 2. Scroll-Driven Map Stage Choreography (Step A -> B -> C -> D)
-      const viewport = document.getElementById('map-viewport');
+      // 2. Scroll-Driven Map Stage Choreography (Exact SVG viewBox interpolation)
+      const svgEl = document.getElementById('subcontinent-svg');
       const allDotsGroup = document.getElementById('svg-all-dots');
       const activeLayer = document.getElementById('svg-active-layer');
       const aheadArc = document.getElementById('svg-ahead-arc');
       const kickerEl = document.getElementById('stage-kicker');
       const headlineEl = document.getElementById('stage-headline');
+      const storyEl = document.getElementById('stage-story');
       const odoEl = document.getElementById('stage-odometer');
       const flashBar = document.getElementById('stage-flash-bar');
       const mapCallout = document.getElementById('map-callout');
@@ -972,6 +955,32 @@ const howWeGo = [
       const aheadBanner = document.getElementById('stage-ahead-banner');
       let currentStep = '';
       let flashTimer: any = null;
+      let vbState = { x: 0, y: 0, w: 1000, h: 1100 };
+
+      function animateViewBox(target: number[]) {
+        if (!svgEl) return;
+        const [tx, ty, tw, th] = target;
+        if (reduced) {
+          vbState = { x: tx, y: ty, w: tw, h: th };
+          svgEl.setAttribute('viewBox', `${tx} ${ty} ${tw} ${th}`);
+          return;
+        }
+        gsap.to(vbState, {
+          x: tx,
+          y: ty,
+          w: tw,
+          h: th,
+          duration: 0.85,
+          ease: 'power2.out',
+          overwrite: true,
+          onUpdate: () => {
+            svgEl.setAttribute(
+              'viewBox',
+              `${vbState.x.toFixed(1)} ${vbState.y.toFixed(1)} ${vbState.w.toFixed(1)} ${vbState.h.toFixed(1)}`
+            );
+          },
+        });
+      }
 
       function applyStageStep(step: string) {
         if (!step || step === currentStep) return;
@@ -982,12 +991,13 @@ const howWeGo = [
         }
 
         if (step === 'overview') {
-          if (viewport) viewport.style.transform = 'scale(1) translate(0%, 0%)';
+          animateViewBox([0, 0, 1000, 1100]);
           if (allDotsGroup) allDotsGroup.style.opacity = '1';
           if (activeLayer) activeLayer.innerHTML = '';
           if (aheadArc) aheadArc.style.opacity = '0';
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
           if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
+          if (storyEl) storyEl.textContent = 'Every pin is a ride since December 2012. Scroll or tap any year below.';
           if (odoEl) odoEl.textContent = `${rides.reduce((s: number, r: any) => s + (r.distance_km || 0), 0).toLocaleString()} KM`;
           if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
@@ -996,12 +1006,13 @@ const howWeGo = [
         }
 
         if (step === 'ahead') {
-          if (viewport) viewport.style.transform = 'scale(2.4) translate(14%, -22%)';
+          animateViewBox([180, 790, 280, 308]);
           if (allDotsGroup) allDotsGroup.style.opacity = '0.2';
           if (activeLayer) activeLayer.innerHTML = '';
           if (aheadArc) aheadArc.style.opacity = '1';
           if (kickerEl) kickerEl.textContent = 'AHEAD · TVM HOME BEACON';
           if (headlineEl) headlineEl.textContent = 'Next road opens soon.';
+          if (storyEl) storyEl.textContent = 'Manaveeyam Road, Thiruvananthapuram — Ride 153.';
           if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.remove('hidden');
@@ -1011,24 +1022,14 @@ const howWeGo = [
         const data: any = stageByYear.get(step);
         if (!data) return;
 
-        // Highlight year tick
-        document.querySelectorAll('.year-tick').forEach((t) => {
-          const ty = Number((t as HTMLElement).dataset.tickYear || 0);
-          const match = Math.abs(ty - data.year) <= 1;
-          t.classList.toggle('text-laser', match);
-          t.classList.toggle('font-bold', match);
-          t.classList.toggle('text-smoke/70', !match);
-        });
-
-        // Point-to-point camera jump directly to this year's major point
-        if (viewport) {
-          viewport.style.transform = `scale(${data.cam.scale}) translate(${data.cam.tx}, ${data.cam.ty})`;
-        }
-        if (allDotsGroup) allDotsGroup.style.opacity = '0.16';
+        // Exact responsive viewBox camera
+        animateViewBox(data.cam.vb);
+        if (allDotsGroup) allDotsGroup.style.opacity = '0.14';
         if (aheadArc) aheadArc.style.opacity = '0';
         if (aheadBanner) aheadBanner.classList.add('hidden');
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
+        if (storyEl) storyEl.textContent = data.cam.story || '';
         if (odoEl) {
           const cumKm = rides
             .filter((r: any) => r.year <= data.year)
@@ -1135,7 +1136,8 @@ const howWeGo = [
       // Wire Year Scrubber buttons + Next button for instant jump without long scrolling
       document.querySelectorAll('.scrub-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const y = (btn as HTMLElement).dataset.scrubYear;
+          const y = (btn as HTMLElement).dataset.scrubYear || '';
+          applyStageStep(y);
           document.getElementById(`step-${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       });
