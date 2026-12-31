@@ -333,17 +333,28 @@ const howWeGo = [
     <div class="h-12 shrink-0"></div>
 
     <div class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 text-center my-auto flex flex-col items-center">
-      <div class="mb-4 font-mono text-[10px] sm:text-xs uppercase tracking-[0.32em] text-laser">
+      <div class="mb-4 inline-flex items-center gap-3 font-mono text-[10px] sm:text-xs uppercase tracking-[0.32em] text-laser">
+        <span class="h-px w-6 sm:w-10 bg-laser/60"></span>
         Est. {stats.clubAge.sinceYear} · Thiruvananthapuram
+        <span class="h-px w-6 sm:w-10 bg-laser/60"></span>
       </div>
-      <h1 class="hero-main-title font-display text-[clamp(3.4rem,13vw,9.2rem)] font-extrabold tracking-[-0.045em] leading-[0.86] text-chalk">
-        Royal Riders<br />
-        Kerala.
+      <h1 class="hero-main-title font-display uppercase text-[clamp(3.3rem,12.8vw,9.4rem)] font-extrabold tracking-[-0.05em] leading-[0.84] select-none">
+        <span
+          class="block text-transparent"
+          style="-webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.78);"
+        >
+          Royal
+        </span>
+        <span class="block text-chalk">Riders</span>
+        <span class="block text-chalk">
+          Kerala<span class="text-laser drop-shadow-[0_0_20px_rgba(255,77,0,0.85)]">.</span>
+        </span>
       </h1>
-      <p class="mt-5 text-base sm:text-2xl tracking-[-0.02em] text-chalk/85 font-medium">
+      <div class="mt-5 h-px w-48 sm:w-72 bg-gradient-to-r from-transparent via-laser/70 to-transparent"></div>
+      <p class="mt-4 text-base sm:text-2xl tracking-[-0.02em] text-chalk/90 font-medium">
         {stats.clubAge.years} years of deciding to go.
       </p>
-      <div class="mt-3 font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-smoke">
+      <div class="mt-2.5 font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-smoke">
         {stats.totalRides}+ rides · {stats.totalClubKm.toLocaleString()} km · {stats.totalRiders}+ riders
       </div>
     </div>
