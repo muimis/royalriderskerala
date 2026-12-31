@@ -270,11 +270,11 @@ const stageData = yearsList.map((year, idx) => {
 
   let unnamedRangeLabel = '';
   if (unnamedOthers.length === 1) {
-    unnamedRangeLabel = `#${unnamedOthers[0].shortNum} · Trivandrum (Placeholder)`;
+    unnamedRangeLabel = `#${unnamedOthers[0].shortNum} · Trivandrum (Archive)`;
   } else if (unnamedOthers.length > 1) {
     const first = unnamedOthers[0].shortNum;
     const last = unnamedOthers[unnamedOthers.length - 1].shortNum;
-    unnamedRangeLabel = `#${first}–#${last} · ${unnamedOthers.length} TVM Placeholders →`;
+    unnamedRangeLabel = `#${first}–#${last} · ${unnamedOthers.length} Archive Rides →`;
   }
 
   return {
@@ -589,7 +589,7 @@ const howWeGo = [
             Equal weight. Zero ego.
           </h2>
           <p class="text-xs sm:text-sm text-smoke leading-relaxed">
-            Every approved rider carries one permanent <span class="font-mono text-chalk">RRK-XXXX</span> ID—no hierarchy, no featured favourites.
+            Every approved rider carries one permanent <span class="font-mono text-chalk">RRK-XXXX</span> ID—no hierarchy, no ranks, no favourites.
           </p>
           <div class="flex items-center gap-5 pt-1 font-mono text-xs">
             <a href="/riders" class="text-laser underline underline-offset-4 hover:text-chalk font-bold">
