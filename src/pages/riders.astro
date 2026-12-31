@@ -20,7 +20,7 @@ const districts = [...new Set(riders.map((r: any) => r.district).filter(Boolean)
             {riders.length} Riders.<br />Zero Ego.
           </h1>
           <p class="max-w-xl text-sm sm:text-base text-smoke leading-relaxed">
-            No rank badges, no favourites. Every approved rider carries one permanent <span class="font-mono text-chalk">RRK-XXXX</span> credit—shuffled fresh each visit.
+            No rank badges, no favourites. Every approved rider stands on equal footing—shuffled fresh each visit.
           </p>
         </div>
 
@@ -50,7 +50,7 @@ const districts = [...new Set(riders.map((r: any) => r.district).filter(Boolean)
           <input
             id="riders-search"
             type="search"
-            placeholder="Search by name, RRK ID, city, or motorcycle..."
+            placeholder="Search by name, city, or motorcycle..."
             class="w-full bg-transparent border-b border-white/20 focus:border-laser outline-none py-2 font-mono text-xs text-chalk placeholder:text-smoke/60 transition-colors"
           />
         </div>
@@ -127,7 +127,7 @@ const districts = [...new Set(riders.map((r: any) => r.district).filter(Boolean)
                 </div>
                 <div class="min-w-0">
                   <div class="font-mono text-[10px] tracking-[0.2em] text-laser">
-                    {rider.rider_id}
+                    SINCE {rider.member_since}
                   </div>
                   <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-chalk group-hover:text-laser transition-colors truncate">
                     {rider.name}

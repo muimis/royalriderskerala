@@ -589,7 +589,7 @@ const howWeGo = [
             Equal weight. Zero ego.
           </h2>
           <p class="text-xs sm:text-sm text-smoke leading-relaxed">
-            Every approved rider carries one permanent <span class="font-mono text-chalk">RRK-XXXX</span> ID—no hierarchy, no ranks, no favourites.
+            Every approved rider rides on equal footing—no hierarchy, no ranks, no favourites.
           </p>
           <div class="flex items-center gap-5 pt-1 font-mono text-xs">
             <a href="/riders" class="text-laser underline underline-offset-4 hover:text-chalk font-bold">
@@ -777,7 +777,7 @@ const howWeGo = [
         <input
           id="roster-search"
           type="search"
-          placeholder="Search name, machine, chapter, or RRK ID..."
+          placeholder="Search name, machine, or chapter..."
           class="flex-1 border border-white/20 bg-black/40 px-4 py-2.5 text-sm text-chalk placeholder:text-smoke focus:border-laser focus:outline-none"
         />
         <select
@@ -792,7 +792,7 @@ const howWeGo = [
 
       <div id="rider-detail-box" class="hidden border-l-2 border-laser bg-white/[0.02] p-5 space-y-4">
         <div class="flex items-center justify-between font-mono text-xs">
-          <span id="rd-id" class="text-laser font-bold"></span>
+          <span id="rd-id" class="hidden"></span>
           <button id="rd-close" type="button" class="text-smoke hover:text-chalk cursor-pointer">Hide</button>
         </div>
         <div class="flex items-start gap-4">
@@ -1448,7 +1448,6 @@ const howWeGo = [
             <span class="font-sans text-3xl sm:text-5xl font-bold tracking-[-0.03em] ${
               bright ? 'text-chalk/90' : 'text-chalk/70'
             } group-hover:text-laser transition-colors">${r.name}</span>
-            <span class="font-mono text-[10px] text-smoke/65">${r.rider_id}</span>
           </button>`
           )
           .join('');
@@ -1470,7 +1469,7 @@ const howWeGo = [
           const el = document.getElementById(id);
           if (el) el.textContent = val;
         };
-        set('rd-id', r.rider_id);
+        set('rd-id', '');
         set('rd-name', r.name);
         set('rd-from', r.district);
         set('rd-since', r.member_since);
@@ -1515,8 +1514,7 @@ const howWeGo = [
               !q ||
               r.name.toLowerCase().includes(q) ||
               r.district.toLowerCase().includes(q) ||
-              r.bike_model.toLowerCase().includes(q) ||
-              r.rider_id.toLowerCase().includes(q)
+              r.bike_model.toLowerCase().includes(q)
           )
           .sort((a: any, b: any) => {
             if (sortBy === 'chapter') return a.district.localeCompare(b.district);
@@ -1532,7 +1530,7 @@ const howWeGo = [
               <div class="font-display text-lg font-bold text-chalk">${r.name}</div>
               <div class="font-mono text-xs text-smoke">${r.bike_model} · ${r.district} · ${r.member_since}</div>
             </div>
-            <span class="font-mono text-xs font-bold text-laser shrink-0">${r.rider_id}</span>
+            <span class="font-mono text-xs text-laser shrink-0">→</span>
           </button>`
           )
           .join('');
