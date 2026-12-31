@@ -68,7 +68,7 @@ const upcomingRide =
             aria-pressed="true"
             class="border border-laser/60 bg-laser/10 px-2 py-1 text-chalk hover:bg-laser transition-colors cursor-pointer"
           >
-            <span id="ambient-label">Tap for Thump</span>
+            <span id="ambient-label">Thump: On</span>
           </button>
           <button id="hud-map-btn" type="button" class="px-1.5 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer">
             MAP
@@ -194,6 +194,9 @@ const upcomingRide =
         window.addEventListener('wheel', tryUnlockSync, { passive: true });
         window.addEventListener('scroll', tryUnlockSync, { passive: true });
         window.addEventListener('keydown', tryUnlockSync, { passive: true });
+
+        // Try starting immediately on page load where browser permits
+        tryUnlockSync();
 
         window.addEventListener('rrk:rev', ((e: CustomEvent) => {
           if (!unlocked || !soundEnabled) return;
