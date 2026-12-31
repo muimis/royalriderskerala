@@ -96,6 +96,50 @@ const upcomingRide =
       <slot />
     </main>
 
+    <!-- Kick Start Ignition Gate (guarantees instant Bullet thump on 1st tap) -->
+    <div
+      id="kickstart-gate"
+      class="fixed inset-0 z-[100] bg-[#08090B] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500"
+      role="dialog"
+      aria-label="Kick Start Royal Riders Kerala"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(circle at 50% 25%, rgba(255, 77, 0, 0.12), transparent 55%);"
+      ></div>
+      <div class="relative z-10 flex flex-col items-center space-y-6 max-w-md">
+        <div class="bg-[#F4F4F2]/95 rounded-xl px-4 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.6)]">
+          <img src="/images/rrk-logo.png" alt="Royal Riders Kerala" class="h-10 w-auto object-contain" />
+        </div>
+        <div class="space-y-2">
+          <h2 class="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] text-chalk">
+            Royal Riders Kerala.
+          </h2>
+          <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-smoke">
+            {clubData.stats.clubAge.years} years on the road · Est. {clubData.stats.clubAge.sinceYear}
+          </p>
+        </div>
+
+        <button
+          id="kickstart-btn"
+          type="button"
+          class="group inline-flex items-center gap-3 border border-laser bg-laser/15 px-8 py-4 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-chalk hover:bg-laser hover:text-white transition-all shadow-[0_0_25px_rgba(255,77,0,0.28)] cursor-pointer"
+        >
+          <span class="h-2 w-2 rounded-full bg-laser group-hover:bg-white animate-pulse"></span>
+          KICK START
+        </button>
+
+        <button
+          id="kickstart-silent-btn"
+          type="button"
+          class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke/70 hover:text-chalk transition-colors cursor-pointer"
+        >
+          Enter without sound →
+        </button>
+      </div>
+    </div>
+
     <script id="hud-upcoming-json" type="application/json" set:html={JSON.stringify(upcomingRide)} />
     <script id="hud-years-json" type="application/json" set:html={JSON.stringify(clubData.stats.clubAge.years)} />
     <script>
@@ -197,6 +241,50 @@ const upcomingRide =
 
         // Try starting immediately on page load where browser permits
         tryUnlockSync();
+
+        // Kick Start Ignition Gate logic
+        const gate = document.getElementById('kickstart-gate');
+        const kickBtn = document.getElementById('kickstart-btn');
+        const silentBtn = document.getElementById('kickstart-silent-btn');
+        const dismissGate = () => {
+          if (!gate) return;
+          gate.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => gate.classList.add('hidden'), 500);
+        };
+
+        if (gate) {
+          let alreadyKicked = false;
+          try {
+            alreadyKicked = sessionStorage.getItem('rrk_kicked') === '1';
+          } catch {}
+          if (alreadyKicked) {
+            gate.classList.add('hidden');
+          } else {
+            kickBtn?.addEventListener('click', () => {
+              try { sessionStorage.setItem('rrk_kicked', '1'); } catch {}
+              soundEnabled = true;
+              btn.setAttribute('aria-pressed', 'true');
+              if (label) label.textContent = 'Thump: On';
+              btn.classList.add('border-laser/60', 'bg-laser/10');
+              const p = audio.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => { markUnlocked(); }).catch(() => {});
+              }
+              window.dispatchEvent(new CustomEvent('rrk:rev', { detail: { energy: 2.2 } }));
+              dismissGate();
+            });
+
+            silentBtn?.addEventListener('click', () => {
+              try { sessionStorage.setItem('rrk_kicked', '1'); } catch {}
+              soundEnabled = false;
+              btn.setAttribute('aria-pressed', 'false');
+              if (label) label.textContent = 'Muted';
+              btn.classList.remove('border-laser/60', 'bg-laser/10');
+              audio.pause();
+              dismissGate();
+            });
+          }
+        }
 
         window.addEventListener('rrk:rev', ((e: CustomEvent) => {
           if (!unlocked || !soundEnabled) return;
