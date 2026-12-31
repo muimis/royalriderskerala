@@ -412,19 +412,7 @@ const howWeGo = [
           <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.55">NEPAL</text>
           <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.55">BHUTAN</text>
 
-          <!-- Faint Full Real-Road Network -->
-          <g opacity="0.24">
-            {allRides.map((r) => (
-              <path
-                d={r.roadPath}
-                fill="none"
-                stroke="#FF4D00"
-                stroke-width={r.is_signature ? '1.3' : '0.6'}
-              />
-            ))}
-          </g>
-
-          <!-- Step A: All Ride Dots Pulsing in #FF4D00 -->
+          <!-- Step A: Clean Destination Dots Only (Zero unwanted background spiderweb lines) -->
           <g id="svg-all-dots">
             {allRides.map((r) => (
               <circle
@@ -476,10 +464,10 @@ const howWeGo = [
         <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-1"></div>
       </div>
 
-      <!-- Compact Floating Callout Beside Active Map Point (Replaces Pinned Bottom Card) -->
+      <!-- Compact Floating Callout Beside Active Map Point -->
       <div
         id="map-callout"
-        class="hidden absolute top-[44%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
+        class="hidden absolute top-[40%] left-5 right-10 sm:left-[46%] sm:right-auto sm:max-w-md z-20 space-y-2.5"
       >
         <div
           id="callout-key-trigger"
@@ -499,14 +487,37 @@ const howWeGo = [
 
         <div
           id="callout-others"
-          class="flex flex-col gap-1 font-mono text-[11px] text-smoke leading-snug max-h-40 overflow-y-auto pr-1"
+          class="flex flex-col gap-1 font-mono text-[11px] text-smoke leading-snug max-h-36 overflow-y-auto pr-1"
         ></div>
+      </div>
+
+      <!-- Compact Bottom Year Scrubber (Short scroll + 1-tap jump to any year) -->
+      <div
+        id="year-scrubber"
+        class="absolute bottom-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-auto z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl bg-[#08090B]/80 backdrop-blur-md border border-white/10 px-3 py-2 font-mono text-[10px]"
+      >
+        {stageData.map((s) => (
+          <button
+            type="button"
+            data-scrub-year={s.year}
+            class="scrub-btn shrink-0 px-2 py-0.5 rounded text-smoke hover:text-chalk transition-colors cursor-pointer"
+          >
+            '{String(s.year).slice(2)}
+          </button>
+        ))}
+        <button
+          id="scrub-next-btn"
+          type="button"
+          class="shrink-0 ml-1 pl-2 border-l border-white/15 text-laser hover:text-chalk uppercase tracking-wider cursor-pointer"
+        >
+          Next →
+        </button>
       </div>
 
       <!-- Step D: Dotted Ahead Callout -->
       <div
         id="stage-ahead-banner"
-        class="hidden absolute bottom-12 inset-x-0 z-20 flex justify-center px-6"
+        class="hidden absolute bottom-16 inset-x-0 z-20 flex justify-center px-6"
       >
         <a
           href="#pit-stop"
@@ -517,13 +528,13 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Invisible Scroll-Trigger Sentinels (Drive Step A -> B -> C -> D without cluttering DOM) -->
+    <!-- Short, Snappy Scroll Sentinels (38svh per year instead of 70svh) -->
     <div class="relative z-0 pointer-events-none">
-      <div id="step-overview" data-stage-step="overview" class="h-[85svh]"></div>
+      <div id="step-overview" data-stage-step="overview" class="h-[60svh]"></div>
       {stageData.map((s) => (
-        <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[70svh]"></div>
+        <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[38svh]"></div>
       ))}
-      <div id="step-ahead" data-stage-step="ahead" class="h-[65svh]"></div>
+      <div id="step-ahead" data-stage-step="ahead" class="h-[45svh]"></div>
     </div>
   </section>
 
@@ -1017,14 +1028,13 @@ const howWeGo = [
           }
         }
 
-        // Draw cumulative point-to-point trail up to this year + flash in-between dots + highlight major dot
+        // Draw ONLY this year's real ride routes (no unwanted background spiderweb or fake cross-country hops)
         if (activeLayer) {
-          const priorHops = stages
-            .filter((s: any) => s.idx < data.idx)
-            .map(
-              (s: any) =>
-                `<path d="${s.hopPath}" fill="none" stroke="#FF4D00" stroke-width="1.4" opacity="0.38" />`
-            )
+          const yearRoutes = data.rides
+            .map((r: any) => {
+              const isKey = data.keyRide && r.ride_id === data.keyRide.ride_id;
+              return `<path d="${r.roadPath}" fill="none" stroke="#FF4D00" stroke-width="${isKey ? '2.6' : '1.1'}" opacity="${isKey ? '0.95' : '0.42'}" class="${isKey ? 'rrk-road-draw' : ''}" />`;
+            })
             .join('');
 
           const inBetweenDots = data.rides
@@ -1035,16 +1045,20 @@ const howWeGo = [
             )
             .join('');
 
-          activeLayer.innerHTML = `
-            ${priorHops}
-            <path d="${data.hopPath}" fill="none" stroke="#FF4D00" stroke-width="2.6" opacity="0.95" class="rrk-road-draw" />
-            ${inBetweenDots}
-          `;
+          activeLayer.innerHTML = `${yearRoutes}${inBetweenDots}`;
 
           activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
             el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.stageDot || ''));
           });
         }
+
+        // Sync bottom scrubber pill
+        document.querySelectorAll('.scrub-btn').forEach((b) => {
+          const active = Number((b as HTMLElement).dataset.scrubYear) === data.year;
+          b.classList.toggle('bg-laser', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-smoke', !active);
+        });
 
         // Compact floating callout beside the active map point with structured #No · Mon · Place list
         if (mapCallout && data.keyRide) {
@@ -1085,6 +1099,26 @@ const howWeGo = [
         calloutKeyTrigger.addEventListener('click', () => {
           const id = calloutKeyTrigger.dataset.activeRideId;
           if (id) openRideSheet(id);
+        });
+      }
+
+      // Wire Year Scrubber buttons + Next button for instant jump without long scrolling
+      document.querySelectorAll('.scrub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const y = (btn as HTMLElement).dataset.scrubYear;
+          document.getElementById(`step-${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+      const scrubNextBtn = document.getElementById('scrub-next-btn');
+      if (scrubNextBtn) {
+        scrubNextBtn.addEventListener('click', () => {
+          const curIdx = stages.findIndex((s: any) => String(s.year) === currentStep);
+          const nextStage = stages[curIdx + 1];
+          if (nextStage) {
+            document.getElementById(`step-${nextStage.year}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            document.getElementById('pit-stop')?.scrollIntoView({ behavior: 'smooth' });
+          }
         });
       }
 
