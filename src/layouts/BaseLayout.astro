@@ -217,6 +217,10 @@ const upcomingRide =
 
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (soundEnabled && !unlocked) {
+            tryUnlockSync();
+            return;
+          }
           soundEnabled = !soundEnabled;
           btn.setAttribute('aria-pressed', String(soundEnabled));
           if (label) label.textContent = soundEnabled ? 'Thump: On' : 'Muted';

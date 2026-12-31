@@ -8,8 +8,8 @@ const rides = clubData.rides;
 ---
 
 <BaseLayout title={`Our Rides — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/15/15 pb-8">
+  <section class="mx-auto max-w-6xl px-4 pt-20 pb-10 sm:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/15 pb-8">
       <div>
         <span class="font-mono text-xs font-bold uppercase tracking-widest text-laser">
           {clubData.stats.totalRides} RIDES // {clubData.stats.totalClubKm.toLocaleString()} KM LOGGED
@@ -23,7 +23,7 @@ const rides = clubData.rides;
         <button type="button" data-ride-filter="all" class="ride-filter-btn bg-white/10 text-tarmac px-4 py-2 font-bold uppercase cursor-pointer">
           All Rides ({rides.length})
         </button>
-        <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-white/15/25 text-chalk px-4 py-2 font-bold uppercase hover:border-laser cursor-pointer">
+        <button type="button" data-ride-filter="signature" class="ride-filter-btn border border-white/25 text-chalk px-4 py-2 font-bold uppercase hover:border-laser cursor-pointer">
           Signature ({rides.filter((r) => r.is_signature).length})
         </button>
       </div>
@@ -35,7 +35,7 @@ const rides = clubData.rides;
       {rides.map((ride) => (
         <article
           data-signature={String(Boolean(ride.is_signature))}
-          class="ride-story-card border border-white/15/20 bg-tarmac flex flex-col justify-between"
+          class="ride-story-card border border-white/15 bg-tarmac flex flex-col justify-between"
         >
           <a href={`/rides/${ride.ride_id}`} class="group block">
             <div class="aspect-[4/3] overflow-hidden bg-white/10 relative">
@@ -97,7 +97,7 @@ const rides = clubData.rides;
             b.classList.toggle('bg-white/10', active);
             b.classList.toggle('text-tarmac', active);
             b.classList.toggle('border', !active);
-            b.classList.toggle('border-white/15/25', !active);
+            b.classList.toggle('border-white/25', !active);
             b.classList.toggle('text-chalk', !active);
           });
           cards.forEach((c) => {

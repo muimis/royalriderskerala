@@ -23,7 +23,7 @@ const readinessItems = [
 ---
 
 <BaseLayout title={`Join & First Ride — ${clubData.config.name}`}>
-  <section class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-8 border-b border-white/15/15">
+  <section class="mx-auto max-w-6xl px-4 pt-20 pb-10 sm:px-8 border-b border-white/15">
     <span class="font-mono text-xs font-bold uppercase tracking-widest text-laser">
       DISPATCH BRIEFING // EST. {clubData.stats.clubAge.sinceYear}
     </span>
@@ -40,7 +40,7 @@ const readinessItems = [
     <h2 class="font-display text-2xl font-bold uppercase text-chalk mb-5">5-Rule Club Code</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       {clubCode.map((rule) => (
-        <div class="border border-white/15/20 bg-tarmac p-5 space-y-2">
+        <div class="border border-white/15 bg-tarmac p-5 space-y-2">
           <div class="font-mono text-xs font-bold text-laser">{rule.num}</div>
           <h3 class="font-display text-lg font-bold uppercase text-chalk">{rule.title}</h3>
           <p class="text-sm text-smoke leading-relaxed">{rule.desc}</p>
@@ -52,7 +52,7 @@ const readinessItems = [
   <!-- Readiness Check + Route Finder + Intake Link -->
   <section class="mx-auto max-w-6xl px-4 pb-20 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
     <div class="lg:col-span-6 border-2 border-white/15 bg-tarmac p-6 space-y-5">
-      <div class="flex items-center justify-between border-b border-white/15/15 pb-3">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
         <div>
           <span class="font-mono text-[10px] uppercase tracking-widest text-laser font-bold">SAVED ON DEVICE</span>
           <h2 class="font-display text-2xl font-bold uppercase text-chalk">First Ride Readiness</h2>
@@ -62,7 +62,7 @@ const readinessItems = [
 
       <div class="space-y-3">
         {readinessItems.map((item) => (
-          <label class="flex items-start gap-3 border border-white/15/15 p-3.5 cursor-pointer hover:border-white/15 transition-colors">
+          <label class="flex items-start gap-3 border border-white/15 p-3.5 cursor-pointer hover:border-white/15 transition-colors">
             <input type="checkbox" data-ready-id={item.id} class="join-ready-check mt-1 h-4 w-4 accent-[#FF4D00] cursor-pointer" />
             <span class="text-sm text-chalk">{item.label}</span>
           </label>
@@ -75,7 +75,7 @@ const readinessItems = [
     </div>
 
     <div class="lg:col-span-6 space-y-6">
-      <div class="border border-white/15/20 bg-tarmac p-6 space-y-4">
+      <div class="border border-white/15 bg-tarmac p-6 space-y-4">
         <span class="font-mono text-[10px] uppercase tracking-widest text-laser font-bold">ROUTE FINDER</span>
         <h2 class="font-display text-2xl font-bold uppercase text-chalk">Club-Tested Routes</h2>
         <div class="flex flex-wrap gap-2">
@@ -84,7 +84,7 @@ const readinessItems = [
               type="button"
               data-terrain={t}
               class={`jf-terrain-btn px-3 py-1 font-mono text-xs font-bold uppercase cursor-pointer ${
-                idx === 0 ? 'bg-white/10 text-tarmac' : 'border border-white/15/25 text-chalk'
+                idx === 0 ? 'bg-white/10 text-tarmac' : 'border border-white/25 text-chalk'
               }`}
             >
               {t}
@@ -92,9 +92,9 @@ const readinessItems = [
           ))}
         </div>
 
-        <div class="divide-y divide-white/15 border-t border-white/15/15 max-h-56 overflow-y-auto">
+        <div class="divide-y divide-white/15 border-t border-white/15 max-h-56 overflow-y-auto">
           {rides.map((r) => (
-            <a href={`/rides/${r.ride_id}`} data-terrain={r.terrain} class="jf-ride-item flex items-center justify-between py-3 hover:bg-white/10/5 px-1">
+            <a href={`/rides/${r.ride_id}`} data-terrain={r.terrain} class="jf-ride-item flex items-center justify-between py-3 hover:bg-white/5 px-1">
               <div>
                 <div class="font-display text-base font-bold uppercase text-chalk">{r.origin} → {r.destination}</div>
                 <div class="font-mono text-[11px] text-smoke">{r.terrain} · {r.date}</div>
@@ -123,11 +123,11 @@ const readinessItems = [
   </section>
 
   {partners.length > 0 && (
-    <section class="mx-auto max-w-6xl px-4 pb-16 sm:px-8 border-t border-white/15/15 pt-12">
+    <section class="mx-auto max-w-6xl px-4 pb-16 sm:px-8 border-t border-white/15 pt-12">
       <h2 class="font-display text-2xl font-bold uppercase text-chalk mb-6">Community Partners</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
         {partners.map((p: any) => (
-          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="border border-white/15/20 p-4 text-center font-display font-bold uppercase text-chalk hover:border-laser">
+          <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" class="border border-white/15 p-4 text-center font-display font-bold uppercase text-chalk hover:border-laser">
             {p.name}
           </a>
         ))}
@@ -182,7 +182,7 @@ const readinessItems = [
             b.classList.toggle('bg-white/10', active);
             b.classList.toggle('text-tarmac', active);
             b.classList.toggle('border', !active);
-            b.classList.toggle('border-white/15/25', !active);
+            b.classList.toggle('border-white/25', !active);
             b.classList.toggle('text-chalk', !active);
           });
           document.querySelectorAll('.jf-ride-item').forEach((el) => {
