@@ -242,7 +242,7 @@ function getMonthOnly(dateStr: string, year: number): string {
   return months[Math.max(0, Math.min(11, Number(m[2]) - 1))];
 }
 
-const stageData = yearsList.map((year) => {
+const stageData = yearsList.map((year, idx) => {
   const list = allRides
     .filter((r) => r.year === year)
     .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id));
@@ -250,22 +250,38 @@ const stageData = yearsList.map((year) => {
   const cfg = yearScaleMap[year] || { scale: 2.6, label: 'Kerala' };
   const cam = computeTightCam(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.scale, cfg.label);
 
+  // Point-to-point hop from previous year's key point (never snapping back to TVM every time)
+  const prevList =
+    idx > 0
+      ? allRides
+          .filter((r) => r.year === yearsList[idx - 1])
+          .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id))
+      : [];
+  const prevKey = idx > 0 ? prevList.find((r) => r.is_signature) || prevList[0] : null;
+  const fromX = prevKey ? prevKey.svgX : tvmX;
+  const fromY = prevKey ? prevKey.svgY : tvmY;
+  const toX = keyRide?.svgX || tvmX;
+  const toY = keyRide?.svgY || tvmY;
+  const hopPath = quadArc(fromX, fromY, toX, toY);
+
   const others = list.filter((r) => r.ride_id !== keyRide?.ride_id);
   const namedOthers = others.filter((r) => !isUnnamedArchive(r));
   const unnamedOthers = others.filter((r) => isUnnamedArchive(r));
 
   let unnamedRangeLabel = '';
   if (unnamedOthers.length === 1) {
-    unnamedRangeLabel = `#${unnamedOthers[0].shortNum} · Archive Ride`;
+    unnamedRangeLabel = `#${unnamedOthers[0].shortNum} · Trivandrum (Placeholder)`;
   } else if (unnamedOthers.length > 1) {
     const first = unnamedOthers[0].shortNum;
     const last = unnamedOthers[unnamedOthers.length - 1].shortNum;
-    unnamedRangeLabel = `#${first}–#${last} · ${unnamedOthers.length} Archive Rides →`;
+    unnamedRangeLabel = `#${first}–#${last} · ${unnamedOthers.length} TVM Placeholders →`;
   }
 
   return {
     year,
+    idx,
     cam,
+    hopPath,
     keyRide,
     namedOthers: namedOthers.map((r) => ({
       ride_id: r.ride_id,
@@ -449,7 +465,7 @@ const howWeGo = [
         </svg>
       </div>
 
-      <!-- Stage Top-Left Readout -->
+      <!-- Stage Top-Left Readout + Brief In-Between Flash Ticker -->
       <div class="pointer-events-none absolute top-16 left-5 sm:left-10 z-20 max-w-md space-y-1">
         <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
           {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
@@ -457,6 +473,7 @@ const howWeGo = [
         <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
           {stats.totalRides}+ rides from TVM.
         </h2>
+        <div id="stage-flash-bar" class="hidden font-mono text-[11px] text-laser/90 tracking-wider pt-1"></div>
       </div>
 
       <!-- Compact Floating Callout Beside Active Map Point (Replaces Pinned Bottom Card) -->
@@ -911,6 +928,7 @@ const howWeGo = [
       const aheadArc = document.getElementById('svg-ahead-arc');
       const kickerEl = document.getElementById('stage-kicker');
       const headlineEl = document.getElementById('stage-headline');
+      const flashBar = document.getElementById('stage-flash-bar');
       const mapCallout = document.getElementById('map-callout');
       const calloutKeyTrigger = document.getElementById('callout-key-trigger');
       const calloutImg = document.getElementById('callout-img') as HTMLImageElement | null;
@@ -919,10 +937,15 @@ const howWeGo = [
       const calloutOthers = document.getElementById('callout-others');
       const aheadBanner = document.getElementById('stage-ahead-banner');
       let currentStep = '';
+      let flashTimer: any = null;
 
       function applyStageStep(step: string) {
         if (!step || step === currentStep) return;
         currentStep = step;
+        if (flashTimer) {
+          clearInterval(flashTimer);
+          flashTimer = null;
+        }
 
         if (step === 'overview') {
           if (viewport) viewport.style.transform = 'scale(1) translate(0%, 0%)';
@@ -931,6 +954,7 @@ const howWeGo = [
           if (aheadArc) aheadArc.style.opacity = '0';
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
           if (headlineEl) headlineEl.textContent = `${rides.length}+ rides from TVM.`;
+          if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.add('hidden');
           return;
@@ -943,6 +967,7 @@ const howWeGo = [
           if (aheadArc) aheadArc.style.opacity = '1';
           if (kickerEl) kickerEl.textContent = 'AHEAD · TVM HOME BEACON';
           if (headlineEl) headlineEl.textContent = 'Next road opens soon.';
+          if (flashBar) flashBar.classList.add('hidden');
           if (mapCallout) mapCallout.classList.add('hidden');
           if (aheadBanner) aheadBanner.classList.remove('hidden');
           return;
@@ -960,26 +985,61 @@ const howWeGo = [
           t.classList.toggle('text-smoke/70', !match);
         });
 
-        // Camera Dive / Fast-Shift
+        // Point-to-point camera jump directly to this year's major point
         if (viewport) {
           viewport.style.transform = `scale(${data.cam.scale}) translate(${data.cam.tx}, ${data.cam.ty})`;
         }
-        if (allDotsGroup) allDotsGroup.style.opacity = '0.18';
+        if (allDotsGroup) allDotsGroup.style.opacity = '0.16';
         if (aheadArc) aheadArc.style.opacity = '0';
         if (aheadBanner) aheadBanner.classList.add('hidden');
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
 
-        // Draw real road polylines from routes-geo.json with stroke-dashoffset animation
+        // Flash in-between monthly places briefly while hopping to the major point
+        if (flashBar) {
+          const places = data.rides.map((r: any) => `#${r.shortNum} ${r.destination}`);
+          if (places.length > 1 && !reduced) {
+            let pIdx = 0;
+            flashBar.classList.remove('hidden');
+            flashBar.textContent = `PASSING: ${places[0]}`;
+            flashTimer = setInterval(() => {
+              pIdx++;
+              if (pIdx >= places.length) {
+                clearInterval(flashTimer);
+                flashTimer = null;
+                flashBar.classList.add('hidden');
+              } else {
+                flashBar.textContent = `PASSING: ${places[pIdx]}`;
+              }
+            }, 190);
+          } else {
+            flashBar.classList.add('hidden');
+          }
+        }
+
+        // Draw cumulative point-to-point trail up to this year + flash in-between dots + highlight major dot
         if (activeLayer) {
-          activeLayer.innerHTML = data.rides
+          const priorHops = stages
+            .filter((s: any) => s.idx < data.idx)
             .map(
-              (r: any) => `
-                <path d="${r.roadPath}" fill="none" stroke="#FF4D00" stroke-width="${r.is_signature ? '2.2' : '1.4'}" opacity="0.9" class="rrk-road-draw" />
-                <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6' : '4'}" fill="#FF4D00" data-stage-dot="${r.ride_id}" class="cursor-pointer" />
-              `
+              (s: any) =>
+                `<path d="${s.hopPath}" fill="none" stroke="#FF4D00" stroke-width="1.4" opacity="0.38" />`
             )
             .join('');
+
+          const inBetweenDots = data.rides
+            .map(
+              (r: any, idx: number) => `
+              <circle cx="${r.svgX}" cy="${r.svgY}" r="${r.is_signature ? '6.5' : '4'}" fill="#FF4D00" opacity="${r.is_signature ? '1' : '0.85'}" data-stage-dot="${r.ride_id}" class="cursor-pointer ${!r.is_signature && !reduced ? 'animate-pulse' : ''}" style="animation-delay:${idx * 90}ms" />
+            `
+            )
+            .join('');
+
+          activeLayer.innerHTML = `
+            ${priorHops}
+            <path d="${data.hopPath}" fill="none" stroke="#FF4D00" stroke-width="2.6" opacity="0.95" class="rrk-road-draw" />
+            ${inBetweenDots}
+          `;
 
           activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
             el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.stageDot || ''));
