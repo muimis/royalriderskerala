@@ -568,19 +568,57 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Short, Snappy Scroll Sentinels (38svh per year instead of 70svh) -->
+    <!-- Short, Snappy Scroll Sentinels (1 scroll dives straight into 2012) -->
     <div class="relative z-0 pointer-events-none">
-      <div id="step-overview" data-stage-step="overview" class="h-[60svh]"></div>
+      <div id="step-overview" data-stage-step="overview" class="h-[22svh]"></div>
       {stageData.map((s) => (
-        <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[38svh]"></div>
+        <div id={`step-${s.year}`} data-stage-step={String(s.year)} class="h-[32svh]"></div>
       ))}
-      <div id="step-ahead" data-stage-step="ahead" class="h-[45svh]"></div>
+      <div id="step-ahead" data-stage-step="ahead" class="h-[35svh]"></div>
     </div>
   </section>
 
   <!-- 3. END OF SCROLL: PIT STOP -->
   <section id="pit-stop" class="relative z-20 py-24 px-6 sm:px-12 bg-[#08090B] border-t border-white/10">
     <div class="mx-auto max-w-4xl space-y-14">
+      <!-- Riders & Founders Hook -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pb-10 border-b border-white/10">
+        <div class="space-y-2.5">
+          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">The Convoy · {riders.length} Riders</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-chalk">
+            Equal weight. Zero ego.
+          </h2>
+          <p class="text-xs sm:text-sm text-smoke leading-relaxed">
+            Every approved rider carries one permanent <span class="font-mono text-chalk">RRK-XXXX</span> ID—no hierarchy, no featured favourites.
+          </p>
+          <div class="flex items-center gap-5 pt-1 font-mono text-xs">
+            <a href="/riders" class="text-laser underline underline-offset-4 hover:text-chalk font-bold">
+              Meet all {riders.length} riders →
+            </a>
+            <button id="pit-open-crew" type="button" class="text-smoke hover:text-chalk cursor-pointer">
+              Quick Convoy
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">Est. 12 Dec 2012 · Shanghumukham</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-chalk">
+            Founders &amp; Roots.
+          </h2>
+          <p class="text-xs sm:text-sm text-smoke leading-relaxed">
+            Conceived by Binu Mohan, Suresh Kumar, and Kiran S. Vijay; organised with Manu Anna Ramachandran.
+          </p>
+          <div class="flex items-center gap-5 pt-1 font-mono text-xs">
+            <a href="/about" class="text-chalk underline underline-offset-4 hover:text-laser font-bold">
+              Founders &amp; Story →
+            </a>
+            <a href="/about#contact" class="text-smoke hover:text-chalk">
+              Contact
+            </a>
+          </div>
+        </div>
+      </div>
       <div class="space-y-4">
         <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">How we go.</div>
         <div class="space-y-2.5 font-mono text-xs sm:text-sm text-chalk/85">
@@ -638,7 +676,10 @@ const howWeGo = [
       <div class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] text-smoke/65">
         <span>Royal Riders Kerala · Est. 2012 · Original archive by <a href="https://jino.work" target="_blank" rel="noopener noreferrer" class="hover:text-chalk underline underline-offset-2">Jino Jossy</a></span>
         <div class="flex items-center gap-5">
-          <button id="footer-open-crew" type="button" class="hover:text-chalk cursor-pointer">Crew</button>
+          <a href="/rides" class="hover:text-chalk">All {stats.totalRides} Rides</a>
+          <a href="/riders" class="hover:text-chalk">Riders</a>
+          <a href="/about" class="hover:text-chalk">Founders &amp; Contact</a>
+          <button id="footer-open-crew" type="button" class="hover:text-chalk cursor-pointer">Convoy</button>
           <button id="footer-open-map" type="button" class="hover:text-chalk cursor-pointer">Night Radar</button>
         </div>
       </div>
@@ -1093,12 +1134,22 @@ const howWeGo = [
 
         // Draw ONLY this year's real ride routes + pulsating dots WITH place names directly on the map
         if (activeLayer) {
+          let hasLocalTvmLoop = false;
           const yearRoutes = data.rides
             .map((r: any) => {
               const isKey = data.keyRide && r.ride_id === data.keyRide.ride_id;
+              const isZeroPoint = Math.abs(r.svgX - tvmX) < 1 && Math.abs(r.svgY - tvmY) < 1;
+              if (isZeroPoint) {
+                hasLocalTvmLoop = true;
+                return '';
+              }
               return `<path d="${r.roadPath}" fill="none" stroke="#FF4D00" stroke-width="${isKey ? '2.6' : '1.1'}" opacity="${isKey ? '0.95' : '0.42'}" class="${isKey ? 'rrk-road-draw' : ''}" />`;
             })
             .join('');
+
+          const tvmLoopRing = hasLocalTvmLoop
+            ? `<circle cx="${tvmX}" cy="${tvmY}" r="14" fill="none" stroke="#FF4D00" stroke-width="1.8" opacity="0.85" /><circle cx="${tvmX}" cy="${tvmY}" r="24" fill="none" stroke="#FF4D00" stroke-width="1" stroke-dasharray="3 4" opacity="0.5" />`
+            : '';
 
           const dotsWithLabels = data.rides
             .map((r: any, idx: number) => {
@@ -1113,7 +1164,7 @@ const howWeGo = [
             })
             .join('');
 
-          activeLayer.innerHTML = `${yearRoutes}${dotsWithLabels}`;
+          activeLayer.innerHTML = `${tvmLoopRing}${yearRoutes}${dotsWithLabels}`;
 
           activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
             el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.stageDot || ''));
@@ -1202,17 +1253,29 @@ const howWeGo = [
       }
 
       const stepEls = Array.from(document.querySelectorAll('[data-stage-step]')) as HTMLElement[];
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              applyStageStep((entry.target as HTMLElement).dataset.stageStep || '');
-            }
+      let scrollTicking = false;
+      function evaluateStageByScroll() {
+        scrollTicking = false;
+        const focusY = window.innerHeight * 0.45;
+        for (const el of stepEls) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= focusY && rect.bottom >= focusY) {
+            applyStageStep(el.dataset.stageStep || '');
+            return;
+          }
+        }
+      }
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(evaluateStageByScroll);
           }
         },
-        { rootMargin: '-40% 0px -40% 0px', threshold: 0.01 }
+        { passive: true }
       );
-      stepEls.forEach((el) => observer.observe(el));
+      document.getElementById('pit-open-crew')?.addEventListener('click', openCrew);
 
       // 3. Slide-Over Ride Sheet & Overlays
       const backdrop = document.getElementById('drawer-backdrop');

@@ -73,6 +73,15 @@ const upcomingRide =
           <button id="hud-map-btn" type="button" class="px-1.5 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer">
             MAP
           </button>
+          <a href="/rides" class="hidden md:inline px-1.5 py-1 text-chalk/80 hover:text-laser transition-colors">
+            RIDES
+          </a>
+          <a href="/riders" class="hidden md:inline px-1.5 py-1 text-chalk/80 hover:text-laser transition-colors">
+            RIDERS
+          </a>
+          <a href="/about" class="hidden md:inline px-1.5 py-1 text-chalk/80 hover:text-laser transition-colors">
+            ABOUT
+          </a>
           <button id="hud-crew-btn" type="button" class="px-1.5 py-1 text-chalk/85 hover:text-laser transition-colors cursor-pointer">
             CREW
           </button>
@@ -91,17 +100,23 @@ const upcomingRide =
     <script id="hud-years-json" type="application/json" set:html={JSON.stringify(clubData.stats.clubAge.years)} />
     <script>
       function initTopBarHud() {
-        const bind = (id: string, eventName: string) => {
+        const bind = (id: string, eventName: string, fallbackHref?: string) => {
           const el = document.getElementById(id);
           if (el && el.dataset.bound !== '1') {
             el.dataset.bound = '1';
-            el.addEventListener('click', () => window.dispatchEvent(new CustomEvent(eventName)));
+            el.addEventListener('click', () => {
+              if (fallbackHref && !document.getElementById('map-stage')) {
+                window.location.href = fallbackHref;
+                return;
+              }
+              window.dispatchEvent(new CustomEvent(eventName));
+            });
           }
         };
-        bind('hud-map-btn', 'rrk:open-map');
-        bind('hud-crew-btn', 'rrk:open-crew');
-        bind('hud-join-btn', 'rrk:open-join');
-        bind('hud-upcoming-btn', 'rrk:open-join');
+        bind('hud-map-btn', 'rrk:open-map', '/#map-stage');
+        bind('hud-crew-btn', 'rrk:open-crew', '/riders');
+        bind('hud-join-btn', 'rrk:open-join', '/join');
+        bind('hud-upcoming-btn', 'rrk:open-join', '/join');
 
         // Live Upcoming Ride Indicator
         const upcoming = JSON.parse(document.getElementById('hud-upcoming-json')?.textContent || 'null');
@@ -141,13 +156,34 @@ const upcomingRide =
 
         let soundEnabled = true;
         let unlocked = false;
+        let audioCtx: AudioContext | null = null;
         const audio = new Audio('/audio/bullet-idle.wav');
         audio.loop = true;
         audio.preload = 'auto';
-        audio.volume = 0.28;
+        audio.volume = 0.85;
+
+        function boostVolumeOnce() {
+          if (audioCtx) {
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return;
+          }
+          try {
+            const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+            const src = audioCtx.createMediaElementSource(audio);
+            const gain = audioCtx.createGain();
+            gain.gain.value = 1.45;
+            src.connect(gain);
+            gain.connect(audioCtx.destination);
+          } catch {
+            // Fallback cleanly to native audio.volume = 0.85
+          }
+        }
 
         function tryUnlockSync() {
           if (unlocked || !soundEnabled) return;
+          boostVolumeOnce();
           const p = audio.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {

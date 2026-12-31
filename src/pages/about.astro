@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import clubData from '../data/club-data.json';
+
+const { config, stats } = clubData as any;
+
+const founders = [
+  {
+    name: 'Binu Mohan',
+    role: 'Co-Founder · Nov 2012',
+    note: 'Co-conceived the idea of an apolitical, zero-ego Royal Enfield riding collective in Thiruvananthapuram.',
+  },
+  {
+    name: 'Suresh Kumar',
+    role: 'Co-Founder · Nov 2012',
+    note: 'Helped shape the founding ethos and structure at the December 12, 2012 Shanghumukham meeting.',
+  },
+  {
+    name: 'Kiran S. Vijay',
+    role: 'Co-Founder · Nov 2012',
+    note: 'Part of the founding trio that turned casual Sunday thumps into an enduring brotherhood of the road.',
+  },
+  {
+    name: 'Manu Anna Ramachandran',
+    role: 'Ride Organiser & Backbone',
+    note: 'Driving force behind route planning, ride discipline, and keeping the convoy rolling for over a decade.',
+  },
+];
+
+const spots = [
+  {
+    place: 'Shanghumukham Beach',
+    era: '12 Dec 2012',
+    detail: '17 riders gathered by the sea for the first structuring meeting and fixed the inaugural Ponmudi roll-out.',
+  },
+  {
+    place: 'Technopark, Trivandrum',
+    era: 'Rides 001 – 013',
+    detail: 'Where the earliest dawn roll-outs began before sunrise in 2012 and 2013.',
+  },
+  {
+    place: 'Napier Museum Complex',
+    era: 'Monthly Meetings',
+    detail: 'Where riders met off the saddle to plan expeditions, welcome solo travellers, and debate routes.',
+  },
+  {
+    place: 'Manaveeyam Road, Trivandrum',
+    era: 'Home Beacon',
+    detail: 'We do not have an office, a clubhouse, or membership fees—our rides simply start here.',
+  },
+];
+---
+
+<BaseLayout title={`Founders & Story — ${config.name}`}>
+  <div class="min-h-screen bg-[#08090B] text-chalk pt-20 pb-24 px-5 sm:px-10">
+    <div class="mx-auto max-w-4xl space-y-20">
+      <!-- Origin Header -->
+      <header class="space-y-4 border-b border-white/10 pb-10">
+        <div class="font-mono text-[10px] uppercase tracking-[0.28em] text-laser">
+          Est. 12 December 2012 · {stats.clubAge.years} Years On The Road
+        </div>
+        <h1 class="font-display text-5xl sm:text-7xl font-extrabold tracking-[-0.04em] leading-[0.94] text-chalk">
+          To Ride For Fun.
+        </h1>
+        <p class="text-base sm:text-lg text-smoke leading-relaxed max-w-2xl">
+          Royal Riders Kerala began in November 2012 as a simple idea between three riders: build an apolitical, secular collective united purely by Royal Enfield motorcycles and travel. On <span class="text-chalk">12 December 2012</span>, seventeen riders met at Shanghumukham and set the wheels in motion toward Ponmudi eleven days later.
+        </p>
+      </header>
+
+      <!-- Dedicated Founders & Organisers Section -->
+      <section id="founders" class="space-y-8">
+        <div class="space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">The Founders</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+            Fourteen years later, the rule is still the same.
+          </h2>
+        </div>
+
+        <div class="divide-y divide-white/10 border-t border-b border-white/10">
+          {founders.map((f, idx) => (
+            <div class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
+              <div class="sm:col-span-5 space-y-1">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-laser">
+                  0{idx + 1} · {f.role}
+                </div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-chalk">
+                  {f.name}
+                </h3>
+              </div>
+              <p class="sm:col-span-7 text-sm text-smoke leading-relaxed">
+                {f.note}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Classic Meeting Spots -->
+      <section class="space-y-8">
+        <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">
+          Where We Meet
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {spots.map((s) => (
+            <div class="border-l-2 border-laser/70 pl-4 space-y-1.5">
+              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-smoke">{s.era}</div>
+              <h3 class="font-display text-xl font-bold text-chalk">{s.place}</h3>
+              <p class="text-xs sm:text-sm text-smoke leading-relaxed">{s.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Public Contact & Enquiries (Privacy-Safe: Zero Personal Phone/Email) -->
+      <section id="contact" class="space-y-6 border-t border-white/10 pt-12">
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-laser">Contact &amp; Enquiries</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-chalk">
+            Ride with us or get in touch.
+          </h2>
+          <p class="text-sm text-smoke max-w-xl leading-relaxed">
+            New riders join through a monthly meeting and admin approval—never through cold sign-up fees. Use the official enquiry form below, or reach us on Instagram and Facebook.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 font-mono text-xs pt-2">
+          <a
+            href={config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border border-laser bg-laser/10 px-5 py-2.5 text-laser hover:bg-laser hover:text-white transition-colors font-bold"
+          >
+            Join Enquiry →
+          </a>
+          <a
+            href={config.edit_form_url || config.intake_form_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border border-white/15 px-5 py-2.5 text-chalk hover:border-laser transition-colors"
+          >
+            Update Rider Profile →
+          </a>
+          {config.socials?.instagram && (
+            <a
+              href={config.socials.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-chalk underline underline-offset-4 hover:text-laser"
+            >
+              Instagram ↗
+            </a>
+          )}
+          {config.socials?.facebook && (
+            <a
+              href={config.socials.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-chalk underline underline-offset-4 hover:text-laser"
+            >
+              Facebook ↗
+            </a>
+          )}
+        </div>
+      </section>
+
+      <footer class="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-smoke">
+        <a href="/" class="hover:text-chalk">← Back to Road Map</a>
+        <div class="flex items-center gap-6">
+          <a href="/rides" class="hover:text-chalk">All {stats.totalRides} Rides</a>
+          <a href="/riders" class="hover:text-chalk">All {stats.totalRiders} Riders</a>
+          <a href="/join" class="hover:text-chalk">Club Code &amp; Readiness</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
