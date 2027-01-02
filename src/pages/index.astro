@@ -483,13 +483,13 @@ const howWeGo = [
       </div>
     </div>
 
-    <!-- Center: Bigger Official India + Nepal + Bhutan Vector Map -->
-    <div id="map-viewport" class="relative mx-auto w-full max-w-6xl flex-1 min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] flex items-center justify-center overflow-hidden my-1">
+    <!-- Center: Bigger Official India + Nepal + Bhutan Vector Map with On-Map Floating Pin Card -->
+    <div id="map-viewport" class="relative mx-auto w-full max-w-6xl flex-1 min-h-[380px] sm:min-h-[480px] lg:min-h-[580px] flex items-center justify-center overflow-hidden my-1">
       <svg
         id="subcontinent-svg"
         viewBox="0 0 1000 1100"
         preserveAspectRatio="xMidYMid meet"
-        class="h-full w-full max-h-[64svh] lg:max-h-[68svh] select-none"
+        class="h-full w-full max-h-[70svh] lg:max-h-[74svh] select-none"
         role="img"
         aria-label="Interactive map of India, Nepal, Bhutan and Sri Lanka"
       >
@@ -557,62 +557,68 @@ const howWeGo = [
           <text x={tvmX + 10} y={tvmY + 4} fill="#F4F4F2" font-size="11" font-weight="700" font-family="JetBrains Mono">TVM</text>
         </g>
       </svg>
-    </div>
 
-    <!-- Bottom: Live Ride Thumbnail Showcase + 1-Tap Year Scrubber -->
-    <div class="mx-auto w-full max-w-4xl space-y-2.5 shrink-0">
-      <div id="map-callout" class="border-l-2 border-laser bg-[#0D0F12]/90 px-3.5 py-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-4">
-          <div id="callout-key-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer group" data-active-ride-id={defaultRide?.ride_id}>
-            <img
-              id="callout-img"
-              src={defaultRide?.coverPhoto}
-              alt={defaultRide?.title}
-              class="w-16 h-12 sm:w-20 sm:h-14 object-cover rounded-sm shrink-0 brightness-90 group-hover:brightness-110 transition-all"
-            />
-            <div class="min-w-0">
-              <div id="callout-meta" class="font-mono text-[10px] uppercase tracking-[0.2em] text-laser">
-                #{defaultRide?.shortNum} · {defaultRide?.shortMonthYear}
-              </div>
-              <h3 id="callout-title" class="font-display text-base sm:text-xl font-extrabold text-chalk group-hover:text-laser transition-colors truncate">
-                {defaultRide?.destination || defaultRide?.title}
-              </h3>
-              <div id="callout-flash-name" class="font-mono text-[10px] text-smoke truncate">
-                {defaultRide?.distance_km ? `${defaultRide.distance_km.toLocaleString()} km · ${defaultRide.district || 'Kerala'}` : defaultRide?.district || 'Kerala'}
-              </div>
+      <!-- On-Map Floating Thumbnail Card anchored right beside the active place -->
+      <div
+        id="map-callout"
+        class="absolute z-20 w-52 sm:w-64 bg-[#08090B]/90 backdrop-blur-md border-l-2 border-laser p-2 shadow-[0_12px_32px_rgba(0,0,0,0.8)] transition-all duration-700 ease-out"
+        style="left: 50%; top: 55%; transform: translate(12px, -50%);"
+      >
+        <div id="callout-key-trigger" class="flex items-center gap-2.5 min-w-0 cursor-pointer group" data-active-ride-id={defaultRide?.ride_id}>
+          <img
+            id="callout-img"
+            src={defaultRide?.coverPhoto}
+            alt={defaultRide?.title}
+            class="w-12 h-11 sm:w-16 sm:h-14 object-cover rounded-sm shrink-0 brightness-90 group-hover:brightness-110 transition-all"
+          />
+          <div class="min-w-0">
+            <div id="callout-meta" class="font-mono text-[9px] uppercase tracking-[0.18em] text-laser">
+              #{defaultRide?.shortNum} · {defaultRide?.shortMonthYear}
+            </div>
+            <h3 id="callout-title" class="font-display text-sm sm:text-base font-extrabold text-chalk group-hover:text-laser transition-colors truncate leading-tight">
+              {defaultRide?.destination || defaultRide?.title}
+            </h3>
+            <div id="callout-flash-name" class="font-mono text-[9px] text-smoke truncate">
+              {defaultRide?.distance_km ? `${defaultRide.distance_km.toLocaleString()} km` : defaultRide?.district || 'Kerala'}
             </div>
           </div>
-          <a
-            id="callout-all-link"
-            href="/rides"
-            class="shrink-0 font-mono text-[11px] text-laser hover:text-chalk underline underline-offset-4"
-          >
-            All {stats.totalRides} rides →
-          </a>
         </div>
-        <div id="callout-rides-strip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/10 font-mono text-[10px]"></div>
       </div>
+    </div>
 
-      <div
-        id="year-scrubber"
-        class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl bg-[#101216]/90 border border-white/10 px-3 py-2 font-mono text-[10px]"
-      >
-        <button
-          type="button"
-          data-scrub-year="overview"
-          class="scrub-btn shrink-0 px-2.5 py-1 rounded bg-laser text-white cursor-pointer"
+    <!-- Bottom: Year Ride Chips + 1-Tap Year Scrubber -->
+    <div class="mx-auto w-full max-w-4xl space-y-2 shrink-0">
+      <div id="callout-rides-strip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 font-mono text-[10px]"></div>
+
+      <div class="flex items-center gap-2">
+        <div
+          id="year-scrubber"
+          class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl bg-[#101216]/90 border border-white/10 px-3 py-2 font-mono text-[10px]"
         >
-          ALL
-        </button>
-        {stageData.map((s) => (
           <button
             type="button"
-            data-scrub-year={s.year}
-            class="scrub-btn shrink-0 px-2 py-1 rounded text-smoke hover:text-chalk transition-colors cursor-pointer"
+            data-scrub-year="overview"
+            class="scrub-btn shrink-0 px-2.5 py-1 rounded bg-laser text-white cursor-pointer"
           >
-            '{String(s.year).slice(2)}
+            ALL
           </button>
-        ))}
+          {stageData.map((s) => (
+            <button
+              type="button"
+              data-scrub-year={s.year}
+              class="scrub-btn shrink-0 px-2 py-1 rounded text-smoke hover:text-chalk transition-colors cursor-pointer"
+            >
+              '{String(s.year).slice(2)}
+            </button>
+          ))}
+        </div>
+        <a
+          id="callout-all-link"
+          href="/rides"
+          class="shrink-0 font-mono text-[10px] sm:text-[11px] text-laser hover:text-chalk underline underline-offset-4 px-1"
+        >
+          All {stats.totalRides} →
+        </a>
       </div>
     </div>
   </section>
@@ -1190,6 +1196,19 @@ const howWeGo = [
         });
       }
 
+      function positionPinCard(r: any, vb: number[]) {
+        if (!mapCallout || !r || typeof r.svgX !== 'number' || typeof r.svgY !== 'number') return;
+        const [vx, vy, vw, vh] = vb;
+        const rawPctX = ((r.svgX - vx) / vw) * 100;
+        const rawPctY = ((r.svgY - vy) / vh) * 100;
+        const pctX = Math.max(12, Math.min(88, rawPctX));
+        const pctY = Math.max(16, Math.min(82, rawPctY));
+        const placeLeft = pctX > 54;
+        mapCallout.style.left = `${pctX.toFixed(1)}%`;
+        mapCallout.style.top = `${pctY.toFixed(1)}%`;
+        mapCallout.style.transform = placeLeft ? 'translate(calc(-100% - 14px), -50%)' : 'translate(14px, -50%)';
+      }
+
       function applyStageStep(step: string) {
         if (!step || step === currentStep) return;
         currentStep = step;
@@ -1199,7 +1218,8 @@ const howWeGo = [
         }
 
         if (step === 'overview') {
-          animateViewBox([0, 0, 1000, 1100]);
+          const overviewVb = [0, 0, 1000, 1100];
+          animateViewBox(overviewVb);
           if (allDotsGroup) allDotsGroup.style.opacity = '1';
           if (activeLayer) activeLayer.innerHTML = '';
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
@@ -1217,6 +1237,10 @@ const howWeGo = [
             if (calloutMeta) calloutMeta.textContent = `#${r.shortNum} · ${r.shortMonthYear}`;
             if (calloutTitle) calloutTitle.textContent = r.destination || r.title;
             if (calloutFlashName) calloutFlashName.textContent = r.distance_km ? `${r.distance_km.toLocaleString()} km · ${r.district || 'Kerala'}` : (r.district || 'Kerala');
+            positionPinCard(r, overviewVb);
+            if (activeLayer) {
+              activeLayer.innerHTML = `<circle cx="${r.svgX}" cy="${r.svgY}" r="6" fill="none" stroke="#F4F4F2" stroke-width="1.5"><animate attributeName="r" values="6;20" dur="1.8s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite" /></circle><circle cx="${r.svgX}" cy="${r.svgY}" r="5.5" fill="#F4F4F2" />`;
+            }
           };
           if (sigPool.length > 0) {
             let sIdx = 0;
@@ -1344,6 +1368,7 @@ const howWeGo = [
           if (calloutTitle) {
             calloutTitle.textContent = data.keyRide.destination || data.keyRide.title;
           }
+          positionPinCard(data.keyRide, data.cam.vb);
           if (calloutRidesStrip) {
             calloutRidesStrip.innerHTML = data.rides
               .map(
