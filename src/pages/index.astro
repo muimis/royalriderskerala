@@ -529,11 +529,18 @@ const howWeGo = [
         <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.55">NEPAL</text>
         <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.55">BHUTAN</text>
 
-        <!-- Signature OSRM Routes + All 152 Destination Dots -->
+        <!-- Signature OSRM Routes + Live Traveling Headlight Beacons + All 152 Pins -->
         <g id="svg-all-dots">
           {allRides.filter((r) => r.is_signature).map((r) => (
-            <path d={r.roadPath} fill="none" stroke="#FF4D00" stroke-width="1.4" opacity="0.32" />
+            <path d={r.roadPath} fill="none" stroke="#FF4D00" stroke-width="1.4" opacity="0.35" />
           ))}
+          {allRides
+            .filter((r) => ['RIDE-016', 'RIDE-023', 'RIDE-048', 'RIDE-093', 'EXP-NEPAL'].includes(r.ride_id))
+            .map((r, i) => (
+              <circle r="3.4" fill="#F4F4F2" filter="url(#laser-glow)" opacity="0.9">
+                <animateMotion dur={`${4.5 + i * 0.9}s`} repeatCount="indefinite" path={r.roadPath} />
+              </circle>
+            ))}
           {allRides.map((r) => (
             <circle
               cx={r.svgX}
@@ -547,14 +554,21 @@ const howWeGo = [
               <title>{r.destination}</title>
             </circle>
           ))}
+          <!-- Key Geographic Landmarks on Overview -->
+          <text x={proj(34.15, 77.58)[0] + 9} y={proj(34.15, 77.58)[1] + 3} fill="#F4F4F2" font-size="9" font-family="JetBrains Mono" font-weight="700" opacity="0.85">LADAKH</text>
+          <text x={proj(15.3, 74.12)[0] - 28} y={proj(15.3, 74.12)[1] + 3} fill="#8E9299" font-size="8.5" font-family="JetBrains Mono" opacity="0.8">GOA</text>
+          <text x={proj(25.58, 91.89)[0] + 8} y={proj(25.58, 91.89)[1] + 3} fill="#8E9299" font-size="8.5" font-family="JetBrains Mono" opacity="0.8">NORTH EAST</text>
         </g>
 
-        <!-- Active Year Glowing Arcs & Dots (Updated on Scrubber Tap) -->
+        <!-- Active Year Glowing Arcs & Live Moving Beacons (Updated on Scrubber Tap) -->
         <g id="svg-active-layer" filter="url(#laser-glow)"></g>
 
-        <!-- Permanent #FF4D00 TVM Home Beacon -->
+        <!-- Permanent #FF4D00 TVM Home Beacon with Centered SVG Ripple -->
         <g id="tvm-beacon">
-          <circle cx={tvmX} cy={tvmY} r="10" fill="#FF4D00" opacity="0.22" />
+          <circle cx={tvmX} cy={tvmY} r="6" fill="none" stroke="#FF4D00" stroke-width="1.2">
+            <animate attributeName="r" values="6;22" dur="2.8s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.75;0" dur="2.8s" repeatCount="indefinite" />
+          </circle>
           <circle cx={tvmX} cy={tvmY} r="5.5" fill="#FF4D00" stroke="#08090B" stroke-width="2" />
           <text x={tvmX + 10} y={tvmY + 4} fill="#F4F4F2" font-size="11" font-weight="700" font-family="JetBrains Mono">TVM</text>
         </g>
@@ -1279,11 +1293,16 @@ const howWeGo = [
             .map((r: any) => {
               const isKey = data.keyRide && r.ride_id === data.keyRide.ride_id;
               const showText = isKey || labelSet.has(r.ride_id);
+              const kmSuffix = isKey && r.distance_km > 0 ? ` · ${r.distance_km.toLocaleString()} km` : '';
               const labelHtml = showText
-                ? `<text x="${r.svgX + 8}" y="${r.svgY + 3}" fill="${isKey ? '#F4F4F2' : '#8E9299'}" font-size="${isKey ? '10' : '7.5'}" font-family="JetBrains Mono" font-weight="${isKey ? '700' : '400'}" opacity="${isKey ? '1' : '0.88'}">${r.destination}</text>`
+                ? `<text x="${r.svgX + 9}" y="${r.svgY + 3}" fill="${isKey ? '#F4F4F2' : '#8E9299'}" font-size="${isKey ? '10' : '7.5'}" font-family="JetBrains Mono" font-weight="${isKey ? '700' : '400'}" opacity="${isKey ? '1' : '0.88'}">${r.destination}${kmSuffix}</text>`
+                : '';
+              const keyPulse = isKey
+                ? `<circle cx="${r.svgX}" cy="${r.svgY}" r="7" fill="none" stroke="#FF4D00" stroke-width="1.4"><animate attributeName="r" values="7;22" dur="2s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.85;0" dur="2s" repeatCount="indefinite" /></circle>`
                 : '';
               return `
                 <g data-stage-dot="${r.ride_id}" class="cursor-pointer">
+                  ${keyPulse}
                   <circle cx="${r.svgX}" cy="${r.svgY}" r="${isKey ? '7' : '4'}" fill="#FF4D00" opacity="${isKey ? '1' : '0.85'}" />
                   ${labelHtml}
                 </g>
@@ -1291,7 +1310,12 @@ const howWeGo = [
             })
             .join('');
 
-          activeLayer.innerHTML = `${tvmLoopRing}${yearRoutes}${dotsWithLabels}`;
+          const keyRiderBeacon =
+            !reduced && data.keyRide && data.keyRide.roadPath && Math.abs(data.keyRide.svgX - tvm.x) >= 1
+              ? `<circle r="4" fill="#F4F4F2"><animateMotion dur="3.2s" repeatCount="indefinite" path="${data.keyRide.roadPath}" /></circle>`
+              : '';
+
+          activeLayer.innerHTML = `${tvmLoopRing}${yearRoutes}${keyRiderBeacon}${dotsWithLabels}`;
 
           activeLayer.querySelectorAll('[data-stage-dot]').forEach((el) => {
             el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.stageDot || ''));
