@@ -351,6 +351,7 @@ const stageData = yearsList.map((year, idx) => {
       shortNum: r.shortNum,
       destination: isUnnamedArchive(r) ? `Ride #${r.shortNum}` : r.destination || r.title,
       shortMonthYear: r.shortMonthYear,
+      distance_km: r.distance_km || 0,
       is_signature: Boolean(r.is_signature),
       svgX: r.svgX,
       svgY: r.svgY,
@@ -461,27 +462,40 @@ const howWeGo = [
     </div>
   </section>
 
-  <!-- ACT 1: THE LIVING FOOTPRINT (Self-contained 100svh flex stage — zero floating overlap) -->
-  <section id="map-stage" class="relative min-h-[100svh] w-full bg-[#08090B] border-t border-white/10 flex flex-col justify-between pt-16 pb-6 px-4 sm:px-8">
-    <!-- Top: Heading + Odometer -->
-    <div class="mx-auto w-full max-w-7xl flex items-start justify-between gap-4 shrink-0">
-      <div class="space-y-1 min-w-0">
-        <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
-          {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+  <!-- ACT 1: THE LIVING FOOTPRINT (Mobile-aligned breathing room + rich minimalist details) -->
+  <section id="map-stage" class="relative min-h-[100svh] w-full bg-[#08090B] border-t border-white/10 flex flex-col justify-between pt-20 sm:pt-24 pb-6 px-4 sm:px-8">
+    <!-- Top: Aligned Heading + Odometer + Minimalist Stats Strip -->
+    <div class="mx-auto w-full max-w-7xl space-y-3 shrink-0">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div id="stage-kicker" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-laser font-bold">
+            {stats.timelineSpan} · INDIA · NEPAL · BHUTAN
+          </div>
+          <h2 id="stage-headline" class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-chalk leading-[0.95]">
+            {stats.totalRides}+ rides from TVM.
+          </h2>
         </div>
-        <h2 id="stage-headline" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-chalk leading-[0.95]">
-          {stats.totalRides}+ rides from TVM.
-        </h2>
-        <p id="stage-story" class="hidden sm:block text-xs sm:text-sm text-smoke/90 max-w-xl pt-1">
-          Every pin is a documented ride since December 2012. Tap any year below to trace its roads.
-        </p>
+
+        <div class="text-right font-mono shrink-0">
+          <div class="text-[9px] uppercase tracking-[0.22em] text-laser">RRK · LOG</div>
+          <div id="stage-odometer" class="mt-0.5 inline-flex items-center gap-1 border border-white/15 bg-[#101216]/90 px-2.5 py-1 tabular-nums text-xs sm:text-sm font-bold text-chalk tracking-wider">
+            {String(stats.totalClubKm).padStart(6, '0')} <span class="text-[10px] text-laser font-normal">KM</span>
+          </div>
+        </div>
       </div>
 
-      <div class="text-right font-mono shrink-0">
-        <div class="text-[9px] uppercase tracking-[0.22em] text-laser">RRK · LOG</div>
-        <div id="stage-odometer" class="mt-0.5 inline-flex items-center gap-1 border border-white/15 bg-[#101216]/90 px-2.5 py-1 tabular-nums text-xs sm:text-sm font-bold text-chalk tracking-wider">
-          {String(stats.totalClubKm).padStart(6, '0')} <span class="text-[10px] text-laser font-normal">KM</span>
-        </div>
+      <p id="stage-story" class="text-xs sm:text-sm text-smoke/90 max-w-2xl leading-relaxed">
+        Every pin is a documented ride since December 2012. Tap any pin or choose a year below.
+      </p>
+
+      <div id="stage-mini-stats" class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-smoke pt-0.5">
+        <span><strong class="text-chalk">{stats.totalRides}</strong> Rides</span>
+        <span class="text-laser">·</span>
+        <span><strong class="text-chalk">{stats.totalClubKm.toLocaleString()}</strong> KM</span>
+        <span class="text-laser">·</span>
+        <span><strong class="text-chalk">{stats.signatureCount}</strong> Signature</span>
+        <span class="text-laser">·</span>
+        <span><strong class="text-chalk">{stats.clubAge.years}+</strong> Years</span>
       </div>
     </div>
 
@@ -547,9 +561,16 @@ const howWeGo = [
       </svg>
     </div>
 
-    <!-- Bottom: Connected Year Detail Strip + 1-Tap Year Scrubber -->
+    <!-- Bottom: Connected Overview Bar / Year Detail Strip + 1-Tap Year Scrubber -->
     <div class="mx-auto w-full max-w-4xl space-y-3 shrink-0">
-      <div id="map-callout" class="hidden border-l-2 border-laser bg-[#0D0F12]/90 px-3.5 py-2.5">
+      <div id="map-overview-bar" class="flex items-center justify-between gap-4 border-l-2 border-laser/60 pl-3 py-1 font-mono text-[11px]">
+        <span class="text-smoke">Signature highways lit in orange · Tap any pin to inspect</span>
+        <a href="/rides" class="shrink-0 text-laser hover:text-chalk underline underline-offset-4">
+          All {stats.totalRides} rides →
+        </a>
+      </div>
+
+      <div id="map-callout" class="hidden border-l-2 border-laser bg-[#0D0F12]/90 px-3.5 py-2.5 space-y-2">
         <div class="flex items-center justify-between gap-4">
           <div id="callout-key-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer group">
             <img
@@ -572,6 +593,7 @@ const howWeGo = [
             All {stats.totalRides} rides →
           </a>
         </div>
+        <div id="callout-rides-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/10 font-mono text-[10px]"></div>
       </div>
 
       <div
@@ -1140,7 +1162,8 @@ const howWeGo = [
       const calloutMeta = document.getElementById('callout-meta');
       const calloutTitle = document.getElementById('callout-title');
       const calloutFlashName = document.getElementById('callout-flash-name');
-      const overviewActions = document.getElementById('map-overview-actions');
+      const calloutRidesStrip = document.getElementById('callout-rides-strip');
+      const overviewBar = document.getElementById('map-overview-bar');
       let currentStep = 'overview';
       let flashTimer: any = null;
       let vbState = { x: 0, y: 0, w: 1000, h: 1100 };
@@ -1190,7 +1213,7 @@ const howWeGo = [
             odoEl.innerHTML = `${String(totalKm).padStart(6, '0')} <span class="text-[10px] text-laser font-normal">KM</span>`;
           }
           if (mapCallout) mapCallout.classList.add('hidden');
-          if (overviewActions) overviewActions.classList.remove('hidden');
+          if (overviewBar) overviewBar.classList.remove('hidden');
           document.querySelectorAll('.scrub-btn').forEach((b) => {
             const active = (b as HTMLElement).dataset.scrubYear === 'overview';
             b.classList.toggle('bg-laser', active);
@@ -1206,8 +1229,9 @@ const howWeGo = [
         // Exact responsive viewBox camera
         animateViewBox(data.cam.vb);
         if (allDotsGroup) allDotsGroup.style.opacity = '0.14';
-        if (overviewActions) overviewActions.classList.add('hidden');
-        if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}`;
+        if (overviewBar) overviewBar.classList.add('hidden');
+        const yearKm = data.rides.reduce((s: number, r: any) => s + (r.distance_km || 0), 0);
+        if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}${yearKm > 0 ? ` · ${yearKm.toLocaleString()} KM` : ''}`;
         if (headlineEl) headlineEl.textContent = data.cam.label;
         if (storyEl) storyEl.textContent = data.cam.story || '';
         if (odoEl) {
@@ -1295,6 +1319,20 @@ const howWeGo = [
           }
           if (calloutTitle) {
             calloutTitle.textContent = data.keyRide.destination || data.keyRide.title;
+          }
+          if (calloutRidesStrip) {
+            calloutRidesStrip.innerHTML = data.rides
+              .map(
+                (r: any) =>
+                  `<button type="button" data-strip-pick="${r.ride_id}" class="shrink-0 px-2 py-0.5 rounded bg-white/5 hover:bg-laser/20 text-smoke hover:text-chalk transition-colors cursor-pointer">#${r.shortNum} ${r.destination}</button>`
+              )
+              .join('');
+            calloutRidesStrip.querySelectorAll('[data-strip-pick]').forEach((b) => {
+              b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openRideSheet((b as HTMLElement).dataset.stripPick || '');
+              });
+            });
           }
 
           if (calloutFlashName) {
