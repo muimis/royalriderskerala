@@ -553,10 +553,13 @@ const howWeGo = [
         </g>
       </svg>
 
-      <!-- On-Map Floating Thumbnail Card anchored right beside the active place -->
+      <!-- On-Map Multiple Mini-Cards for ALL view (only thumbnail, ride #, place name) -->
+      <div id="all-map-cards" class="pointer-events-none absolute inset-0 z-20"></div>
+
+      <!-- On-Map Single Pin Card for Individual Year views -->
       <div
         id="map-callout"
-        class="absolute z-20 w-52 sm:w-64 bg-[#08090B]/90 backdrop-blur-md border-l-2 border-laser p-2 shadow-[0_12px_32px_rgba(0,0,0,0.8)] transition-all duration-700 ease-out"
+        class="hidden absolute z-20 w-52 sm:w-64 bg-[#08090B]/90 backdrop-blur-md border-l-2 border-laser p-2 shadow-[0_12px_32px_rgba(0,0,0,0.8)] transition-all duration-700 ease-out"
         style="left: 50%; top: 55%; transform: translate(12px, -50%);"
       >
         <div id="callout-key-trigger" class="flex items-center gap-2.5 min-w-0 cursor-pointer group" data-active-ride-id={defaultRide?.ride_id}>
@@ -1173,6 +1176,7 @@ const howWeGo = [
       const calloutTitle = document.getElementById('callout-title');
       const calloutFlashName = document.getElementById('callout-flash-name');
       const calloutRidesStrip = document.getElementById('callout-rides-strip');
+      const allMapCards = document.getElementById('all-map-cards');
       const overviewBar = document.getElementById('map-overview-bar');
       let currentStep = 'overview';
       let flashTimer: any = null;
@@ -1229,6 +1233,8 @@ const howWeGo = [
           animateViewBox(overviewVb);
           if (allDotsGroup) allDotsGroup.style.opacity = '1';
           if (activeLayer) activeLayer.innerHTML = '';
+          if (mapCallout) mapCallout.classList.add('hidden');
+          if (allMapCards) allMapCards.classList.remove('hidden');
           if (kickerEl) kickerEl.textContent = '2012–2026 · INDIA · NEPAL · BHUTAN';
           if (headlineEl) headlineEl.textContent = `${rides.length}+ Rides.`;
           if (odoEl) {
@@ -1236,29 +1242,57 @@ const howWeGo = [
             odoEl.innerHTML = `${String(totalKm).padStart(6, '0')} <span class="text-[10px] text-laser font-normal">KM</span>`;
           }
           if (calloutRidesStrip) calloutRidesStrip.classList.add('hidden');
-          const sigPool = shuffleCopy(rides.filter((r: any) => r.is_signature || r.coverPhoto));
-          const showOverviewRide = (r: any) => {
-            if (!r) return;
-            if (calloutKeyTrigger) calloutKeyTrigger.dataset.activeRideId = r.ride_id;
-            if (calloutImg) { calloutImg.src = r.coverPhoto; calloutImg.alt = r.title; }
-            if (calloutMeta) calloutMeta.textContent = `#${r.shortNum} · ${r.shortMonthYear}`;
-            if (calloutTitle) calloutTitle.textContent = r.destination || r.title;
-            if (calloutFlashName) calloutFlashName.textContent = r.distance_km ? `${r.distance_km.toLocaleString()} km · ${r.district || 'Kerala'}` : (r.district || 'Kerala');
-            positionPinCard(r, overviewVb);
+
+          const sigPool = shuffleCopy(rides.filter((r: any) => r.is_signature && r.coverPhoto));
+          const renderAllMiniCards = () => {
+            if (!allMapCards || sigPool.length === 0) return;
+            const picked: any[] = [];
+            for (const cand of shuffleCopy(sigPool)) {
+              const farEnough = picked.every((p) => Math.hypot(cand.svgX - p.svgX, cand.svgY - p.svgY) > 155);
+              if (farEnough) picked.push(cand);
+              if (picked.length >= 4) break;
+            }
+            allMapCards.innerHTML = picked
+              .map((r: any) => {
+                const pctX = Math.max(12, Math.min(88, (r.svgX / 1000) * 100));
+                const pctY = Math.max(14, Math.min(86, (r.svgY / 1100) * 100));
+                const tx = pctX > 54 ? 'translate(calc(-100% - 10px), -50%)' : 'translate(10px, -50%)';
+                return `
+                  <button
+                    type="button"
+                    data-all-card="${r.ride_id}"
+                    class="pointer-events-auto absolute flex items-center gap-2 bg-[#08090B]/88 backdrop-blur-md border-l-2 border-laser px-2 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.75)] hover:bg-[#101216] transition-all cursor-pointer max-w-[165px] sm:max-w-[195px] text-left"
+                    style="left: ${pctX.toFixed(1)}%; top: ${pctY.toFixed(1)}%; transform: ${tx};"
+                  >
+                    <img src="${r.coverPhoto}" alt="${r.destination}" class="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-sm shrink-0 brightness-90" />
+                    <div class="min-w-0">
+                      <div class="font-mono text-[9px] text-laser leading-none">#${r.shortNum}</div>
+                      <div class="font-display text-xs sm:text-sm font-bold text-chalk truncate leading-tight mt-0.5">${r.destination || r.title}</div>
+                    </div>
+                  </button>
+                `;
+              })
+              .join('');
+
+            allMapCards.querySelectorAll('[data-all-card]').forEach((el) => {
+              el.addEventListener('click', () => openRideSheet((el as HTMLElement).dataset.allCard || ''));
+            });
+
             if (activeLayer) {
-              activeLayer.innerHTML = `<circle cx="${r.svgX}" cy="${r.svgY}" r="6" fill="none" stroke="#F4F4F2" stroke-width="1.5"><animate attributeName="r" values="6;20" dur="1.8s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite" /></circle><circle cx="${r.svgX}" cy="${r.svgY}" r="5.5" fill="#F4F4F2" />`;
+              activeLayer.innerHTML = picked
+                .map(
+                  (r: any) =>
+                    `<circle cx="${r.svgX}" cy="${r.svgY}" r="5" fill="none" stroke="#F4F4F2" stroke-width="1.3"><animate attributeName="r" values="5;16" dur="2.2s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.85;0" dur="2.2s" repeatCount="indefinite" /></circle><circle cx="${r.svgX}" cy="${r.svgY}" r="4.5" fill="#F4F4F2" />`
+                )
+                .join('');
             }
           };
-          if (sigPool.length > 0) {
-            let sIdx = 0;
-            showOverviewRide(sigPool[0]);
-            if (!reduced) {
-              flashTimer = setInterval(() => {
-                sIdx = (sIdx + 1) % sigPool.length;
-                showOverviewRide(sigPool[sIdx]);
-              }, 3400);
-            }
+
+          renderAllMiniCards();
+          if (!reduced) {
+            flashTimer = setInterval(renderAllMiniCards, 4500);
           }
+
           document.querySelectorAll('.scrub-btn').forEach((b) => {
             const active = (b as HTMLElement).dataset.scrubYear === 'overview';
             b.classList.toggle('bg-laser', active);
@@ -1274,6 +1308,10 @@ const howWeGo = [
         // Exact responsive viewBox camera
         animateViewBox(data.cam.vb);
         if (allDotsGroup) allDotsGroup.style.opacity = '0.14';
+        if (allMapCards) {
+          allMapCards.classList.add('hidden');
+          allMapCards.innerHTML = '';
+        }
         if (calloutRidesStrip) calloutRidesStrip.classList.remove('hidden');
         const yearKm = data.rides.reduce((s: number, r: any) => s + (r.distance_km || 0), 0);
         if (kickerEl) kickerEl.textContent = `${data.year} · ${data.rides.length} ${data.rides.length === 1 ? 'RIDE' : 'RIDES'}${yearKm > 0 ? ` · ${yearKm.toLocaleString()} KM` : ''}`;
