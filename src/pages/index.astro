@@ -238,13 +238,29 @@ const chapters = [
   },
 ];
 
-// Exact responsive SVG viewBox camera per year (works identically on mobile portrait & desktop widescreen)
-function computeViewBox(svgX: number, svgY: number, span: number, label: string, story: string) {
-  // Position focal point in the upper-middle (38% down) so lower story panel never covers the active dot/route
-  const w = span;
-  const h = Math.round(span * 1.1);
-  const vx = Math.max(0, Math.min(1000 - w, Math.round(svgX - w * 0.5)));
-  const vy = Math.max(0, Math.min(1100 - h, Math.round(svgY - h * 0.36)));
+// Exact responsive SVG viewBox camera framing ALL rides of that year + TVM home beacon
+function computeYearBoundsViewBox(list: any[], minSpan: number, label: string, story: string) {
+  let minX = tvmX;
+  let maxX = tvmX;
+  let minY = tvmY;
+  let maxY = tvmY;
+  for (const r of list) {
+    if (typeof r.svgX === 'number' && typeof r.svgY === 'number') {
+      if (r.svgX < minX) minX = r.svgX;
+      if (r.svgX > maxX) maxX = r.svgX;
+      if (r.svgY < minY) minY = r.svgY;
+      if (r.svgY > maxY) maxY = r.svgY;
+    }
+  }
+  const pad = Math.max(85, Math.round(minSpan * 0.32));
+  const rawW = maxX - minX + pad * 2;
+  const rawH = maxY - minY + pad * 2;
+  const w = Math.min(1000, Math.max(minSpan, Math.max(rawW, Math.round(rawH / 1.1))));
+  const h = Math.min(1100, Math.round(w * 1.1));
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const vx = Math.max(0, Math.min(1000 - w, Math.round(cx - w / 2)));
+  const vy = Math.max(0, Math.min(1100 - h, Math.round(cy - h / 2)));
   return { vb: [vx, vy, w, h], label, story };
 }
 
@@ -287,7 +303,7 @@ const stageData = yearsList.map((year, idx) => {
     .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id));
   const keyRide = list.find((r) => r.is_signature) || list[0];
   const cfg = yearScaleMap[year] || { span: 300, label: 'Kerala', story: '' };
-  const cam = computeViewBox(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.span, cfg.label, cfg.story);
+  const cam = computeYearBoundsViewBox(list, cfg.span, cfg.label, cfg.story);
 
   // Point-to-point hop from previous year's key point (never snapping back to TVM every time)
   const prevList =
@@ -533,27 +549,29 @@ const howWeGo = [
 
     <!-- Bottom: Connected Year Detail Strip + 1-Tap Year Scrubber -->
     <div class="mx-auto w-full max-w-4xl space-y-3 shrink-0">
-      <div id="map-callout" class="hidden border-l-2 border-laser bg-[#0D0F12]/90 px-3.5 py-2.5 flex items-center justify-between gap-4">
-        <div id="callout-key-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer group">
-          <img
-            id="callout-img"
-            src={defaultRide?.coverPhoto}
-            alt={defaultRide?.title}
-            class="w-14 h-12 sm:w-20 sm:h-14 object-cover rounded-sm shrink-0 brightness-90 group-hover:brightness-110 transition-all"
-          />
-          <div class="min-w-0">
-            <div id="callout-meta" class="font-mono text-[10px] uppercase tracking-[0.2em] text-laser"></div>
-            <h3 id="callout-title" class="font-display text-base sm:text-xl font-extrabold text-chalk group-hover:text-laser transition-colors truncate"></h3>
-            <div id="callout-flash-name" class="font-mono text-[10px] text-smoke truncate"></div>
+      <div id="map-callout" class="hidden border-l-2 border-laser bg-[#0D0F12]/90 px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-4">
+          <div id="callout-key-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer group">
+            <img
+              id="callout-img"
+              src={defaultRide?.coverPhoto}
+              alt={defaultRide?.title}
+              class="w-14 h-12 sm:w-20 sm:h-14 object-cover rounded-sm shrink-0 brightness-90 group-hover:brightness-110 transition-all"
+            />
+            <div class="min-w-0">
+              <div id="callout-meta" class="font-mono text-[10px] uppercase tracking-[0.2em] text-laser"></div>
+              <h3 id="callout-title" class="font-display text-base sm:text-xl font-extrabold text-chalk group-hover:text-laser transition-colors truncate"></h3>
+              <div id="callout-flash-name" class="font-mono text-[10px] text-smoke truncate"></div>
+            </div>
           </div>
+          <a
+            id="callout-all-link"
+            href="/rides"
+            class="shrink-0 font-mono text-[11px] text-laser hover:text-chalk underline underline-offset-4"
+          >
+            All {stats.totalRides} rides →
+          </a>
         </div>
-        <a
-          id="callout-all-link"
-          href="/rides"
-          class="shrink-0 font-mono text-[11px] text-laser hover:text-chalk underline underline-offset-4"
-        >
-          All {stats.totalRides} rides →
-        </a>
       </div>
 
       <div
@@ -1218,14 +1236,32 @@ const howWeGo = [
             ? `<circle cx="${tvm.x}" cy="${tvm.y}" r="14" fill="none" stroke="#FF4D00" stroke-width="1.8" opacity="0.85" /><circle cx="${tvm.x}" cy="${tvm.y}" r="24" fill="none" stroke="#FF4D00" stroke-width="1" stroke-dasharray="3 4" opacity="0.5" />`
             : '';
 
+          const placedLabels: Array<[number, number]> = [[tvm.x, tvm.y]];
+          const orderedForLabels = [...data.rides].sort((a: any, b: any) => {
+            const ak = data.keyRide && a.ride_id === data.keyRide.ride_id ? 0 : a.is_signature ? 1 : 2;
+            const bk = data.keyRide && b.ride_id === data.keyRide.ride_id ? 0 : b.is_signature ? 1 : 2;
+            return ak - bk;
+          });
+          const labelSet = new Set<string>();
+          for (const r of orderedForLabels) {
+            const tooClose = placedLabels.some(([px, py]) => Math.hypot(r.svgX - px, r.svgY - py) < 26);
+            if (!tooClose) {
+              placedLabels.push([r.svgX, r.svgY]);
+              labelSet.add(r.ride_id);
+            }
+          }
+
           const dotsWithLabels = data.rides
-            .map((r: any, idx: number) => {
+            .map((r: any) => {
               const isKey = data.keyRide && r.ride_id === data.keyRide.ride_id;
-              const labelOffset = idx % 2 === 0 ? 9 : -9;
+              const showText = isKey || labelSet.has(r.ride_id);
+              const labelHtml = showText
+                ? `<text x="${r.svgX + 8}" y="${r.svgY + 3}" fill="${isKey ? '#F4F4F2' : '#8E9299'}" font-size="${isKey ? '10' : '7.5'}" font-family="JetBrains Mono" font-weight="${isKey ? '700' : '400'}" opacity="${isKey ? '1' : '0.88'}">${r.destination}</text>`
+                : '';
               return `
                 <g data-stage-dot="${r.ride_id}" class="cursor-pointer">
                   <circle cx="${r.svgX}" cy="${r.svgY}" r="${isKey ? '7' : '4'}" fill="#FF4D00" opacity="${isKey ? '1' : '0.85'}" />
-                  <text x="${r.svgX + 8}" y="${r.svgY + (isKey ? 3 : labelOffset)}" fill="${isKey ? '#F4F4F2' : '#8E9299'}" font-size="${isKey ? '10' : '7.5'}" font-family="JetBrains Mono" font-weight="${isKey ? '700' : '400'}" opacity="${isKey ? '1' : '0.85'}">${r.destination}</text>
+                  ${labelHtml}
                 </g>
               `;
             })
