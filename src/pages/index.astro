@@ -202,6 +202,18 @@ const allRides = [...enrichedRides, ...extraExpeditions].map((r) => ({
 }));
 const defaultRide = allRides[0];
 
+// Deduplicate dots & signature roads by coordinate so map never stacks overlapping pins/lines
+const uniqueSpotMap = new Map<string, any>();
+for (const r of allRides) {
+  const key = `${r.svgX},${r.svgY}`;
+  const prev = uniqueSpotMap.get(key);
+  if (!prev || (!prev.is_signature && r.is_signature)) {
+    uniqueSpotMap.set(key, r);
+  }
+}
+const uniqueSpotRides = Array.from(uniqueSpotMap.values());
+const uniqueSignatureRoads = uniqueSpotRides.filter((r) => r.is_signature);
+
 const findRide = (id: string) => allRides.find((r) => r.ride_id === id) || defaultRide;
 const chapters = [
   {
@@ -238,48 +250,31 @@ const chapters = [
   },
 ];
 
-// Exact responsive SVG viewBox camera framing ALL rides of that year + TVM home beacon
-function computeYearBoundsViewBox(list: any[], minSpan: number, label: string, story: string) {
-  let minX = tvmX;
-  let maxX = tvmX;
-  let minY = tvmY;
-  let maxY = tvmY;
-  for (const r of list) {
-    if (typeof r.svgX === 'number' && typeof r.svgY === 'number') {
-      if (r.svgX < minX) minX = r.svgX;
-      if (r.svgX > maxX) maxX = r.svgX;
-      if (r.svgY < minY) minY = r.svgY;
-      if (r.svgY > maxY) maxY = r.svgY;
-    }
-  }
-  const pad = Math.max(85, Math.round(minSpan * 0.32));
-  const rawW = maxX - minX + pad * 2;
-  const rawH = maxY - minY + pad * 2;
-  const w = Math.min(1000, Math.max(minSpan, Math.max(rawW, Math.round(rawH / 1.1))));
+// Tight zoom centered on each year's key place position (keeps place + road approach + floating card in clear focus)
+function computePlaceZoomViewBox(svgX: number, svgY: number, span: number, label: string, story: string) {
+  const w = Math.min(1000, Math.max(220, span));
   const h = Math.min(1100, Math.round(w * 1.1));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const vx = Math.max(0, Math.min(1000 - w, Math.round(cx - w / 2)));
-  const vy = Math.max(0, Math.min(1100 - h, Math.round(cy - h / 2)));
+  const vx = Math.max(0, Math.min(1000 - w, Math.round(svgX - w * 0.5)));
+  const vy = Math.max(0, Math.min(1100 - h, Math.round(svgY - h * 0.48)));
   return { vb: [vx, vy, w, h], label, story };
 }
 
 const yearScaleMap: Record<number, { span: number; label: string; story: string }> = {
   2012: { span: 220, label: 'The First Ride', story: '17 riders met at Shanghumukham. Dec 23 — Ponmudi.' },
   2013: { span: 260, label: 'First Monsoon & Ghats', story: '12 monthly runs from Technopark to Munnar & Courtallam.' },
-  2014: { span: 420, label: 'Beyond Kerala', story: 'Rameswaram coast and the first long haul to Goa.' },
+  2014: { span: 380, label: 'Beyond Kerala', story: 'Rameswaram coast and the first long haul to Goa.' },
   2015: { span: 280, label: 'Western Ghats', story: 'Marayoor, Mankulam, and the 3rd Anniversary at Vakkom.' },
-  2016: { span: 680, label: 'Delhi – Leh – TVM', story: 'Ride #048 to Ladakh — our longest expedition yet.' },
-  2017: { span: 300, label: 'High Ranges', story: 'Valparai, Wayanad Diamond Ride, and Kothayar.' },
-  2018: { span: 300, label: 'Backroads & Coasts', story: 'Sambranicodi Platinum Ride and Sirumalai.' },
-  2019: { span: 720, label: 'Ladakh & Yercaud', story: 'Kattadikadavu, Leh–Ladakh expedition, Yercaud, and Meenmootty.' },
-  2020: { span: 320, label: 'Oliyaruvi & Valparai', story: 'Oliyaruvi and Nallamudi Pooncholai before the 2020 lockdown.' },
-  2021: { span: 620, label: 'North East India', story: 'Meghalaya waterfalls and the 9th Anniversary at Nagappara.' },
-  2022: { span: 680, label: '100th Ride & Umling La', story: 'Century milestone and 19,024 ft in Zanskar & Leh.' },
-  2023: { span: 680, label: 'Spiti & Bhutan', story: 'Key Monastery, Kodaikanal, and eastern Himalayan passes.' },
-  2024: { span: 620, label: 'India to Nepal', story: 'Crossing borders to Kathmandu and Mustang.' },
-  2025: { span: 420, label: 'Motoverse & Kollam', story: 'Goa gathering and 13th Anniversary mangroves.' },
-  2026: { span: 620, label: 'Uttarakhand & 14th Year', story: 'Ride #151 north, closing at home on Dec 27, 2026.' },
+  2016: { span: 340, label: 'Delhi – Leh – Trivandrum', story: 'Ride #048 to Ladakh — our longest expedition yet.' },
+  2017: { span: 290, label: 'High Ranges', story: 'Valparai, Wayanad Diamond Ride, and Kothayar.' },
+  2018: { span: 280, label: 'Backroads & Coasts', story: 'Sambranicodi Platinum Ride and Sirumalai.' },
+  2019: { span: 340, label: 'Ladakh & Yercaud', story: 'Kattadikadavu, Leh–Ladakh expedition, Yercaud, and Meenmootty.' },
+  2020: { span: 300, label: 'Oliyaruvi & Valparai', story: 'Oliyaruvi and Nallamudi Pooncholai before the 2020 lockdown.' },
+  2021: { span: 340, label: 'North East India', story: 'Meghalaya waterfalls and the 9th Anniversary at Nagappara.' },
+  2022: { span: 340, label: '100th Ride & Umling La', story: 'Century milestone and 19,024 ft in Zanskar & Leh.' },
+  2023: { span: 360, label: 'Spiti & Bhutan', story: 'Key Monastery, Kodaikanal, and eastern Himalayan passes.' },
+  2024: { span: 360, label: 'India to Nepal', story: 'Crossing borders to Kathmandu and Mustang.' },
+  2025: { span: 360, label: 'Motoverse & Kollam', story: 'Goa gathering and 13th Anniversary mangroves.' },
+  2026: { span: 340, label: 'Uttarakhand & 14th Year', story: 'Ride #151 north, closing at home on Dec 27, 2026.' },
 };
 
 const yearsList = Array.from(new Set(allRides.map((r) => r.year))).sort((a, b) => a - b);
@@ -303,7 +298,7 @@ const stageData = yearsList.map((year, idx) => {
     .sort((a, b) => (a.date || a.ride_id).localeCompare(b.date || b.ride_id));
   const keyRide = list.find((r) => r.is_signature) || list[0];
   const cfg = yearScaleMap[year] || { span: 300, label: 'Kerala', story: '' };
-  const cam = computeYearBoundsViewBox(list, cfg.span, cfg.label, cfg.story);
+  const cam = computePlaceZoomViewBox(keyRide?.svgX || tvmX, keyRide?.svgY || tvmY, cfg.span, cfg.label, cfg.story);
 
   // Point-to-point hop from previous year's key point (never snapping back to TVM every time)
   const prevList =
@@ -513,9 +508,9 @@ const howWeGo = [
         <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.55">NEPAL</text>
         <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.55">BHUTAN</text>
 
-        <!-- Signature OSRM Routes + Live Traveling Headlight Beacons + All 152 Pins -->
+        <!-- Unique Signature OSRM Routes + Live Traveling Headlight Beacons + Unique Place Pins -->
         <g id="svg-all-dots">
-          {allRides.filter((r) => r.is_signature).map((r) => (
+          {uniqueSignatureRoads.map((r) => (
             <path d={r.roadPath} fill="none" stroke="#FF4D00" stroke-width="1.4" opacity="0.35" />
           ))}
           {allRides
@@ -525,13 +520,13 @@ const howWeGo = [
                 <animateMotion dur={`${4.5 + i * 0.9}s`} repeatCount="indefinite" path={r.roadPath} />
               </circle>
             ))}
-          {allRides.map((r) => (
+          {uniqueSpotRides.map((r) => (
             <circle
               cx={r.svgX}
               cy={r.svgY}
               r={r.is_signature ? '4.8' : '2.8'}
               fill="#FF4D00"
-              opacity={r.is_signature ? '0.92' : '0.65'}
+              opacity={r.is_signature ? '0.92' : '0.68'}
               data-open-drawer={r.ride_id}
               class="cursor-pointer transition-all"
             >
@@ -547,14 +542,14 @@ const howWeGo = [
         <!-- Active Year Glowing Arcs & Live Moving Beacons (Updated on Scrubber Tap) -->
         <g id="svg-active-layer" filter="url(#laser-glow)"></g>
 
-        <!-- Permanent #FF4D00 TVM Home Beacon with Centered SVG Ripple -->
+        <!-- Permanent #FF4D00 Trivandrum Home Beacon with Centered SVG Ripple -->
         <g id="tvm-beacon">
           <circle cx={tvmX} cy={tvmY} r="6" fill="none" stroke="#FF4D00" stroke-width="1.2">
             <animate attributeName="r" values="6;22" dur="2.8s" repeatCount="indefinite" />
             <animate attributeName="opacity" values="0.75;0" dur="2.8s" repeatCount="indefinite" />
           </circle>
           <circle cx={tvmX} cy={tvmY} r="5.5" fill="#FF4D00" stroke="#08090B" stroke-width="2" />
-          <text x={tvmX + 10} y={tvmY + 4} fill="#F4F4F2" font-size="11" font-weight="700" font-family="JetBrains Mono">TVM</text>
+          <text x={tvmX + 10} y={tvmY + 4} fill="#F4F4F2" font-size="10" font-weight="700" font-family="JetBrains Mono">Trivandrum</text>
         </g>
       </svg>
 
@@ -821,7 +816,7 @@ const howWeGo = [
       <path d={sriLankaPath} fill="#0B0D10" stroke="#1E2126" stroke-width="1.1" />
       <text x={proj(29.0, 84.0)[0]} y={proj(29.0, 84.0)[1]} fill="#8E9299" font-size="11" font-family="JetBrains Mono" opacity="0.6">NEPAL</text>
       <text x={proj(27.5, 90.4)[0]} y={proj(27.5, 90.4)[1]} fill="#8E9299" font-size="10" font-family="JetBrains Mono" opacity="0.6">BHUTAN</text>
-      {allRides.map((r) => (
+      {uniqueSpotRides.map((r) => (
         <g data-open-drawer={r.ride_id} class="cursor-pointer group">
           <path
             d={r.roadPath}
@@ -841,7 +836,19 @@ const howWeGo = [
           </circle>
         </g>
       ))}
+      {allRides
+        .filter((r) => ['RIDE-016', 'RIDE-023', 'RIDE-048', 'RIDE-093', 'EXP-NEPAL'].includes(r.ride_id))
+        .map((r, i) => (
+          <circle r="3.8" fill="#F4F4F2" opacity="0.9">
+            <animateMotion dur={`${4.5 + i * 0.9}s`} repeatCount="indefinite" path={r.roadPath} />
+          </circle>
+        ))}
+      <circle cx={tvmX} cy={tvmY} r="6" fill="none" stroke="#FF4D00" stroke-width="1.4">
+        <animate attributeName="r" values="6;22" dur="2.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.8;0" dur="2.6s" repeatCount="indefinite" />
+      </circle>
       <circle cx={tvmX} cy={tvmY} r="7" fill="#FF4D00" stroke="#08090B" stroke-width="2" />
+      <text x={tvmX + 12} y={tvmY + 4} fill="#F4F4F2" font-size="11" font-weight="700" font-family="JetBrains Mono">Trivandrum</text>
     </svg>
 
     <div class="fixed top-3 left-3 right-3 z-[600] h-11 rounded-xl bg-[#08090B]/80 backdrop-blur-md border border-white/10 flex items-center justify-between px-4 font-mono text-[11px] uppercase tracking-[0.2em]">
@@ -859,7 +866,7 @@ const howWeGo = [
         <span class="text-white/20">·</span>
         <button id="radar-go-crew" type="button" class="text-smoke hover:text-chalk cursor-pointer">CREW</button>
       </div>
-      <span class="text-chalk/80">TVM → GOA → LEH → NEPAL → BHUTAN</span>
+      <span class="text-chalk/80">TRIVANDRUM → GOA → LEH → NEPAL → BHUTAN</span>
     </div>
   </aside>
 
